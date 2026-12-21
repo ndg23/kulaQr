@@ -21,6 +21,13 @@
 
 ### [Non publié]
 
+#### 🎨 Écrans simplifiés
+- Personnel : un seul écran « Commandes » selon le rôle, avec un seul bouton d'action par commande
+- Photos des produits dans le menu du gérant et les commandes du personnel
+- Menu : liste des produits avec interrupteur Disponible / Épuisé, sans cartes de statistiques
+- QR & tables : un seul écran, avec « Imprimer tous les QR »
+- Nouveau compte actif dès l'inscription, essai de 7 jours (exécuter `bdd/migration_essai_immediat.sql`)
+
 #### ✨ Nouvelles fonctionnalités
 - Rôle **Caissier** pour le personnel, avec accès aux commandes (exécuter `bdd/migration_cashier.sql`)
 - `bdd/seed_exploitation.mjs` : carte, tables, personnel et commandes d'exemple pour un établissement

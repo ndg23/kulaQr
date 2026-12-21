@@ -15,25 +15,6 @@
     />
 
     <main>
-      <!-- Stats Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-        <div
-          v-for="stat in quickStats"
-          :key="stat.name"
-          class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
-        >
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center">
-              <component :is="stat.icon" class="w-6 h-6 text-gray-600" />
-            </div>
-            <div>
-              <p class="text-2xl font-bold text-gray-900">{{ stat.value }}</p>
-              <p class="text-sm text-gray-500 mt-1">{{ stat.name }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- Filters -->
       <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
         <div class="flex flex-wrap gap-4 items-center">

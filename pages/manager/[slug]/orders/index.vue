@@ -13,103 +13,20 @@
     />
 
     <main>
-      <!-- Stats Cards - Responsive Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
-        <div class="bg-white rounded-xl p-6  border border-gray-100">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-gray-900 rounded-xl flex items-center justify-center">
-              <Receipt class="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <p class="text-2xl font-bold text-gray-900">{{ stats?.total_orders || 0 }}</p>
-              <p class="text-sm text-gray-500">Total</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl p-6  border border-gray-100">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-yellow-50 rounded-xl flex items-center justify-center">
-              <Clock class="w-6 h-6 text-yellow-600" />
-            </div>
-            <div>
-              <p class="text-2xl font-bold text-gray-900">{{ stats?.pending_orders || 0 }}</p>
-              <p class="text-sm text-gray-500">Attente</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl p-6  border border-gray-100">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center">
-              <Coffee class="w-6 h-6 text-orange-600" />
-            </div>
-            <div>
-              <p class="text-2xl font-bold text-gray-900">{{ stats?.processing_orders || 0 }}</p>
-              <p class="text-sm text-gray-500">Préparation</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl p-6  border border-gray-100">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center">
-              <CheckCircle class="w-6 h-6 text-green-600" />
-            </div>
-            <div>
-              <p class="text-2xl font-bold text-gray-900">{{ stats?.completed_orders || 0 }}</p>
-              <p class="text-sm text-gray-500">Terminées</p>
-            </div>
-          </div>
-        </div>
+      <div class="inline-flex gap-1 p-1 mb-[21px] rounded-full bg-gray-100">
+        <button
+          v-for="tab in [{ value: 'active', label: 'À traiter' }, { value: '', label: 'Toutes' }]"
+          :key="tab.value"
+          type="button"
+          class="h-11 px-[21px] rounded-full text-sm font-bold"
+          :class="statusFilter === tab.value ? 'bg-gray-900 text-white' : 'text-gray-700'"
+          @click="statusFilter = tab.value"
+        >
+          {{ tab.label }}
+        </button>
       </div>
 
-      <!-- Filtres - Mobile Friendly -->
-      <div class="bg-white rounded-xl  border border-gray-100 p-6 mb-6">
-        <div class="space-y-4">
-          <!-- Header de filtres -->
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-              <Filter class="w-4 h-4 text-gray-600" />
-            </div>
-            <h2 class="text-lg font-semibold text-gray-900">Filtres</h2>
-          </div>
-
-          <!-- Filtres en colonne sur mobile -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <select
-              v-model="statusFilter"
-              class="px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 transition-all bg-white hover:border-gray-300 cursor-pointer"
-            >
-              <option value="">Tous les statuts</option>
-              <option value="pending">En attente</option>
-              <option value="confirmed">Confirmée</option>
-              <option value="processing">En traitement</option>
-              <option value="completed">Terminée</option>
-            </select>
-
-            <select
-              v-model="staffFilter"
-              class="px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 transition-all bg-white hover:border-gray-300 cursor-pointer"
-            >
-              <option value="">Tout le staff</option>
-              <option v-for="member in staff" :key="member.id" :value="member.id">
-                {{ member.username }}
-              </option>
-            </select>
-
-            <div class="relative">
-              <Search class="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                v-model="searchQuery"
-                type="text"
-                placeholder="Rechercher..."
-                class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 transition-all hover:border-gray-300"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <p v-if="!filteredOrders.length" class="py-[89px] text-center text-gray-500 font-semibold">Aucune commande</p>
 
       <!-- Liste des commandes - Design épuré et responsive -->
       <div class="space-y-4">
@@ -287,7 +204,7 @@ const orders = ref<any[]>([])
 const staff = ref<any[]>([])
 const loading = ref<boolean>(true)
 const searchQuery = ref<string>('')
-const statusFilter = ref('')
+const statusFilter = ref('active')
 const staffFilter = ref('')
 const stats = ref<{
   total_orders: number
@@ -360,8 +277,8 @@ const filteredOrders = computed(() => {
     )
   }
 
-  if (statusFilter.value) {
-    filtered = filtered.filter(order => order.status === statusFilter.value)
+  if (statusFilter.value === 'active') {
+    filtered = filtered.filter(order => ['pending', 'confirmed', 'processing'].includes(order.status))
   }
 
   if (staffFilter.value) {
@@ -714,6 +631,7 @@ const getStatusText = (status: string) => {
     'pending': 'En attente',
     'confirmed': 'Confirmée',
     'processing': 'En traitement',
+    'cancelled': 'Annulée',
     'completed': 'Terminée'
   }
   return texts[status] || status

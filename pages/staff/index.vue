@@ -1,261 +1,90 @@
 <template>
-  <div class="min-h-screen bg-white">
-    <!-- Apple-style Header -->
-    <header class="border-b border-gray-100 sticky top-0 z-30 bg-white/80 backdrop-blur-xl">
-      <div class="max-w-6xl mx-auto px-6 sm:px-8 py-6">
-        <div class="flex justify-between items-center mb-6">
-          <div>
-            <h1 class="text-3xl font-semibold text-gray-900 tracking-tight">Commandes</h1>
-            <p class="text-sm text-gray-500 mt-1">Gérez vos commandes en temps réel</p>
-          </div>
-          
-          <div class="flex gap-3 items-center">
-            <!-- Connection Status -->
-            <div class="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium"
-                 :class="connectionStatus === 'connected' 
-                   ? 'bg-green-50 text-green-700' 
-                   : 'bg-red-50 text-red-700'">
-              <div class="w-2 h-2 rounded-full"
-                   :class="connectionStatus === 'connected' ? 'bg-green-500' : 'bg-red-500'"></div>
-              <span class="hidden sm:inline">{{ connectionStatusText }}</span>
-            </div>
-            
-            <!-- Refresh Button -->
-            <button @click="refreshOrders" 
-                    class="w-10 h-10 rounded-full flex items-center justify-center transition-colors hover:bg-gray-100"
-                    :class="{ 'animate-spin': isRefreshing }">
-              <RefreshCw class="w-5 h-5 text-gray-700" />
-            </button>
-          </div>
-        </div>
-        
-        <!-- Search -->
-        <div class="relative mb-6">
-          <Search class="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-          <input 
-            v-model="searchQuery"
-            type="text"
-            placeholder="Rechercher une commande..."
-            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm transition-all focus:outline-none focus:bg-white focus:border-gray-900"
-          />
-        </div>
-        
-        <!-- Filters -->
-        <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          <button 
-            v-for="status in statusFilters" 
-            :key="status.value"
-            @click="filterStatus = status.value"
-            class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all flex-shrink-0"
-            :class="[
-              filterStatus === status.value 
-                ? 'bg-gray-900 text-white' 
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            ]"
-          >
-            <component v-if="!['all', 'active'].includes(status.value)" :is="getStatusIcon(status.value)" class="w-4 h-4" />
-            <span>{{ status.label }}</span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-semibold min-w-[20px] text-center"
-                  :class="filterStatus === status.value ? 'bg-white/20' : 'bg-white'">
-              {{ orders.filter(order => matchesFilter(order.status, status.value)).length }}
-            </span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-6 sm:px-8 py-8 pb-16">
-      <!-- Loading State -->
-      <div v-if="isLoading" class="flex flex-col items-center justify-center py-32">
-        <div class="animate-spin rounded-full h-12 w-12 border-2 border-gray-200 border-t-gray-900 mb-4"></div>
-        <p class="text-sm text-gray-500">Chargement des commandes...</p>
-      </div>
-      
-      <!-- Error State -->
-      <div v-else-if="loadError" class="text-center py-32">
-        <div class="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
-          <AlertTriangle class="w-8 h-8 text-red-500" />
-        </div>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">Erreur de chargement</h3>
-        <p class="text-sm text-gray-500 mb-6">Impossible de charger les commandes</p>
-        <button @click="loadOrders" 
-                class="px-6 py-3 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors">
-          Réessayer
+  <div>
+    <div class="flex items-center justify-between gap-[13px] mb-[21px]">
+      <div class="inline-flex gap-1 p-1 rounded-full bg-gray-100">
+        <button
+          v-for="tab in statusFilters"
+          :key="tab.value"
+          type="button"
+          class="h-11 px-[21px] rounded-full text-sm font-bold transition-colors"
+          :class="filterStatus === tab.value ? 'bg-gray-900 text-white' : 'text-gray-700'"
+          @click="filterStatus = tab.value"
+        >
+          {{ tab.label }} · {{ orders.filter(order => matchesFilter(order.status, tab.value)).length }}
         </button>
       </div>
-      
-      <!-- Empty State -->
-      <div v-else-if="filteredOrders.length === 0" class="text-center py-32">
-        <div class="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-4">
-          <ClipboardList class="w-8 h-8 text-gray-400" />
-        </div>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune commande</h3>
-        <p class="text-sm text-gray-500">
-          {{ searchQuery ? 'Aucun résultat trouvé' : 'Les commandes apparaîtront ici' }}
-        </p>
-      </div>
-      
-      <!-- Orders Grid -->
-      <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div 
-          v-for="order in filteredOrders" 
-          :key="order.id"
-          class="bg-white border border-gray-200 rounded-3xl overflow-hidden cursor-pointer transition-all hover:border-gray-900"
-          @click="viewOrderDetails(order)"
+      <button
+        type="button"
+        aria-label="Actualiser"
+        class="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0"
+        @click="refreshOrders"
+      >
+        <RefreshCw class="w-5 h-5" :class="isRefreshing && 'animate-spin'" />
+      </button>
+    </div>
+
+    <div v-if="isLoading && !orders.length" class="flex justify-center py-[89px]">
+      <Loader2 class="w-8 h-8 animate-spin text-gray-400" />
+    </div>
+
+    <div v-else-if="loadError" class="text-center py-[89px]">
+      <p class="font-bold text-gray-900 mb-[13px]">Impossible de charger les commandes</p>
+      <button type="button" class="h-[55px] px-[34px] rounded-full bg-gray-900 text-white font-bold" @click="loadOrders">Réessayer</button>
+    </div>
+
+    <p v-else-if="!filteredOrders.length" class="text-center py-[89px] text-gray-500 font-semibold">Aucune commande</p>
+
+    <ul v-else class="grid grid-cols-1 md:grid-cols-2 gap-[13px]">
+      <li v-for="order in filteredOrders" :key="order.id" class="flex flex-col rounded-[34px] border border-gray-200 p-[21px]">
+        <button type="button" class="flex items-start justify-between gap-[13px] text-left" @click="viewOrderDetails(order)">
+          <span class="text-[34px] leading-none font-black text-gray-900">Table {{ order.tables?.table_number || order.table_number }}</span>
+          <span class="h-8 px-[13px] inline-flex items-center rounded-full text-xs font-bold whitespace-nowrap" :class="statusStyle(order.status)">
+            {{ translateStatus(order.status) }}
+          </span>
+        </button>
+        <p class="text-sm text-gray-500 mt-1">{{ formatRelativeTime(order.created_at) }}</p>
+
+        <ul class="my-[21px] space-y-2 flex-1">
+          <li v-for="item in order.items" :key="item.id" class="flex items-center gap-[13px] text-[17px] text-gray-900">
+            <img
+              :src="item.products?.image_url || '/images/product-empty.png'"
+              alt=""
+              loading="lazy"
+              class="w-[55px] h-[55px] flex-shrink-0 rounded-[21px] object-cover bg-gray-100"
+            />
+            <span class="min-w-0">
+              <span class="font-black">{{ item.quantity }}×</span> {{ item.name }}
+              <span v-if="item.notes" class="block text-sm text-gray-500">{{ item.notes }}</span>
+            </span>
+          </li>
+        </ul>
+        <p v-if="order.notes" class="rounded-[21px] bg-yellow-100 px-[13px] py-2 mb-[13px] text-sm text-yellow-900">{{ order.notes }}</p>
+        <p class="text-right text-[21px] font-black text-gray-900 mb-[13px]">{{ formatPrice(order.total_amount) }}</p>
+
+        <button
+          v-if="nextStep(order.status)"
+          type="button"
+          class="w-full h-[55px] rounded-full bg-gray-900 text-white text-[17px] font-bold active:scale-[0.97] transition-transform"
+          @click="updateOrderStatus(order.id, nextStep(order.status)!.status)"
         >
-          <!-- Order Header -->
-          <div class="p-6 border-b border-gray-100"
-               :class="{
-                 'bg-yellow-500': order.status === 'pending',
-                 'bg-blue-500': order.status === 'confirmed', 
-                 'bg-orange-500': order.status === 'processing',
-                 'bg-green-500': order.status === 'completed',
-                 'bg-red-500': order.status === 'cancelled'
-               }">
-            <div class="flex justify-between items-start mb-3">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center text-lg font-semibold">
-                  {{ order.table_number }}
-                </div>
-                <div>
-                  <!-- Table Info Enrichie -->
-                  <div class="mb-3">
-                    <div class="flex items-center gap-2 mb-1">
-                      <MapPin class="w-4 h-4 text-white" />
-                      <h4 class="text-lg font-semibold text-white">
-                        N° {{ order.tables?.table_number || order.table_number || 'N/A' }}
-                      </h4>
-                      <span 
-                        v-if="order.tables?.type === 'VIP'"
-                        class="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-900 rounded-full"
-                      >
-                        VIP
-                      </span>
-                    </div>
-                    
-                    <div class="flex items-center gap-4 text-sm text-white">
-                      <span v-if="order.tables?.section_name" class="inline-flex items-center gap-1">
-                        <Store class="w-3.5 h-3.5" />
-                        {{ order.tables.section_name }}
-                      </span>
-                      <span v-if="order.tables?.floor_level" class="inline-flex items-center gap-1">
-                        <Building class="w-3.5 h-3.5" />
-                        {{ order.tables.floor_level }}
-                      </span>
-                      <span v-if="order.tables?.capacity" class="inline-flex items-center gap-1">
-                        <Users class="w-3.5 h-3.5" />
-                        {{ order.tables.capacity }} pers.
-                      </span>
-                    </div>
-                  </div>
-                
-                </div>
-              </div>
-              <span class="px-3 py-1 rounded-full text-xs font-medium"
-                   :class="{
-                     'bg-yellow-100 text-yellow-900': order.status === 'pending',
-                     'bg-blue-100 text-blue-900': order.status === 'confirmed',
-                     'bg-orange-100 text-orange-900': order.status === 'processing',
-                     'bg-green-100 text-green-900': order.status === 'completed',
-                     'bg-red-100 text-red-900': order.status === 'cancelled'
-                   }">
-                {{ translateStatus(order.status) }}
-              </span>
-            </div>
-            <div class="text-sm font-sans text-white">{{ formatRelativeTime(order.created_at) }}</div>
-          </div>
-          
-          <!-- Order Body -->
-          <div class="p-6">
-            <!-- Items List -->
-            <div class="space-y-3 mb-6">
-              <div 
-                v-for="(item, index) in order.items.slice(0, 3)" 
-                :key="index"
-                class="flex justify-between text-sm"
-              >
-                <div class="text-gray-700 font-mono">{{ item.quantity }}× {{ item.name }} </div>
-                <span class="font-medium text-gray-900 font-mono">{{ formatPrice(item.unit_price * item.quantity) }}</span>
-              </div>
-              <div v-if="order.items.length > 3" class="text-center text-gray-400 text-xs py-2">
-                +{{ order.items.length - 3 }} article{{ order.items.length - 3 > 1 ? 's' : '' }} supplémentaire{{ order.items.length - 3 > 1 ? 's' : '' }}
-              </div>
-            </div>
-            
-            <!-- Total -->
-             <div class="my-1 flex ">
-               <span v-if="order.notes" class="text-gray-700 italic text-sm "> <FileText class="w-4 h-4 inline-block mr-1" /> {{ order.notes }}</span>
-             </div>
-            <div class="border-t border-gray-200 pt-4 flex justify-between items-center mb-6">
-              <span class="text-sm text-gray-500">Total</span>
-              <span class="text-2xl font-semibold text-gray-900">{{ formatPrice(order.total_amount) }}</span>
-            </div>
-            
-            <!-- Action Buttons -->
-            <div class="space-y-2">
-              <!-- Main Action -->
-              <button 
-                v-if="order.status === 'pending'" 
-                @click.stop="updateOrderStatus(order.id, 'confirmed')"
-                class="w-full py-3 px-4 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors"
-              >
-                Confirmer la commande
-              </button>
-              
-              <button 
-                v-else-if="order.status === 'confirmed'"
-                @click.stop="updateOrderStatus(order.id, 'processing')"
-                class="w-full py-3 px-4 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors"
-              >
-                Commencer la préparation
-              </button>
-              
-              <button 
-                v-else-if="order.status === 'processing'"
-                @click.stop="updateOrderStatus(order.id, 'completed')"
-                class="w-full py-3 px-4 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors"
-              >
-                Marquer comme terminée
-              </button>
-              
-              <div v-else-if="order.status === 'completed'" class="text-center py-3 text-sm text-gray-500 font-medium">
-                Commande terminée
-              </div>
-              
-              <!-- Cancel Button -->
-              <button 
-                v-if="order.status === 'pending' || order.status === 'confirmed'"
-                @click.stop="cancelOrder(order.id)"
-                class="w-full py-3 px-4 bg-gray-100 text-gray-900 rounded-2xl text-sm font-medium hover:bg-gray-200 transition-colors"
-              >
-                Annuler la commande
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
+          {{ nextStep(order.status)!.label }}
+        </button>
+        <button
+          v-if="canCancelOrder(order.status)"
+          type="button"
+          class="mt-2 h-11 rounded-full text-sm font-bold text-red-600"
+          @click="cancelOrder(order.id)"
+        >
+          Annuler
+        </button>
+      </li>
+    </ul>
   </div>
 </template>
+
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { 
-  Clock, 
-  Search,
-  RefreshCw,
-  Loader2, 
-  AlertTriangle, 
-  ClipboardList, 
-  CheckCircle,
-  Coffee,
-  X,
-  MapPin,
-  Store,
-  Building,
-  Users,
-  FileText,
-} from 'lucide-vue-next'
+import { RefreshCw, Loader2 } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { useEstablishment } from '~/composables/useEstablishment'
@@ -278,18 +107,31 @@ const connectionStatusText = computed(() =>
   connectionStatus.value === 'connected' ? 'En ligne' : 'Hors ligne'
 )
 
-const ACTIVE_STATUSES = ['pending', 'confirmed', 'processing']
+const role = ref('')
+const activeStatuses = computed(() =>
+  role.value === 'kitchen' ? ['confirmed', 'processing'] : ['pending', 'confirmed', 'processing']
+)
 const matchesFilter = (status: string, filter: string) =>
-  filter === 'all' || (filter === 'active' ? ACTIVE_STATUSES.includes(status) : status === filter)
+  filter === 'active' ? activeStatuses.value.includes(status) : status === filter
 
 const statusFilters = [
   { value: 'active', label: 'À traiter' },
-  { value: 'all', label: 'Toutes' },
-  { value: 'pending', label: 'En attente' },
-  { value: 'confirmed', label: 'Confirmées' },
-  { value: 'processing', label: 'En traitement' },
   { value: 'completed', label: 'Terminées' }
 ]
+
+const NEXT_STEPS: Record<string, { status: string, label: string }> = {
+  pending: { status: 'confirmed', label: 'Accepter' },
+  confirmed: { status: 'processing', label: 'Préparer' },
+  processing: { status: 'completed', label: 'Terminer' }
+}
+const nextStep = (status: string) => NEXT_STEPS[status]
+
+const statusStyle = (status: string) => ({
+  pending: 'bg-yellow-100 text-yellow-900',
+  confirmed: 'bg-blue-100 text-blue-900',
+  processing: 'bg-orange-100 text-orange-900',
+  completed: 'bg-green-100 text-green-900'
+}[status] || 'bg-gray-100 text-gray-700')
 
 const filteredOrders = computed(() => {
   let filtered = orders.value
@@ -369,7 +211,8 @@ const loadOrders = async () => {
             id,
             name,
             description,
-            price
+            price,
+            image_url
           )
         )
       `)
@@ -554,12 +397,6 @@ const canCancelOrder = (status: string) => {
   return status === 'pending'
 }
 
-const canManageOrder = (order: any) => {
-  // Pour l'instant, on permet à tout le monde de gérer les commandes processing
-  // TODO: Dans le futur, on pourrait restreindre aux seuls agents qui l'ont prise
-  return true
-}
-
 const viewOrderDetails = (order: any) => {
   navigateTo(`/staff/order-detail/${order.id}`)
 }
@@ -570,19 +407,6 @@ const formatPrice = (price: number) => {
     style: 'currency',
     currency: 'XOF'
   }).format(price)
-}
-
-const formatDateTime = (dateString: string) => {
-  if (!dateString) return '---'
-  const date = new Date(dateString)
-  if (isNaN(date.getTime())) return '---'
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(date)
 }
 
 const translateStatus = (status: string) => {
@@ -613,36 +437,6 @@ const formatRelativeTime = (dateString: string) => {
   if (diffInDays < 30) return `il y a ${Math.floor(diffInDays / 7)} sem`
   if (diffInDays < 365) return `il y a ${Math.floor(diffInDays / 30)} mois`
   return `il y a ${Math.floor(diffInDays / 365)} an`
-}
-
-const getStatusColor = (status: string) => {
-  const colors: any = {
-    'pending': {
-      badge: 'bg-yellow-100 text-yellow-800'
-    },
-    'confirmed': {
-      badge: 'bg-blue-100 text-blue-800'
-    },
-    'processing': {
-      badge: 'bg-orange-100 text-orange-800'
-    },
-    'completed': {
-      badge: 'bg-green-100 text-green-800'
-    }
-  }
-  
-  return colors[status] || colors.pending
-}
-
-const getStatusIcon = (status: string) => {
-  const icons = {
-    'pending': Clock,
-    'confirmed': CheckCircle,
-    'processing': Coffee,
-    'completed': CheckCircle
-  }
-  
-  return icons[status as keyof typeof icons] || Clock
 }
 
 // Realtime subscription
@@ -692,6 +486,7 @@ onMounted(async () => {
     return
   }
   
+  role.value = currentStaff.role
   await loadEstablishment()
   await loadOrders()
   setupRealtimeConnection()
@@ -707,111 +502,3 @@ definePageMeta({
   layout: 'staff',
 })
 </script>
-
-<style scoped>
-/* Soft Ticket Style Custom Styles */
-.font-mono {
-  font-family: 'Courier New', monospace;
-}
-
-/* Custom scrollbar */
-.overflow-x-auto::-webkit-scrollbar {
-  height: 4px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 2px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 2px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Soft hover effects */
-.hover\:-translate-y-1:hover {
-  transform: translateY(-2px);
-}
-
-/* Smooth transitions */
-* {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Soft shadows for tickets */
-.shadow-lg {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.shadow-sm {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-/* Twitter-style button hover effects */
-button:hover {
-  transform: translateY(-1px);
-}
-
-/* Filter buttons specific styles */
-.filter-btn {
-  position: relative;
-  overflow: hidden;
-}
-
-.filter-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: left 0.5s;
-}
-
-.filter-btn:hover::before {
-  left: 100%;
-}
-
-/* Active filter button animation */
-.filter-btn.active {
-  animation: pulse 0.3s ease-in-out;
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
-}
-
-/* Responsive improvements */
-@media (max-width: 640px) {
-  .grid-cols-1 {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
-  
-  .md\:grid-cols-2 {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
-  
-  .text-2xl {
-    font-size: 1.25rem;
-  }
-}
-
-/* Animation for refresh button */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-</style>
