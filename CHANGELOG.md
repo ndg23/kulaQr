@@ -21,6 +21,13 @@
 
 ### [Non publié]
 
+#### 🎨 Page Partage
+- Une seule carte : QR du menu, Partager, Copier, Image
+
+#### 🐛 Corrections
+- Le lien partagé ouvre le bon menu (au lieu de « Établissement introuvable »)
+- Le menu ouvert sans numéro de table se consulte sans alerte « QR code invalide »
+
 #### 🎨 Style plat et gras
 - Toutes les pages : sans ombres ni dégradés, boutons et champs en pilule, cartes très arrondies, textes plus gras
 

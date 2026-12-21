@@ -406,7 +406,7 @@ const showInvalidQrAlert = computed(() => {
   // 1. Le QR est invalide
   // 2. L'établissement est chargé
   // 3. Le chargement est terminé
-  return !isQrValid.value && !loading.value && establishment.value !== null
+  return !!route.query.q && !isQrValid.value && !loading.value && establishment.value !== null
 })
 
 const showTableBanner = computed(() => tableNumber.value !== null)
