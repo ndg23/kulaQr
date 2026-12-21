@@ -162,7 +162,7 @@ export interface Database {
           username: string
           auth_user_id: string | null
           pin: string | null
-          role: 'manager' | 'staff' | 'waiter' | 'kitchen'
+          role: 'manager' | 'staff' | 'waiter' | 'kitchen' | 'cashier'
           is_active: boolean
           created_at: string
           updated_at: string
@@ -173,7 +173,7 @@ export interface Database {
           username: string
           auth_user_id?: string | null
           pin?: string | null
-          role?: 'manager' | 'staff' | 'waiter' | 'kitchen'
+          role?: 'manager' | 'staff' | 'waiter' | 'kitchen' | 'cashier'
           is_active?: boolean
           created_at?: string
           updated_at?: string
@@ -184,7 +184,7 @@ export interface Database {
           username?: string
           auth_user_id?: string | null
           pin?: string | null
-          role?: 'manager' | 'staff' | 'waiter' | 'kitchen'
+          role?: 'manager' | 'staff' | 'waiter' | 'kitchen' | 'cashier'
           is_active?: boolean
           created_at?: string
           updated_at?: string
@@ -258,7 +258,7 @@ export interface Database {
           username: string
           auth_user_id: string | null
           pin: string | null
-          role: 'manager' | 'staff' | 'waiter' | 'kitchen'
+          role: 'manager' | 'staff' | 'waiter' | 'kitchen' | 'cashier'
           is_active: boolean
           created_at: string
           updated_at: string
@@ -269,7 +269,7 @@ export interface Database {
           username: string
           auth_user_id?: string | null
           pin?: string | null
-          role?: 'manager' | 'staff' | 'waiter' | 'kitchen'
+          role?: 'manager' | 'staff' | 'waiter' | 'kitchen' | 'cashier'
           is_active?: boolean
           created_at?: string
           updated_at?: string
@@ -280,7 +280,7 @@ export interface Database {
           username?: string
           auth_user_id?: string | null
           pin?: string | null
-          role?: 'manager' | 'staff' | 'waiter' | 'kitchen'
+          role?: 'manager' | 'staff' | 'waiter' | 'kitchen' | 'cashier'
           is_active?: boolean
           created_at?: string
           updated_at?: string

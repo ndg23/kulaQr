@@ -179,6 +179,7 @@ const getRoleName = (role) => {
   const roles = {
     staff: 'Staff',
     waiter: 'Serveur',
+    cashier: 'Caissier',
     kitchen: 'Cuisine'
   }
   return roles[role] || role

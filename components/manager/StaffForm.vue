@@ -57,6 +57,7 @@
     <FloatLabelSelect id="role" v-model="form.role" label="Rôle" pill>
       <option value="staff">Staff</option>
       <option value="waiter">Serveur</option>
+      <option value="cashier">Caissier</option>
       <option value="kitchen">Cuisine</option>
       <option value="manager">Manager</option>
     </FloatLabelSelect>

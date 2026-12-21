@@ -248,6 +248,7 @@ const getRoleLabel = (role) => {
     'manager': 'Manager',
     'staff': 'Personnel',
     'waiter': 'Serveur',
+    cashier: 'Caissier',
     'kitchen': 'Cuisine'
   }
   return roles[role] || role
