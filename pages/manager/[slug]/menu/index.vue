@@ -1,232 +1,218 @@
 <template>
-  <div class="min-h-screen bg-white">
-    <!-- Header with glass effect -->
-    <header class="sticky top-0 z-50 backdrop-blur-xl bg-white/90 border-b border-gray-200/20 shadow-sm">
-      <div class="max-w-[1400px] mx-auto px-6 sm:px-8 py-6">
-        <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div class="max-w-2xl">
-            <div class="flex items-center gap-3 mb-2">
-              <h1 class="text-3xl font-bold text-gray-900">Menu</h1>
-              <div class="flex items-center gap-2 px-3 py-1 bg-gray-900/5 rounded-full">
-                <span class="text-sm font-medium text-gray-600">{{ categories.length }} catégories</span>
-                <span class="w-1 h-1 rounded-full bg-gray-300"></span>
-                <span class="text-sm font-medium text-gray-600">{{ products.length }} produits</span>
-              </div>
-            </div>
-            <p class="text-base text-gray-500">Gérez votre menu et vos produits. Les modifications sont instantanément visibles pour vos clients.</p>
-          </div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div class="relative flex-1 sm:flex-none">
+  <div>
+    <ManagerMenuTabs />
+
+    <!-- Modern Header -->
+    <ManagerModernHeader
+      title="Menu"
+      subtitle="Gérez vos produits et catégories"
+      :icon="MenuIcon"
+      :primary-action="{
+        label: 'Ajouter',
+        icon: Plus,
+        action: openAddProduct
+      }"
+    
+    />
+
+    <!-- Search Bar -->
+    <!-- <div class="max-w-7xl mx-auto px-8 py-6">
+      <div class="relative">
+        <Search class="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <input
-                v-model="searchQuery"
+          v-model="search"
                 type="text"
                 placeholder="Rechercher un produit..."
-                class="w-full sm:w-64 pl-10 pr-4 h-11 rounded-full bg-white shadow-sm border border-gray-200/30 focus:ring-2 focus:ring-blue-500/20 focus:border-transparent transition-all"
-              />
-              <Search class="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-            </div>
-           
-            <button 
-              @click="openAddProduct"
-              class="h-11 px-6 bg-green-600 text-white rounded-full text-sm font-medium hover:bg-green-700 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-sm"
-            >
-              <Plus class="w-4 h-4" />
-              Nouveau produit
-            </button>
-          </div>
-        </div>
+          class="w-full pl-12 pr-6 py-4 bg-white border border-gray-200 rounded-2xl text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-sm"
+        />
       </div>
-    </header>
+    </div> -->
 
-    <main class="max-w-[1400px] mx-auto px-6 sm:px-8 py-8 sm:py-10">
+    <main>
       <!-- Stats Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8 sm:mb-10">
-        <div 
-          v-for="stat in quickStats" 
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+        <div
+          v-for="stat in quickStats"
           :key="stat.name"
-          class="group bg-white rounded-2xl shadow-sm hover:shadow-md p-5 sm:p-6 transition-all duration-300"
+          class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
         >
           <div class="flex items-center gap-4">
-            <div :class="[
-              stat.iconBg, 
-              'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-110'
-            ]">
-              <component :is="stat.icon" class="w-6 h-6 sm:w-7 sm:h-7" :class="stat.iconColor" />
+            <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center">
+              <component :is="stat.icon" class="w-6 h-6 text-gray-600" />
             </div>
             <div>
-              <p class="text-sm font-medium text-gray-500">{{ stat.name }}</p>
-              <p class="text-2xl sm:text-3xl font-bold text-gray-900 mt-0.5">{{ stat.value }}</p>
+              <p class="text-2xl font-bold text-gray-900">{{ stat.value }}</p>
+              <p class="text-sm text-gray-500 mt-1">{{ stat.name }}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Catégories -->
-      <div class="flex gap-2 overflow-x-auto pb-4 mb-8 scrollbar-hide">
-        <button
-          v-for="category in categories"
-          :key="category.id"
-          @click="activeCategory = category.id"
-          class="h-11 px-5 rounded-full text-sm font-medium whitespace-nowrap transition-all"
-          :class="[
-            activeCategory === category.id
-              ? 'bg-green-600 text-white shadow-sm'
-              : 'bg-white text-gray-700 border border-gray-200/50 hover:bg-gray-50'
-          ]"
-        >
-          {{ category.name }}
-        </button>
+      <!-- Filters -->
+      <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+        <div class="flex flex-wrap gap-4 items-center">
+          <div class="flex items-center gap-2">
+            <List class="w-5 h-5 text-gray-400" />
+            <span class="text-sm font-medium text-gray-700">Filtrer par:</span>
+          </div>
+
+          <select
+            v-model="activeCategory"
+            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="all">Toutes les catégories</option>
+            <option
+              v-for="category in categories"
+              :key="category.id"
+              :value="category.id"
+            >
+              {{ category.name }}
+            </option>
+          </select>
+
+          <div class="relative flex-1 max-w-sm">
+            <Search class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              v-model="search"
+              type="text"
+              placeholder="Rechercher un produit..."
+              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              @input="handleSearch"
+            />
+          </div>
+        </div>
       </div>
 
-      <!-- Grid des produits -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-        <div 
-          v-for="product in filteredProducts" 
+      <!-- Products Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Loading State -->
+        <div v-if="loading" class="col-span-full flex flex-col items-center justify-center py-20">
+          <div class="w-16 h-16 relative">
+            <div class="w-16 h-16 bg-gray-100 rounded-full animate-pulse"></div>
+            <div class="w-8 h-8 text-gray-400 animate-spin absolute inset-0 m-auto" />
+          </div>
+          <p class="text-sm text-gray-500 mt-4">Chargement...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div v-else-if="filteredProducts.length === 0" class="col-span-full text-center py-16">
+          <div class="w-16 h-16 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
+            <Search class="w-8 h-8 text-gray-400" />
+          </div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucun produit trouvé</h3>
+          <p class="text-gray-500 mb-6">
+            {{ search ? "Aucun produit ne correspond à votre recherche." : "Aucun produit dans cette catégorie." }}
+          </p>
+          <button
+            @click="openAddProduct"
+            class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-colors shadow-sm hover:shadow-md"
+          >
+            Ajouter un produit
+          </button>
+        </div>
+
+        <!-- Product Cards -->
+        <div
+          v-for="product in filteredProducts"
           :key="product.id"
-          class="group bg-white rounded-2xl hover:border-1 border hover:border-kula-500 overflow-hidden transition-all duration-300"
+          class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 group"
         >
-          <!-- Image du produit -->
-          <div class="aspect-[16/10] relative overflow-hidden bg-gradient-to-br from-gray-50 to-white">
-            <img 
-              :src="product.image_url || '/placeholder-product.jpg'" 
+          <!-- Product Image -->
+          <div class="relative aspect-[4/3] overflow-hidden">
+            <img
+              :src="product.image_url || '/images/product-empty.png'"
               :alt="product.name"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
             />
-            
+  <!-- Availability Toggle -->
+  <div class="absolute top-3 right-3">
+    <button
+      :class="[
+        'relative inline-flex h-[31px] w-[51px] items-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2',
+        product.is_available ? 'bg-green-500' : 'bg-gray-300'
+      ]"
+      role="switch"
+      :aria-checked="product.is_available"
+      @click="updateAvailability(product, !product.is_available)"
+    >
+      <span
+        :class="[
+          'inline-block h-[27px] w-[27px] transform rounded-full bg-white shadow-lg transition-transform duration-200 ease-in-out',
+          product.is_available ? 'translate-x-[22px]' : 'translate-x-[2px]'
+        ]"
+      />
+    </button>
+  </div>
             <!-- Status Badge -->
             <div class="absolute top-3 left-3">
-              <div class="flex items-center gap-2 px-3 py-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-sm">
-                <div class="w-2 h-2 rounded-full" :class="product.is_available ? 'bg-green-500' : 'bg-gray-300'"></div>
-                <span class="text-xs font-medium text-gray-700">
-                  {{ product.is_available ? 'Disponible' : 'Indisponible' }}
-                </span>
+              <span
+                class="px-2 py-1 text-xs font-medium rounded-full"
+                :class="product.is_available
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-gray-100 text-gray-600'"
+              >
+                {{ product.is_available ? 'Disponible' : 'Indisponible' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Product Info -->
+          <div class="p-4">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex-1">
+                <h3 class="font-semibold text-gray-900 text-lg leading-tight mb-1">
+                  {{ product.name }}
+                </h3>
+                <p class="text-sm text-gray-500">
+                  {{ getCategoryName(product.category_id) }}
+                </p>
+              </div>
+              <div class="text-right ml-2">
+                <p class="font-bold text-lg text-gray-900">
+                  {{ formatPrice(product.price) }}
+                </p>
               </div>
             </div>
 
-            <!-- Actions -->
-            <div class="absolute top-3 right-3 flex items-center gap-2 ">
-              <Switch
-                v-model="product.is_available"
-                @change="toggleAvailability(product)"
-                class="relative inline-flex h-6 w-11 items-center rounded-full bg-white/90 backdrop-blur-sm shadow-sm"
-              >
-                <span class="sr-only">Disponibilité</span>
-                <span
-                  class="inline-block h-4 w-4 transform rounded-full transition"
-                  :class="[
-                    product.is_available ? 'translate-x-6 bg-green-600' : 'translate-x-1 bg-gray-400'
-                  ]"
-                />
-              </Switch>
-              <button 
+            <!-- Product Description -->
+            <p v-if="product.description" class="text-sm text-gray-600 mb-4 line-clamp-2">
+              {{ product.description }}
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+              <button
                 @click="editProduct(product)"
-                class="p-2 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors shadow-sm"
+                class="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-sm font-medium transition-colors duration-200"
               >
-                <Pencil class="w-4 h-4 text-gray-700" />
+                <Pencil class="w-4 h-4" />
+                Modifier
+              </button>
+              <button
+                @click="confirmDeleteProduct(product)"
+                class="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-sm font-medium transition-colors duration-200"
+              >
+                <Trash2 class="w-4 h-4" />
+                Supprimer
               </button>
             </div>
           </div>
-
-          <!-- Infos produit -->
-          <div class="p-5">
-            <div class="flex items-start justify-between gap-4">
-              <div class="min-w-0">
-                <h3 class="font-semibold text-gray-900 truncate">{{ product.name }}</h3>
-                <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ product.description }}</p>
-              </div>
-              <span class="text-sm font-bold text-gray-900 whitespace-nowrap">
-                {{ formatPrice(product.price) }}
-              </span>
-            </div>
-            <div class="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center">
-              <span class="text-xs text-gray-500">
-                Catégorie: {{ getCategoryName(product.category_id) }}
-              </span>
-              <div 
-                class="text-xs font-medium px-2 py-1 rounded-full"
-                :class="product.is_available ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-500'"
-              >
-                {{ product.is_available ? 'En vente' : 'Masqué' }}
-              </div>
-            </div>
-          </div>
         </div>
-      </div>
-      
-      <!-- Empty state -->
-      <div v-if="filteredProducts.length === 0" class="py-16 flex flex-col items-center justify-center">
-        <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-          <Search class="w-10 h-10 text-gray-300" />
-        </div>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucun produit trouvé</h3>
-        <p class="text-gray-500 text-center max-w-md">
-          {{ searchQuery ? "Aucun produit ne correspond à votre recherche." : "Aucun produit disponible dans cette catégorie." }}
-        </p>
-        <button 
-          @click="openAddProduct"
-          class="mt-6 h-11 px-6 bg-green-600 text-white rounded-full text-sm font-medium hover:bg-green-700 transition-all flex items-center justify-center gap-2"
-        >
-          <Plus class="w-4 h-4" />
-          Ajouter un produit
-        </button>
       </div>
     </main>
 
-    <!-- Add/Edit Product Modal -->
-    <TransitionRoot appear :show="showAddProduct" as="template">
-      <Dialog as="div" class="relative z-50" @close="closeModal">
-        <TransitionChild
-          as="template"
-          enter="duration-300 ease-out"
-          enter-from="opacity-0"
-          enter-to="opacity-100"
-          leave="duration-200 ease-in"
-          leave-from="opacity-100"
-          leave-to="opacity-0"
-        >
-          <div class="fixed inset-0 bg-black bg-opacity-25" />
-        </TransitionChild>
-
-        <div class="fixed inset-0 overflow-y-auto">
-          <div class="flex min-h-full items-center justify-center p-4">
-            <TransitionChild
-              as="template"
-              enter="duration-300 ease-out"
-              enter-from="opacity-0 scale-95"
-              enter-to="opacity-100 scale-100"
-              leave="duration-200 ease-in"
-              leave-from="opacity-100 scale-100"
-              leave-to="opacity-0 scale-95"
-            >
-              <DialogPanel class="w-full max-w-lg transform overflow-hidden rounded-2xl bg-white shadow-xl transition-all">
-                <ProductModal
-                  :product="editingProduct"
-                  :categories="categories"
-                  @close="closeModal"
-                  @submit="saveProduct"
-                />
-              </DialogPanel>
-            </TransitionChild>
-          </div>
-        </div>
-      </Dialog>
-    </TransitionRoot>
-  </div>
+      </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { Switch, TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle } from '@headlessui/vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import {
-  Plus, UtensilsCrossed, Edit2, Trash2,
-  Coffee, Pizza, Store, TrendingUp, IceCream, Loader2,
-  Search, MoreVertical, ChevronDown, Pencil
+  Plus, UtensilsCrossed, Store, TrendingUp, Search, Pencil, List, Menu as MenuIcon, Trash2
 } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { useEstablishment } from '~/composables/useEstablishment'
-import ProductModal from '~/components/modals/ProductModal.vue'
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
+import Switch from '~/components/ui/Switch.vue'
 
 const route = useRoute()
 const slug = route.params.slug
@@ -235,11 +221,9 @@ const {showToast} = useCustomToast()
 const { establishment } = useEstablishment()
 
 // State
-const showAddProduct = ref(false)
-const editingProduct = ref(null)
 const activeCategory = ref('all')
-const categories = ref([])
-const products = ref([])
+const categories = ref<any[]>([])
+const products = ref<any[]>([])
 const loading = ref(true)
 const search = ref('')
 
@@ -250,13 +234,13 @@ const filteredProducts = computed(() => {
 
   // Filter by category
   if (activeCategory.value !== 'all') {
-    filtered = filtered.filter(product => product.category_id === activeCategory.value)
+    filtered = filtered.filter((product: any) => product.category_id === activeCategory.value)
   }
 
   // Filter by search
   if (search.value) {
     const searchLower = search.value.toLowerCase()
-    filtered = filtered.filter(product => 
+    filtered = filtered.filter((product: any) => 
       product.name.toLowerCase().includes(searchLower) ||
       product.description?.toLowerCase().includes(searchLower)
     )
@@ -267,38 +251,30 @@ const filteredProducts = computed(() => {
 
 // Quick stats
 const quickStats = computed(() => {
+  const avgPrice = products.value.length
+    ? products.value.reduce((sum: any, p: any) => sum + p.price, 0) / products.value.length
+    : 0
+
   return [
     {
-      name: 'Total produits',
+      name: 'Produits',
       value: products.value.length,
-      icon: UtensilsCrossed,
-      iconBg: 'bg-blue-50',
-      iconColor: 'text-blue-500'
+      icon: UtensilsCrossed
     },
     {
       name: 'Catégories',
       value: categories.value.length,
-      icon: ChevronDown,
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-500'
+      icon: List
     },
     {
-      name: 'Produits actifs',
-      value: products.value.filter(p => p.is_available).length,
-      icon: Plus,
-      iconBg: 'bg-green-50',
-      iconColor: 'text-green-500'
+      name: 'Actifs',
+      value: products.value.filter((p: any) => p.is_available).length,
+      icon: Store
     },
     {
       name: 'Prix moyen',
-      value: formatPrice(
-        products.value.length
-          ? products.value.reduce((sum, p) => sum + p.price, 0) / products.value.length
-          : 0
-      ),
-      icon: MoreVertical,
-      iconBg: 'bg-amber-50',
-      iconColor: 'text-amber-500'
+      value: avgPrice > 0 ? formatPrice(avgPrice) : '0 F CFA',
+      icon: TrendingUp
     }
   ]
 })
@@ -315,8 +291,8 @@ const handleSearch = () => {
   }
 }
 
-const getCategoryName = (categoryId) => {
-  const category = categories.value.find(c => c.id === categoryId)
+const getCategoryName = (categoryId: string) => {
+  const category = categories.value.find((c: any) => c.id === categoryId) as any
   return category ? category.name : 'Sans catégorie'
 }
 
@@ -331,7 +307,7 @@ const loadData = async () => {
       .order('name')
 
     if (categoriesError) throw categoriesError
-    categories.value = categoriesData || []
+    categories.value = categoriesData as any[] || []
     
     // Load products directly by establishment_id
     const { data: productsData, error: productsError } = await supabase
@@ -341,7 +317,7 @@ const loadData = async () => {
       .order('name')
 
     if (productsError) throw productsError
-    products.value = productsData || []
+    products.value = productsData as any[] || []
   } catch (err) {
     console.error('Erreur chargement:', err)
     showToast.error('Erreur', 'Impossible de charger les données')
@@ -350,109 +326,71 @@ const loadData = async () => {
   }
 }
 
-const toggleAvailability = async (product: any) => {
+const updateAvailability = async (product: any, isAvailable: boolean) => {
   try {
     const { error } = await supabase
       .from('products')
-      .update({ is_available: product.is_available })
+      .update({ is_available: isAvailable })
       .eq('id', product.id)
 
     if (error) throw error
-    showToast.success('Disponibilité mise à jour', 'Le statut du produit a été modifié')
+    
+    // Update local state
+    product.is_available = isAvailable
+    
+    showToast.success(
+      'Disponibilité mise à jour', 
+      `Le produit "${product.name}" est maintenant ${isAvailable ? 'disponible' : 'indisponible'}`
+    )
   } catch (err) {
     console.error('Erreur mise à jour:', err)
     showToast.error('Erreur', 'Impossible de mettre à jour la disponibilité')
-    // Revenir à l'état précédent
-    product.is_available = !product.is_available
+    // Revert the change
+    product.is_available = !isAvailable
   }
 }
 
-const editProduct = (product: any) => {
-  editingProduct.value = { ...product }
-  showAddProduct.value = true
-}
+const editProduct = (product: any) => navigateTo(`/manager/${slug}/menu/${product.id}/edit`)
 
-const closeModal = () => {
-  showAddProduct.value = false
-  editingProduct.value = null
-}
-
-const saveProduct = async (productData) => {
-  try {
-    // Make sure the product has a valid category_id that belongs to this establishment
-    if (!productData.category_id) {
-      showToast.error('Erreur', 'Veuillez sélectionner une catégorie')
-      return
-    }
-    
-    // Verify the category belongs to this establishment
-    const categoryExists = categories.value.some(c => c.id === productData.category_id)
-    if (!categoryExists) {
-      showToast.error('Erreur', 'Catégorie invalide')
-      return
-    }
-    
-    // Add establishment_id to the product data
-    productData.establishment_id = establishment.value?.id
-    
-    if (editingProduct.value?.id) {
-      // Update existing product
-      const { error } = await supabase
-        .from('products')
-        .update(productData)
-        .eq('id', editingProduct.value.id)
-
-      if (error) throw error
-    } else {
-      // Create new product
-      const { error } = await supabase
-        .from('products')
-        .insert({
-          ...productData,
-          is_available: true
-        })
-
-      if (error) throw error
-    }
-
-    // Reload data
-    await loadData()
-    closeModal()
-    showToast.success(
-      'Produit sauvegardé',
-      editingProduct.value?.id ? 'Modifications enregistrées' : 'Nouveau produit ajouté'
-    )
-  } catch (err) {
-    console.error('Erreur sauvegarde:', err)
-    showToast.error('Erreur', 'Impossible de sauvegarder le produit')
+const confirmDeleteProduct = (product: any) => {
+  if (confirm(`Êtes-vous sûr de vouloir supprimer le produit "${product.name}" ? Cette action est irréversible.`)) {
+    deleteProduct(product)
   }
 }
 
-const deleteProduct = async (id: string) => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) return
-
+const deleteProduct = async (product: any) => {
   try {
     const { error } = await supabase
       .from('products')
       .delete()
-      .eq('id', id)
+      .eq('id', product.id)
 
     if (error) throw error
-    await loadData()
-      showToast.success('Produit supprimé', 'Le produit a été supprimé')
+
+    // Remove from local state
+    const index = products.value.findIndex((p: any) => p.id === product.id)
+    if (index !== -1) {
+      products.value.splice(index, 1)
+    }
+
+    showToast.success('Produit supprimé', 'Le produit a été supprimé avec succès')
   } catch (err) {
     console.error('Erreur suppression:', err)
     showToast.error('Erreur', 'Impossible de supprimer le produit')
   }
 }
 
-const openAddProduct = () => {
-  editingProduct.value = null
-  showAddProduct.value = true
-}
+const openAddProduct = () => navigateTo(`/manager/${slug}/menu/new`)
 
 // Initial load
 onMounted(loadData)
+
+// Watch for route changes to reload data
+watch(() => route.path, async (newPath, oldPath) => {
+  if (newPath && newPath !== oldPath) {
+    await loadData()
+  }
+}, { immediate: true })
 
 definePageMeta({
   layout: 'manager'
@@ -460,22 +398,20 @@ definePageMeta({
 </script>
 
 <style scoped>
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
 /* Smooth element appearance animation */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .grid > div {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeInUp 0.4s ease-out;
   animation-fill-mode: both;
 }
 
@@ -487,4 +423,52 @@ definePageMeta({
 .grid > div:nth-child(6) { animation-delay: 0.3s; }
 .grid > div:nth-child(7) { animation-delay: 0.35s; }
 .grid > div:nth-child(8) { animation-delay: 0.4s; }
+.grid > div:nth-child(9) { animation-delay: 0.45s; }
+.grid > div:nth-child(10) { animation-delay: 0.5s; }
+.grid > div:nth-child(11) { animation-delay: 0.55s; }
+.grid > div:nth-child(12) { animation-delay: 0.6s; }
+
+/* Enhanced hover effects */
+.ManagerModernCard {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ManagerModernCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Improved focus states */
+input:focus, button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Better scrollbar styling */
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Line clamp utility */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: hidden;
+}
 </style> 

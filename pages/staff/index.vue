@@ -1,244 +1,235 @@
 <template>
   <div class="min-h-screen bg-white">
-    <!-- Header -->
-    <header class="sticky top-0 z-50 backdrop-blur-xl bg-white/90 border-b border-gray-200/20 shadow-sm">
-      <div class="max-w-[768px] mx-auto px-6 sm:px-8 py-4">
-        <!-- Logo et nom de l'app -->
-        <div class="flex items-center mb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-              <UtensilsCrossed class="w-5 h-5" />
-            </div>
-            <span class="text-xl font-bold text-gray-900">Kula QR</span>
-          </div>
-        </div>
-        
-        <!-- Header contenu -->
-        <div class="flex justify-between items-center">
+    <!-- Apple-style Header -->
+    <header class="border-b border-gray-100 sticky top-0 z-30 bg-white/80 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-6 sm:px-8 py-6">
+        <div class="flex justify-between items-center mb-6">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900">Commandes</h1>
-            <p class="text-base text-gray-500">Gérez les commandes en temps réel</p>
+            <h1 class="text-3xl font-semibold text-gray-900 tracking-tight">Commandes</h1>
+            <p class="text-sm text-gray-500 mt-1">Gérez vos commandes en temps réel</p>
           </div>
           
-          <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2">
-              <div class="w-3 h-3 rounded-full" :class="connectionStatus === 'connected' ? 'bg-green-500' : connectionStatus === 'connecting' ? 'bg-yellow-500' : 'bg-red-500'"></div>
-              <span class="text-sm text-gray-600">{{ connectionStatusText }}</span>
+          <div class="flex gap-3 items-center">
+            <!-- Connection Status -->
+            <div class="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium"
+                 :class="connectionStatus === 'connected' 
+                   ? 'bg-green-50 text-green-700' 
+                   : 'bg-red-50 text-red-700'">
+              <div class="w-2 h-2 rounded-full"
+                   :class="connectionStatus === 'connected' ? 'bg-green-500' : 'bg-red-500'"></div>
+              <span class="hidden sm:inline">{{ connectionStatusText }}</span>
             </div>
             
-            <button 
-              @click="toggleSound" 
-              class="h-10 w-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
-            >
-              <Volume2 v-if="soundEnabled" class="w-5 h-5 text-gray-700" />
-              <VolumeX v-else class="w-5 h-5 text-gray-700" />
-            </button>
-            
-            <button 
-              @click="refreshOrders" 
-              class="h-10 w-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
-              :class="{ 'animate-spin': isRefreshing }"
-            >
+            <!-- Refresh Button -->
+            <button @click="refreshOrders" 
+                    class="w-10 h-10 rounded-full flex items-center justify-center transition-colors hover:bg-gray-100"
+                    :class="{ 'animate-spin': isRefreshing }">
               <RefreshCw class="w-5 h-5 text-gray-700" />
             </button>
           </div>
         </div>
-      </div>
-    </header>
-
-    <main class="max-w-[768px] mx-auto px-6 sm:px-8 py-8 sm:py-10">
-      <!-- Informations sur l'établissement (remplace le sélecteur) -->
-      <div class="mb-8">
-        <div v-if="isLoading" class="h-12 w-full bg-gray-100 animate-pulse rounded-xl mb-6"></div>
         
-        <div v-else-if="establishment" class="flex items-center gap-3 p-4 bg-blue-50 rounded-xl mb-6">
-          <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-            <Store class="w-5 h-5 text-blue-600" />
-          </div>
-          <div>
-            <h3 class="font-medium text-gray-900">{{ establishment.name }}</h3>
-            <p class="text-sm text-gray-600">Gestion des commandes</p>
-          </div>
+        <!-- Search -->
+        <div class="relative mb-6">
+          <Search class="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <input 
+            v-model="searchQuery"
+            type="text"
+            placeholder="Rechercher une commande..."
+            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm transition-all focus:outline-none focus:bg-white focus:border-gray-900"
+          />
         </div>
         
-        <div v-else class="p-4 bg-yellow-50 rounded-xl mb-6 text-yellow-800">
-          <p class="text-sm">Aucun établissement associé à votre compte.</p>
-        </div>
-
-        <!-- Reste du filtrage/recherche -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
-          <div class="sm:w-64">
-            <label class="block text-sm font-medium text-gray-700 mb-1">Filtrer</label>
-            <div class="relative">
-              <input 
-                v-model="searchQuery"
-                type="text"
-                placeholder="Rechercher une commande..."
-                class="w-full h-12 pl-10 pr-4 rounded-xl bg-white border border-gray-200 focus:ring-2 focus:ring-blue-500/20 focus:border-transparent transition-all"
-              />
-              <Search class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            </div>
-          </div>
-        </div>
-        
-        <div class="flex overflow-x-auto gap-2 py-2 scrollbar-hide">
+        <!-- Filters -->
+        <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           <button 
-            v-for="status in ['all', 'pending', 'preparing', 'ready', 'completed', 'cancelled']" 
-            :key="status"
-            @click="filterStatus = status"
-            class="h-10 px-4 rounded-full text-sm font-medium whitespace-nowrap"
-            :class="filterStatus === status 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'"
+            v-for="status in statusFilters" 
+            :key="status.value"
+            @click="filterStatus = status.value"
+            class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all flex-shrink-0"
+            :class="[
+              filterStatus === status.value 
+                ? 'bg-gray-900 text-white' 
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            ]"
           >
-            {{ statusLabels[status] }}
+            <component v-if="!['all', 'active'].includes(status.value)" :is="getStatusIcon(status.value)" class="w-4 h-4" />
+            <span>{{ status.label }}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold min-w-[20px] text-center"
+                  :class="filterStatus === status.value ? 'bg-white/20' : 'bg-white'">
+              {{ orders.filter(order => matchesFilter(order.status, status.value)).length }}
+            </span>
           </button>
         </div>
       </div>
-      
-      <!-- Loading state -->
-      <div v-if="isLoading" class="flex flex-col items-center justify-center py-20">
-        <Loader2 class="w-10 h-10 animate-spin text-gray-400 mb-4" />
-        <p class="text-gray-500">Chargement des commandes...</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-6 sm:px-8 py-8 pb-16">
+      <!-- Loading State -->
+      <div v-if="isLoading" class="flex flex-col items-center justify-center py-32">
+        <div class="animate-spin rounded-full h-12 w-12 border-2 border-gray-200 border-t-gray-900 mb-4"></div>
+        <p class="text-sm text-gray-500">Chargement des commandes...</p>
       </div>
       
-      <!-- Error state -->
-      <div v-else-if="loadError" class="bg-white rounded-2xl shadow-sm p-8 text-center">
-        <div class="w-16 h-16 mx-auto bg-red-50 rounded-2xl flex items-center justify-center mb-4">
-          <AlertTriangle class="w-8 h-8 text-red-400" />
+      <!-- Error State -->
+      <div v-else-if="loadError" class="text-center py-32">
+        <div class="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
+          <AlertTriangle class="w-8 h-8 text-red-500" />
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 mb-2">Erreur de chargement</h3>
-        <p class="text-gray-500 max-w-md mx-auto mb-4">
-          Impossible de charger les commandes. Veuillez réessayer.
-        </p>
-        <button 
-          @click="loadOrders" 
-          class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg inline-flex items-center gap-2"
-        >
-          <RefreshCw class="w-4 h-4" />
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Erreur de chargement</h3>
+        <p class="text-sm text-gray-500 mb-6">Impossible de charger les commandes</p>
+        <button @click="loadOrders" 
+                class="px-6 py-3 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors">
           Réessayer
         </button>
       </div>
       
-      <!-- Empty state -->
-      <div v-else-if="filteredOrders.length === 0" class="bg-white rounded-2xl shadow-sm p-8 text-center">
-        <div class="w-16 h-16 mx-auto bg-gray-50 rounded-2xl flex items-center justify-center mb-4">
+      <!-- Empty State -->
+      <div v-else-if="filteredOrders.length === 0" class="text-center py-32">
+        <div class="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-4">
           <ClipboardList class="w-8 h-8 text-gray-400" />
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucune commande</h3>
-        <p class="text-gray-500 max-w-md mx-auto">
-          {{ searchQuery 
-            ? "Aucune commande ne correspond à votre recherche." 
-            : filterStatus !== 'all' 
-              ? `Aucune commande avec le statut "${statusLabels[filterStatus]}".` 
-              : "Vous n'avez pas encore reçu de commandes." }}
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune commande</h3>
+        <p class="text-sm text-gray-500">
+          {{ searchQuery ? 'Aucun résultat trouvé' : 'Les commandes apparaîtront ici' }}
         </p>
       </div>
       
-      <!-- Orders -->
-      <div v-else class="grid grid-cols-1 max-w-7xl mx-auto sm:gap-6">
+      <!-- Orders Grid -->
+      <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div 
           v-for="order in filteredOrders" 
           :key="order.id"
-          :class="[
-            'bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 relative',
-            recentlyReceivedOrders.has(order.id) ? 'new-order' : ''
-          ]"
+          class="bg-white border border-gray-200 rounded-3xl overflow-hidden cursor-pointer transition-all hover:border-gray-900"
+          @click="viewOrderDetails(order)"
         >
-          <!-- Order card header -->
-          <div class="flex justify-between items-center p-5 border-b border-gray-100">
-            <div class="flex items-center gap-3">
-              <div :class="[getStatusColor(order.status).bg, 'w-12 h-12 rounded-xl flex items-center justify-center']">
-                <component :is="getStatusIcon(order.status)" class="w-6 h-6" :class="getStatusColor(order.status).text" />
+          <!-- Order Header -->
+          <div class="p-6 border-b border-gray-100"
+               :class="{
+                 'bg-yellow-500': order.status === 'pending',
+                 'bg-blue-500': order.status === 'confirmed', 
+                 'bg-orange-500': order.status === 'processing',
+                 'bg-green-500': order.status === 'completed',
+                 'bg-red-500': order.status === 'cancelled'
+               }">
+            <div class="flex justify-between items-start mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center text-lg font-semibold">
+                  {{ order.table_number }}
+                </div>
+                <div>
+                  <!-- Table Info Enrichie -->
+                  <div class="mb-3">
+                    <div class="flex items-center gap-2 mb-1">
+                      <MapPin class="w-4 h-4 text-white" />
+                      <h4 class="text-lg font-semibold text-white">
+                        N° {{ order.tables?.table_number || order.table_number || 'N/A' }}
+                      </h4>
+                      <span 
+                        v-if="order.tables?.type === 'VIP'"
+                        class="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-900 rounded-full"
+                      >
+                        VIP
+                      </span>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 text-sm text-white">
+                      <span v-if="order.tables?.section_name" class="inline-flex items-center gap-1">
+                        <Store class="w-3.5 h-3.5" />
+                        {{ order.tables.section_name }}
+                      </span>
+                      <span v-if="order.tables?.floor_level" class="inline-flex items-center gap-1">
+                        <Building class="w-3.5 h-3.5" />
+                        {{ order.tables.floor_level }}
+                      </span>
+                      <span v-if="order.tables?.capacity" class="inline-flex items-center gap-1">
+                        <Users class="w-3.5 h-3.5" />
+                        {{ order.tables.capacity }} pers.
+                      </span>
+                    </div>
+                  </div>
+                
+                </div>
               </div>
-              <div>
-                <h3 class="text-lg font-semibold text-gray-900">Commande #{{ order.orderNumber || '---' }}</h3>
-                <p class="text-sm text-gray-500">{{ getElapsedTime(order.created_at) }}</p>
-              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-medium"
+                   :class="{
+                     'bg-yellow-100 text-yellow-900': order.status === 'pending',
+                     'bg-blue-100 text-blue-900': order.status === 'confirmed',
+                     'bg-orange-100 text-orange-900': order.status === 'processing',
+                     'bg-green-100 text-green-900': order.status === 'completed',
+                     'bg-red-100 text-red-900': order.status === 'cancelled'
+                   }">
+                {{ translateStatus(order.status) }}
+              </span>
             </div>
-            
-            <!-- Indicateur de nouvelle commande -->
-            <div v-if="recentlyReceivedOrders.has(order.id)" class="absolute top-3 right-3 bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-medium animate-pulse-subtle">
-              Nouvelle
-            </div>
-            
-            <!-- Status badge -->
-            <div :class="[getStatusColor(order.status).badge, 'px-3 py-1 rounded-full text-xs font-semibold']">
-              {{ translateStatus(order.status) }}
-            </div>
+            <div class="text-sm font-sans text-white">{{ formatRelativeTime(order.created_at) }}</div>
           </div>
           
-          <!-- Order items -->
-          <div class="p-5">
-            <h4 class="text-sm font-medium text-gray-500 mb-3">Éléments ({{ order.items.length }})</h4>
-            
-            <div class="space-y-3 mb-4">
+          <!-- Order Body -->
+          <div class="p-6">
+            <!-- Items List -->
+            <div class="space-y-3 mb-6">
               <div 
-                v-for="(item, index) in order.items" 
+                v-for="(item, index) in order.items.slice(0, 3)" 
                 :key="index"
-                class="flex items-start gap-3"
+                class="flex justify-between text-sm"
               >
-                <div class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 text-xs font-medium flex-shrink-0 mt-0.5">
-                  {{ item.quantity }}
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="font-medium text-gray-900">{{ item.name }}</div>
-                  <div v-if="item.notes" class="text-sm text-gray-500 mt-1">{{ item.notes }}</div>
-                </div>
-                <div class="text-sm font-medium text-gray-900">{{ formatPrice(item.unit_price) }}</div>
+                <div class="text-gray-700 font-mono">{{ item.quantity }}× {{ item.name }} </div>
+                <span class="font-medium text-gray-900 font-mono">{{ formatPrice(item.unit_price * item.quantity) }}</span>
+              </div>
+              <div v-if="order.items.length > 3" class="text-center text-gray-400 text-xs py-2">
+                +{{ order.items.length - 3 }} article{{ order.items.length - 3 > 1 ? 's' : '' }} supplémentaire{{ order.items.length - 3 > 1 ? 's' : '' }}
               </div>
             </div>
             
-            <div class="pt-3 border-t border-gray-100 flex justify-between items-center">
+            <!-- Total -->
+             <div class="my-1 flex ">
+               <span v-if="order.notes" class="text-gray-700 italic text-sm "> <FileText class="w-4 h-4 inline-block mr-1" /> {{ order.notes }}</span>
+             </div>
+            <div class="border-t border-gray-200 pt-4 flex justify-between items-center mb-6">
               <span class="text-sm text-gray-500">Total</span>
-              <span class="text-base font-bold">{{ formatPrice(order.total_amount) }}</span>
+              <span class="text-2xl font-semibold text-gray-900">{{ formatPrice(order.total_amount) }}</span>
             </div>
-          </div>
-          
-          <!-- Actions -->
-          <div class="p-4 bg-gray-50 border-t border-gray-100">
-            <div class="flex flex-wrap gap-2">
+            
+            <!-- Action Buttons -->
+            <div class="space-y-2">
+              <!-- Main Action -->
               <button 
                 v-if="order.status === 'pending'" 
-                @click="updateOrderStatus(order.id, 'preparing')"
-                class="flex-1 h-10 px-3 bg-blue-600 text-white rounded-full text-sm font-medium hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                @click.stop="updateOrderStatus(order.id, 'confirmed')"
+                class="w-full py-3 px-4 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors"
               >
-                <Check class="w-4 h-4" />
-                Accepter
+                Confirmer la commande
               </button>
               
               <button 
-                v-if="order.status === 'preparing'" 
-                @click="updateOrderStatus(order.id, 'ready')"
-                class="flex-1 h-10 px-3 bg-green-600 text-white rounded-full text-sm font-medium hover:bg-green-700 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                v-else-if="order.status === 'confirmed'"
+                @click.stop="updateOrderStatus(order.id, 'processing')"
+                class="w-full py-3 px-4 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors"
               >
-                <CheckCircle class="w-4 h-4" />
-                Prêt
+                Commencer la préparation
               </button>
               
               <button 
-                v-if="order.status === 'ready'" 
-                @click="updateOrderStatus(order.id, 'completed')"
-                class="flex-1 h-10 px-3 bg-purple-600 text-white rounded-full text-sm font-medium hover:bg-purple-700 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+                v-else-if="order.status === 'processing'"
+                @click.stop="updateOrderStatus(order.id, 'completed')"
+                class="w-full py-3 px-4 bg-gray-900 text-white rounded-2xl text-sm font-medium hover:bg-gray-800 transition-colors"
               >
-                <ClipboardCheck class="w-4 h-4" />
-                Terminé
+                Marquer comme terminée
               </button>
               
-              <button 
-                v-if="['pending', 'preparing'].includes(order.status)"
-                @click="updateOrderStatus(order.id, 'cancelled')"
-                class="h-10 px-3 bg-white border border-gray-200 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-50 active:scale-95 transition-all flex items-center justify-center gap-1.5"
-              >
-                <X class="w-4 h-4" />
-                Annuler
-              </button>
+              <div v-else-if="order.status === 'completed'" class="text-center py-3 text-sm text-gray-500 font-medium">
+                Commande terminée
+              </div>
               
+              <!-- Cancel Button -->
               <button 
-                @click="printOrder(order)"
-                class="h-10 w-10 bg-white border border-gray-200 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-50 active:scale-95 transition-all flex items-center justify-center"
+                v-if="order.status === 'pending' || order.status === 'confirmed'"
+                @click.stop="cancelOrder(order.id)"
+                class="w-full py-3 px-4 bg-gray-100 text-gray-900 rounded-2xl text-sm font-medium hover:bg-gray-200 transition-colors"
               >
-                <Printer class="w-4 h-4" />
+                Annuler la commande
               </button>
             </div>
           </div>
@@ -247,174 +238,160 @@
     </main>
   </div>
 </template>
-
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useSupabaseClient } from '#imports'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { 
-  ClipboardCheck, 
-  RefreshCw, 
-  Printer, 
-  X,
+  Clock, 
+  Search,
+  RefreshCw,
+  Loader2, 
+  AlertTriangle, 
+  ClipboardList, 
   CheckCircle,
   Coffee,
-  Search,
-  Clock,
-  Volume2,
-  VolumeX,
-  Table as TableIcon,
-  Loader2,
-  UtensilsCrossed,
-  AlertTriangle,
-  Store
+  X,
+  MapPin,
+  Store,
+  Building,
+  Users,
+  FileText,
 } from 'lucide-vue-next'
+import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
-import { useAuth } from '~/composables/useAuth'
-import type { 
-  Order, 
-  OrderItem, 
-  OrderStatus, 
-  ConnectionStatus 
-} from '~/types'
+import { useEstablishment } from '~/composables/useEstablishment'
 
-const supabase = useSupabaseClient()
+const { client: supabase } = useSupabaseWrapper()
 const { showToast } = useCustomToast()
-const { user } = useAuth()
+const { establishment, fetchEstablishmentByUserId } = useEstablishment()
 
 // State
-const orders = ref<Order[]>([])
-const establishment = ref(null)
-const selectedEstablishment = ref(null)
+const orders = ref<any[]>([])
 const isLoading = ref(true)
-const isRefreshing = ref(false)
-const connectionStatus = ref<ConnectionStatus>('disconnected')
-const filterStatus = ref('all')
-const searchQuery = ref('')
-const soundEnabled = ref(true)
-const orderSound = ref<HTMLAudioElement|null>(null)
-const staffSession = ref(null)
-const recentlyReceivedOrders = ref<Set<string>>(new Set())
 const loadError = ref(false)
+const isRefreshing = ref(false)
+const searchQuery = ref('')
+const filterStatus = ref('active')
+const connectionStatus = ref<'connected' | 'disconnected'>('disconnected')
 
 // Computed
-const connectionStatusText = computed(() => {
-  switch (connectionStatus.value) {
-    case 'connected': return 'Connecté'
-    case 'connecting': return 'Connexion...'
-    default: return 'Déconnecté'
-  }
-})
+const connectionStatusText = computed(() => 
+  connectionStatus.value === 'connected' ? 'En ligne' : 'Hors ligne'
+)
+
+const ACTIVE_STATUSES = ['pending', 'confirmed', 'processing']
+const matchesFilter = (status: string, filter: string) =>
+  filter === 'all' || (filter === 'active' ? ACTIVE_STATUSES.includes(status) : status === filter)
+
+const statusFilters = [
+  { value: 'active', label: 'À traiter' },
+  { value: 'all', label: 'Toutes' },
+  { value: 'pending', label: 'En attente' },
+  { value: 'confirmed', label: 'Confirmées' },
+  { value: 'processing', label: 'En traitement' },
+  { value: 'completed', label: 'Terminées' }
+]
 
 const filteredOrders = computed(() => {
-  let filtered = [...orders.value]
+  let filtered = orders.value
+
+  // Filter by status
+  filtered = filtered.filter(order => matchesFilter(order.status, filterStatus.value))
   
   // Filter by search query
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
     filtered = filtered.filter(order => 
-      order.orderNumber.toString().includes(query) ||
-      order.items.some(item => item.name.toLowerCase().includes(query))
+      order.orderNumber?.toLowerCase().includes(query) ||
+      order.table_number?.toString().includes(query) ||
+      order.items.some((item: any) => item.name.toLowerCase().includes(query))
     )
   }
-  
-  // Filter by status
-  if (filterStatus.value !== 'all') {
-    filtered = filtered.filter(order => order.status === filterStatus.value)
-  }
-  
-  // Sort by date (newest first)
-  return filtered.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+
+  return filtered
 })
-
-// Status formatting
-const statusLabels = {
-  all: 'Toutes',
-  pending: 'En attente',
-  preparing: 'En préparation',
-  ready: 'Prêt',
-  completed: 'Terminé',
-  cancelled: 'Annulé'
-}
-
-const statusClasses = {
-  pending: 'bg-yellow-50 text-yellow-600',
-  preparing: 'bg-blue-50 text-blue-600',
-  ready: 'bg-green-50 text-green-600',
-  completed: 'bg-purple-50 text-purple-600',
-  cancelled: 'bg-red-50 text-red-600'
-}
 
 // Methods
 const loadOrders = async () => {
-  if (!selectedEstablishment.value) return
-  
   isLoading.value = true
   loadError.value = false
   
   try {
+    // Pour l'interface staff, récupérer l'établissement depuis la session staff
+    const currentStaff = await getCurrentStaff()
+    if (!currentStaff) {
+      throw new Error('Session du personnel non trouvée')
+    }
+    
+    // Charger l'établissement directement avec l'ID du staff
+    if (!establishment.value) {
+      const { data: establishmentData, error } = await supabase
+        .from('establishments')
+        .select('*')
+        .eq('id', currentStaff.establishment_id)
+        .single()
+      
+      if (error) throw error
+      establishment.value = establishmentData
+    }
+    
     const { data, error } = await supabase
       .from('orders')
       .select(`
-        *
+        *,
+        tables (
+          id,
+          table_number,
+          type,
+          section_name,
+          floor_level,
+          capacity,
+          location_description
+        ),
+        id,
+        table_number,
+        status,
+        total_amount,
+        payment_status,
+        notes,
+        created_at,
+        updated_at,
+        staff_id,
+        staff:staff_id (
+          id,
+          username
+        ),
+        items:order_items(
+          id,
+          quantity,
+          unit_price,
+          notes,
+          products(
+            id,
+            name,
+            description,
+            price
+          )
+        )
       `)
-      .eq('establishment_id', selectedEstablishment.value)
+      .eq('establishment_id', establishment.value.id)
       .order('created_at', { ascending: false })
+      .limit(50)
     
     if (error) throw error
     
-    // Traitement par lots pour récupérer les éléments de commande
-    const ordersWithItems = await Promise.all(
-      data.map(async (order, index) => {
-        try {
-          const { data: itemsData, error: itemsError } = await supabase
-            .from('order_items')
-            .select(`
-              *
-            `)
-            .eq('order_id', order.id)
-          
-          if (itemsError) throw itemsError
-          
-          // Formater les éléments pour l'affichage
-          const items = await Promise.all(itemsData.map(async (item) => {
-            // Récupérer les informations sur le produit
-            const { data: productData } = await supabase
-              .from('products')
-              .select('name, description')
-              .eq('id', item.product_id)
-              .single()
-            
-            return {
-              id: item.id,
-              productId: item.product_id,
-              name: productData?.name || 'Produit inconnu',
-              description: productData?.description || '',
-              quantity: item.quantity,
-              unit_price: item.unit_price,
-              notes: item.notes
-            }
-          }))
-          
-          return {
-            ...order,
-            items,
-            orderNumber: 1000 + index,
-            isExpanded: false
-          }
-        } catch (err) {
-          console.error(`Error loading items for order ${order.id}:`, err)
-          return {
-            ...order,
-            items: [],
-            orderNumber: 1000 + index,
-            isExpanded: false
-          }
-        }
-      })
-    )
+    orders.value = data.map((order, index) => ({
+      ...order,
+      orderNumber: String(index + 1).padStart(3, '0'),
+      items: order.items.map((item: any) => ({
+        ...item,
+        name: item.products?.name || 'Produit inconnu',
+        productId: item.products?.id
+      }))
+    }))
     
-    orders.value = ordersWithItems
-    console.log('Orders loaded successfully:', orders.value.length)
+    connectionStatus.value = 'connected'
+    
+    console.log('✅ Commandes chargées depuis l\'API:', orders.value.length)
   } catch (error) {
     console.error('Error loading orders:', error)
     showToast.error('Erreur', 'Impossible de charger les commandes')
@@ -424,334 +401,233 @@ const loadOrders = async () => {
   }
 }
 
-let subscription;
-
-const setupRealtimeConnection = () => {
-  if (!selectedEstablishment.value) return;
-  
-  // Désabonner de l'ancienne connexion si elle existe
-  if (subscription) {
-    subscription.unsubscribe()
-  }
-  
-  connectionStatus.value = 'connecting'
-  
-  // Créer une nouvelle connexion pour suivre les commandes
-  subscription = supabase
-    .channel(`orders-${selectedEstablishment.value}`)
-    .on(
-      'postgres_changes',
-      {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'orders',
-        filter: `establishment_id=eq.${selectedEstablishment.value}`
-      },
-      handleNewOrder
-    )
-    .on(
-      'postgres_changes',
-      {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'orders',
-        filter: `establishment_id=eq.${selectedEstablishment.value}`
-      },
-      handleOrderUpdate
-    )
-    .subscribe((status) => {
-      connectionStatus.value = status === 'SUBSCRIBED' ? 'connected' : 'disconnected'
-    })
-}
-
-const handleNewOrder = async (payload) => {
-  console.log('Nouvelle commande reçue:', payload)
-  
+const loadEstablishment = async () => {
   try {
-    // Récupérer les détails complets de la commande
-    const orderData = payload.new
-    
-    // Récupérer les items de cette commande
-    const { data: itemsData, error: itemsError } = await supabase
-      .from('order_items')
-      .select(`*`)
-      .eq('order_id', orderData.id)
-    
-    if (itemsError) throw itemsError
-    
-    // Formater les items pour l'affichage
-    const items = await Promise.all(itemsData.map(async (item) => {
-      // Récupérer les informations sur le produit
-      const { data: productData } = await supabase
-        .from('products')
-        .select('name, description')
-        .eq('id', item.product_id)
-        .single()
-      
-      return {
-        id: item.id,
-        productId: item.product_id,
-        name: productData?.name || 'Produit inconnu',
-        description: productData?.description || '',
-        quantity: item.quantity,
-        price: item.unit_price,
-        notes: item.notes
-      }
-    }))
-    
-    // Créer la commande formatée avec un numéro d'ordre
-    const orderNumber = 1000 + orders.value.length
-    const formattedOrder = {
-      ...orderData,
-      orderNumber,
-      items,
-      isExpanded: false
+    // Pour l'interface staff, utiliser la session PIN au lieu de Supabase Auth
+    const currentStaff = await getCurrentStaff()
+    if (!currentStaff) {
+      throw new Error('Session du personnel non trouvée')
     }
     
-    // Ajouter la commande à la liste (en premier)
-    orders.value = [formattedOrder, ...orders.value]
-    
-    // Marquer comme nouvelle pour l'animation
-    recentlyReceivedOrders.value.add(formattedOrder.id)
-    setTimeout(() => {
-      recentlyReceivedOrders.value.delete(formattedOrder.id)
-    }, 30000) // Garder l'animation pendant 30 secondes
-    
-    // Notification sonore si activée
-    if (soundEnabled.value) {
-      playOrderSound()
-    }
-    
-    // Notification toast
-    showToast.success('Nouvelle commande', `Commande #${orderNumber} reçue`)
-    
-  } catch (error) {
-    console.error('Error processing new order:', error)
-    showToast.error('Erreur', 'Impossible de traiter la nouvelle commande')
-  }
-}
-
-const handleOrderUpdate = (payload) => {
-  console.log('Order updated:', payload)
-  
-  // Mettre à jour la commande dans la liste
-  const updatedOrder = payload.new
-  const index = orders.value.findIndex(o => o.id === updatedOrder.id)
-  
-  if (index !== -1) {
-    // Conserver les propriétés calculées tout en mettant à jour le statut
-    orders.value[index] = {
-      ...orders.value[index],
-      status: updatedOrder.status
-    }
-  }
-}
-
-const updateOrderStatus = async (orderId, newStatus) => {
-  try {
-    const { error } = await supabase
-      .from('orders')
-      .update({ status: newStatus })
-      .eq('id', orderId)
+    const { data: establishmentData, error } = await supabase
+      .from('establishments')
+      .select('*')
+      .eq('id', currentStaff.establishment_id)
+      .single()
     
     if (error) throw error
-    
-    // Mettre à jour localement
-    const index = orders.value.findIndex(o => o.id === orderId)
-    if (index !== -1) {
-      orders.value[index].status = newStatus
-    }
-    
-    const orderNumber = orders.value.find(o => o.id === orderId)?.orderNumber
-    if (!orderNumber) return
-    
-    const notificationMessage = `Commande #${orderNumber} ${statusMessages[newStatus]}`
-    showToast.success('Statut mis à jour', notificationMessage)
-    
-    // Si terminée ou annulée, retirer de la liste après un délai
-    if (newStatus === 'completed' || newStatus === 'cancelled') {
-      setTimeout(() => {
-        orders.value = orders.value.filter(o => o.id !== orderId)
-      }, 10000)
-    }
+    establishment.value = establishmentData
   } catch (error) {
-    console.error('Error updating order status:', error)
+    console.error('Error loading establishment:', error)
+    // Rediriger vers la page de connexion staff si pas de session
+    navigateTo('/auth/pin')
+  }
+}
+
+const refreshOrders = async () => {
+  isRefreshing.value = true
+  await loadOrders()
+  isRefreshing.value = false
+}
+
+// Helper function to get current staff info (prioritizes PIN auth for staff interface)
+const getCurrentStaff = async () => {
+  try {
+    const staffSession = localStorage.getItem('staff_session')
+    if (staffSession) {
+      const sessionData = JSON.parse(staffSession)
+      if (sessionData.auth_type === 'pin') {
+        if (sessionData.token) {
+          // Le jeton est vérifié côté base : session valide, non expirée, compte toujours actif
+          const { data: staffData, error } = await (supabase as any).rpc('staff_session_info', {
+            p_token: sessionData.token
+          })
+          if (!error && staffData) return staffData
+        } else if (sessionData.staff_id) {
+          // Session sans jeton (fonctions SQL non installées) : ancienne vérification directe
+          const { data: staffData, error } = await supabase
+            .from('staff')
+            .select('id, username, role, establishment_id')
+            .eq('id', sessionData.staff_id)
+            .eq('is_active', true)
+            .maybeSingle()
+          if (!error && staffData) return staffData
+        }
+        console.warn('⚠️ Session du personnel expirée ou invalide')
+        localStorage.removeItem('staff_session')
+      }
+    }
+
+    return null
+  } catch (error) {
+    console.error('Error getting current staff:', error)
+    return null
+  }
+}
+
+const updateOrderStatus = async (orderId: string, newStatus: string) => {
+  try {
+    // Récupérer l'ID du staff actuel (gère les deux types d'authentification)
+    const currentStaff = await getCurrentStaff()
+    if (!currentStaff) {
+      showToast.error('Erreur', 'Informations du personnel non trouvées')
+      return
+    }
+
+    const token = JSON.parse(localStorage.getItem('staff_session') || '{}').token
+
+    if (token) {
+      // La base vérifie la session, l'établissement et la transition de statut
+      const { data: updated, error } = await (supabase as any).rpc('staff_set_order_status', {
+        p_token: token,
+        p_order_id: orderId,
+        p_status: newStatus
+      })
+
+      if (error) throw error
+
+      if (!updated) {
+        showToast.error('Commande déjà mise à jour', 'Le statut de cette commande a changé')
+        await loadOrders() // Recharger pour voir l'état actuel
+        return
+      }
+    } else {
+      // Session sans jeton : ancienne mise à jour directe
+      const updateData: any = { status: newStatus, updated_at: new Date().toISOString() }
+      if (newStatus === 'confirmed' || newStatus === 'processing') {
+        updateData.staff_id = currentStaff.id
+      }
+      let expected = 'pending'
+      if (newStatus === 'processing') expected = 'confirmed'
+      else if (newStatus === 'completed') expected = 'processing'
+
+      const { data: rows, error } = await (supabase as any)
+        .from('orders')
+        .update(updateData)
+        .eq('id', orderId)
+        .eq('status', expected)
+        .select('id')
+
+      if (error) throw error
+
+      if (!rows || rows.length === 0) {
+        showToast.error('Commande déjà mise à jour', 'Le statut de cette commande a changé')
+        await loadOrders()
+        return
+      }
+    }
+
+    // Update local state
+    const orderIndex = orders.value.findIndex(order => order.id === orderId)
+    if (orderIndex !== -1) {
+      orders.value[orderIndex].status = newStatus
+      if (newStatus === 'confirmed' || newStatus === 'processing') {
+        orders.value[orderIndex].staff_id = currentStaff.id
+      }
+    }
+    
+    showToast.success('Succès', `Commande mise à jour: ${translateStatus(newStatus)}`)
+    
+    console.log(`✅ Statut mis à jour: Commande ${orderId} → ${newStatus}`)
+  } catch (err) {
+    console.error('Error updating order status:', err)
     showToast.error('Erreur', 'Impossible de mettre à jour le statut')
   }
 }
 
-const statusMessages = {
-  pending: 'en attente',
-  preparing: 'en préparation',
-  ready: 'prête',
-  completed: 'terminée',
-  cancelled: 'annulée'
-}
-
-const playOrderSound = () => {
+const cancelOrder = async (orderId: string) => {
+  if (!confirm('Êtes-vous sûr de vouloir annuler cette commande ?')) {
+    return
+  }
+  
   try {
-    const audio = new Audio('/sounds/new-order.mp3')
-    audio.volume = 0.6
-    audio.play()
-  } catch (e) {
-    console.log('Unable to play sound', e)
+    await updateOrderStatus(orderId, 'cancelled')
+    showToast.success('Commande annulée', 'La commande a été annulée avec succès')
+  } catch (err) {
+    console.error('Error cancelling order:', err)
+    showToast.error('Erreur', 'Impossible d\'annuler la commande')
   }
 }
 
-const toggleSound = () => {
-  soundEnabled.value = !soundEnabled.value
-  showToast.info(
-    soundEnabled.value ? 'Son activé' : 'Son désactivé', 
-    soundEnabled.value ? 'Vous serez notifié lors des nouvelles commandes' : 'Les notifications sonores sont désactivées'
-  )
+// Une commande ne peut être annulée que si elle est en attente (pas encore acceptée)
+const canCancelOrder = (status: string) => {
+  return status === 'pending'
 }
 
-const printOrder = (order) => {
-  // Implementation de l'impression
-  showToast.info('Impression', 'Fonctionnalité à implémenter')
+const canManageOrder = (order: any) => {
+  // Pour l'instant, on permet à tout le monde de gérer les commandes processing
+  // TODO: Dans le futur, on pourrait restreindre aux seuls agents qui l'ont prise
+  return true
 }
 
-const isNewOrder = (order) => {
-  return recentlyReceivedOrders.value.has(order.id)
+const viewOrderDetails = (order: any) => {
+  navigateTo(`/staff/order-detail/${order.id}`)
 }
 
-// Formatters
-const formatPrice = (price) => {
+// Utility functions
+const formatPrice = (price: number) => {
   return new Intl.NumberFormat('fr-FR', {
     style: 'currency',
-    currency: 'EUR'
+    currency: 'XOF'
   }).format(price)
 }
 
-const formatTime = (dateString) => {
-  return new Date(dateString).toLocaleTimeString('fr-FR', {
+const formatDateTime = (dateString: string) => {
+  if (!dateString) return '---'
+  const date = new Date(dateString)
+  if (isNaN(date.getTime())) return '---'
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
-  })
+  }).format(date)
 }
 
-const getElapsedTime = (dateString) => {
-  const now = new Date()
+const translateStatus = (status: string) => {
+  const translations: any = {
+    'pending': 'En attente',
+    'confirmed': 'Confirmée',
+    'processing': 'En traitement',
+    'completed': 'Terminée',
+    'cancelled': 'Annulée'
+  }
+  
+  return translations[status] || 'Inconnu'
+}
+
+const formatRelativeTime = (dateString: string) => {
   const date = new Date(dateString)
-  const diffMs = now.getTime() - date.getTime()
-  const diffMins = Math.round(diffMs / 60000)
+  const now = new Date()
+  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
+  const diffInMinutes = Math.floor(diffInSeconds / 60)
+  const diffInHours = Math.floor(diffInMinutes / 60)
+  const diffInDays = Math.floor(diffInHours / 24)
   
-  if (diffMins < 1) return 'À l\'instant'
-  if (diffMins === 1) return 'Il y a 1 minute'
-  if (diffMins < 60) return `Il y a ${diffMins} minutes`
-  
-  const hours = Math.floor(diffMins / 60)
-  if (hours === 1) return 'Il y a 1 heure'
-  return `Il y a ${hours} heures`
+  if (diffInSeconds < 30) return 'À l\'instant'
+  if (diffInSeconds < 60) return 'il y a 1 min'
+  if (diffInMinutes < 60) return `il y a ${diffInMinutes} min`
+  if (diffInHours < 24) return `il y a ${diffInHours}h`
+  if (diffInDays < 7) return `il y a ${diffInDays}j`
+  if (diffInDays < 30) return `il y a ${Math.floor(diffInDays / 7)} sem`
+  if (diffInDays < 365) return `il y a ${Math.floor(diffInDays / 30)} mois`
+  return `il y a ${Math.floor(diffInDays / 365)} an`
 }
 
-// Mise à jour de l'initialisation pour utiliser le staff_session directement
-const initializeApp = async () => {
-  try {
-    // Vérifier la session staff dans localStorage au lieu de Supabase auth
-    const sessionData = localStorage.getItem('staff_session')
-    
-    if (!sessionData) {
-      isLoading.value = false
-      loadError.value = true
-      showToast.error('Authentification requise', 'Veuillez vous connecter')
-      return
-    }
-    
-    // Charger la session
-    staffSession.value = JSON.parse(sessionData)
-    
-    // Utiliser directement l'establishment_id de la session
-    if (staffSession.value.establishment_id) {
-      selectedEstablishment.value = staffSession.value.establishment_id
-      await loadEstablishment()
-      await loadOrders()
-      setupRealtimeConnection()
-    } else {
-      isLoading.value = false
-      showToast.warning('Configuration incomplète', 'Aucun établissement associé à votre compte')
-    }
-  } catch (error) {
-    console.error('Initialization error:', error)
-    showToast.error('Erreur', "Problème d'initialisation de l'application")
-    isLoading.value = false
-    loadError.value = true
-  }
-}
-
-// Charger uniquement l'établissement à partir de l'ID stocké
-const loadEstablishment = async () => {
-  if (!selectedEstablishment.value) return
-
-  try {
-    const { data, error } = await supabase
-      .from('establishments')
-      .select('id, name')
-      .eq('id', selectedEstablishment.value)
-      .single()
-    
-    if (error) throw error
-    
-    establishment.value = data
-    isLoading.value = false
-  } catch (error) {
-    console.error('Error loading establishment:', error)
-    showToast.error('Erreur', 'Impossible de charger les informations de l\'établissement')
-    isLoading.value = false
-    loadError.value = true
-  }
-}
-
-// Lifecycle
-onMounted(() => {
-  initializeApp()
-})
-
-onUnmounted(() => {
-  if (subscription) {
-    subscription.unsubscribe()
-  }
-})
-
-// Ajouter un watcher pour initialiser la connexion quand un établissement est sélectionné
-watch(selectedEstablishment, (newValue) => {
-  if (newValue) {
-    setupRealtimeConnection()
-  }
-})
-
-// Ajouter ces fonctions pour gérer les statuts des commandes
 const getStatusColor = (status: string) => {
-  const colors = {
+  const colors: any = {
     'pending': {
-      bg: 'bg-yellow-50',
-      text: 'text-yellow-500',
       badge: 'bg-yellow-100 text-yellow-800'
     },
     'confirmed': {
-      bg: 'bg-blue-50',
-      text: 'text-blue-500',
       badge: 'bg-blue-100 text-blue-800'
     },
-    'preparing': {
-      bg: 'bg-purple-50',
-      text: 'text-purple-500',
-      badge: 'bg-purple-100 text-purple-800'
-    },
-    'ready': {
-      bg: 'bg-green-50',
-      text: 'text-green-500',
-      badge: 'bg-green-100 text-green-800'
+    'processing': {
+      badge: 'bg-orange-100 text-orange-800'
     },
     'completed': {
-      bg: 'bg-gray-50',
-      text: 'text-gray-500',
-      badge: 'bg-gray-100 text-gray-800'
-    },
-    'cancelled': {
-      bg: 'bg-red-50',
-      text: 'text-red-500',
-      badge: 'bg-red-100 text-red-800'
+      badge: 'bg-green-100 text-green-800'
     }
   }
   
@@ -762,44 +638,174 @@ const getStatusIcon = (status: string) => {
   const icons = {
     'pending': Clock,
     'confirmed': CheckCircle,
-    'preparing': Coffee,
-    'ready': ClipboardCheck,
-    'completed': CheckCircle,
-    'cancelled': X
+    'processing': Coffee,
+    'completed': CheckCircle
   }
   
-  return icons[status] || Clock
+  return icons[status as keyof typeof icons] || Clock
 }
 
-// Ajouter cette fonction pour traduire les statuts
-const translateStatus = (status: string) => {
-  const translations = {
-    'pending': 'En attente',
-    'confirmed': 'Confirmée',
-    'preparing': 'En préparation',
-    'ready': 'Prête',
-    'completed': 'Terminée',
-    'cancelled': 'Annulée'
+// Realtime subscription
+let subscription: any = null
+
+const setupRealtimeConnection = () => {
+  if (!establishment.value?.id) return
+  
+  if (subscription) {
+    subscription.unsubscribe()
   }
   
-  return translations[status] || 'Inconnu'
+  subscription = supabase
+    .channel(`orders-${establishment.value.id}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'orders',
+        filter: `establishment_id=eq.${establishment.value.id}`
+      },
+      (payload) => {
+        console.log('🔄 Mise à jour en temps réel:', payload)
+        loadOrders()
+        playNotificationSound()
+      }
+    )
+    .subscribe((status) => {
+      connectionStatus.value = status === 'SUBSCRIBED' ? 'connected' : 'disconnected'
+    })
 }
+
+const playNotificationSound = () => {
+  const audio = new Audio('/sounds/new-order.mp3')
+  audio.play().catch(() => {
+    // Gérer l'erreur silencieusement (les navigateurs peuvent bloquer l'autoplay)
+  })
+}
+// Lifecycle
+onMounted(async () => {
+  // Vérifier d'abord si on a une session staff valide
+  const currentStaff = await getCurrentStaff()
+  if (!currentStaff) {
+    console.warn('Aucune session staff trouvée, redirection vers login')
+    navigateTo('/auth/pin')
+    return
+  }
+  
+  await loadEstablishment()
+  await loadOrders()
+  setupRealtimeConnection()
+})
+
+onUnmounted(() => {
+  if (subscription) {
+    subscription.unsubscribe()
+  }
+})
 
 definePageMeta({
-  layout: 'default',
+  layout: 'staff',
 })
 </script>
 
 <style scoped>
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Soft Ticket Style Custom Styles */
+.font-mono {
+  font-family: 'Courier New', monospace;
 }
 
-.animate-fadeIn {
-  animation: fadeIn 0.3s ease-out;
+/* Custom scrollbar */
+.overflow-x-auto::-webkit-scrollbar {
+  height: 4px;
 }
 
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 2px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Soft hover effects */
+.hover\:-translate-y-1:hover {
+  transform: translateY(-2px);
+}
+
+/* Smooth transitions */
+* {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Soft shadows for tickets */
+.shadow-lg {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.shadow-sm {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Twitter-style button hover effects */
+button:hover {
+  transform: translateY(-1px);
+}
+
+/* Filter buttons specific styles */
+.filter-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.filter-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.filter-btn:hover::before {
+  left: 100%;
+}
+
+/* Active filter button animation */
+.filter-btn.active {
+  animation: pulse 0.3s ease-in-out;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Responsive improvements */
+@media (max-width: 640px) {
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  
+  .md\:grid-cols-2 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  
+  .text-2xl {
+    font-size: 1.25rem;
+  }
+}
+
+/* Animation for refresh button */
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -807,35 +813,5 @@ definePageMeta({
 
 .animate-spin {
   animation: spin 1s linear infinite;
-}
-
-@keyframes pulse-subtle {
-  0% { border-color: rgba(59, 130, 246, 0.5); }
-  50% { border-color: rgba(59, 130, 246, 0.8); }
-  100% { border-color: rgba(59, 130, 246, 0.5); }
-}
-
-.animate-pulse-subtle {
-  animation: pulse-subtle 2s infinite;
-}
-
-.scrollbar-hide {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari and Opera */
-}
-
-@keyframes pulse-highlight {
-  0% { background-color: rgba(59, 130, 246, 0.1); }
-  50% { background-color: rgba(59, 130, 246, 0.2); }
-  100% { background-color: rgba(59, 130, 246, 0.1); }
-}
-
-.new-order {
-  animation: pulse-highlight 2s infinite;
-  border-left: 3px solid #3b82f6;
 }
 </style>

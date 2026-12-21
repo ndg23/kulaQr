@@ -2,7 +2,7 @@
   <div>
     <!-- Header principal avec le nom de l'établissement -->
     <header class="bg-white/70 backdrop-blur-lg sticky top-0 z-50 border-b border-gray-100">
-      <div class="max-w-5xl mx-auto px-4 py-4 sm:px-6 flex justify-between items-center">
+      <div class="max-w-4xl mx-auto px-4 py-4 sm:px-6 flex justify-between items-center">
         <div class="flex items-center">
           <img class="h-8 w-auto mr-3" src="~/assets/icon/logo.png" alt="Logo" />
           <h1 class="text-xl font-bold text-gray-900">
@@ -11,16 +11,16 @@
         </div>
         <div class="flex items-center space-x-4">
           <!-- Indicateur de connexion en temps réel -->
-          <span v-if="realtimeStatus === 'connected'" class="hidden sm:flex items-center text-sm text-green-600">
+          <!-- <span v-if="realtimeStatus === 'connected'" class="hidden sm:flex items-center text-sm text-green-600">
             <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
             En direct
-          </span>
+          </span> -->
           
           <!-- Badge du rôle -->
-          <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" 
+          <!-- <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" 
             :class="getRoleBadgeClass(staffSession.role)">
             {{ getRoleName(staffSession.role) }}
-          </span>
+          </span> -->
           
           <!-- Menu utilisateur -->
           <div class="relative" ref="userMenuContainer">
@@ -35,7 +35,7 @@
             
             <!-- Menu déroulant -->
             <div v-if="userMenuOpen" 
-              class="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
+              class="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-40"
             >
               <div class="px-4 py-2 border-b border-gray-100">
                 <p class="text-sm font-medium text-gray-900">{{ staffSession.username }}</p>
@@ -54,12 +54,11 @@
     </header>
 
     <!-- Navigation principale -->
-    <nav class="bg-white border-b border-gray-100">
+    <!-- <nav class="bg-white border-b border-gray-100">
       <div class="max-w-5xl mx-auto px-4 sm:px-6">
         <div class="flex justify-between h-14">
           <div class="flex">
             <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-              <!-- Liens de navigation -->
               <NuxtLink 
                 to="/staff" 
                 class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
@@ -71,7 +70,7 @@
               </NuxtLink>
               
               <NuxtLink 
-                v-if="['waiter', 'manager'].includes(staffSession.role)"
+                v-if="['waiter', 'cashier', 'manager'].includes(staffSession.role)"
                 to="/staff/orders" 
                 class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
                 :class="{ 'border-kula-500 text-gray-900': $route.path === '/staff/orders' }"
@@ -102,7 +101,6 @@
             </div>
           </div>
           
-          <!-- Navigation mobile -->
           <div class="sm:hidden">
             <button 
               @click="mobileMenuOpen = !mobileMenuOpen" 
@@ -116,7 +114,6 @@
         </div>
       </div>
       
-      <!-- Menu mobile -->
       <div v-if="mobileMenuOpen" class="sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
           <NuxtLink 
@@ -130,7 +127,7 @@
           </NuxtLink>
           
           <NuxtLink 
-            v-if="['waiter', 'manager'].includes(staffSession.role)"
+            v-if="['waiter', 'cashier', 'manager'].includes(staffSession.role)"
             to="/staff/orders" 
             class="text-gray-600 hover:bg-gray-50 hover:text-gray-900 block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium"
             :class="{ 'bg-kula-50 border-kula-500 text-kula-700': $route.path === '/staff/orders' }"
@@ -160,7 +157,7 @@
           </NuxtLink>
         </div>
       </div>
-    </nav>
+    </nav> -->
   </div>
 </template>
 
@@ -258,6 +255,7 @@ const toggleUserMenu = () => {
 const getRoleName = (role) => {
   const roles = {
     waiter: 'Serveur',
+    cashier: 'Caissier',
     kitchen: 'Cuisine',
     manager: 'Manager',
     admin: 'Administrateur'
@@ -279,6 +277,15 @@ const getRoleBadgeClass = (role) => {
 // Déconnexion
 const logout = async () => {
   try {
+    // Invalider le jeton côté base
+    if (staffSession.value?.token) {
+      try {
+        await supabase.rpc('staff_logout', { p_token: staffSession.value.token })
+      } catch (e) {
+        console.error('Erreur lors de la fermeture de la session:', e)
+      }
+    }
+
     // Enregistrer l'activité de déconnexion si la fonction existe
     if (staffSession.value && staffSession.value.staff_id) {
       try {

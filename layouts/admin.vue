@@ -1,225 +1,285 @@
 <template>
-    <div class="min-h-screen bg-gray-50">
-      <!-- Mobile menu button -->
-      <div class="fixed top-4 left-4 z-50 md:hidden">
-        <button 
-          @click="isSidebarOpen = !isSidebarOpen" 
-          class="p-2 rounded-full bg-white shadow-md text-gray-700 hover:bg-gray-100 focus:outline-none"
+  <div class="adm min-h-dvh bg-white">
+    <!-- Mobile / tablet header -->
+    <header class="lg:hidden bg-white/95 backdrop-blur border-b border-gray-200 sticky top-0 z-40">
+      <div class="px-4 h-14 flex items-center justify-between gap-3">
+        <NuxtLink to="/admin" class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-full bg-[#00E676] flex items-center justify-center flex-shrink-0">
+            <span class="text-base font-black text-black">K</span>
+          </span>
+          <span class="flex flex-col leading-tight min-w-0">
+            <span class="text-base font-black text-black truncate">KulaQr</span>
+            <span class="text-[11px] font-bold text-red-600 truncate">ADMINISTRATEUR</span>
+          </span>
+        </NuxtLink>
+
+        <button
+          class="w-10 h-10 -mr-1 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+          :aria-label="showMobileMenu ? 'Fermer le menu' : 'Ouvrir le menu'"
+          :aria-expanded="showMobileMenu"
+          @click="showMobileMenu = !showMobileMenu"
         >
-          <MenuIcon v-if="!isSidebarOpen" class="w-6 h-6" />
-          <X v-else class="w-6 h-6" />
+          <MenuIcon v-if="!showMobileMenu" class="w-5 h-5" />
+          <X v-else class="w-5 h-5" />
         </button>
       </div>
-  
-      <!-- Sidebar backdrop for mobile -->
-      <div 
-        v-if="isSidebarOpen" 
-        class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
-        @click="isSidebarOpen = false"
-      ></div>
-  
-      <!-- Sidebar -->
-      <aside 
-        class="fixed inset-y-0 left-0 z-40 bg-white border-r border-gray-100 transition-all duration-300 transform"
-        :class="[
-          isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
-          'w-72'
-        ]"
+    </header>
+
+    <!-- Mobile drawer -->
+    <Transition
+      enter-active-class="transition-opacity duration-200"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
+      leave-active-class="transition-opacity duration-200"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="showMobileMenu"
+        class="lg:hidden fixed inset-0 bg-black/30 z-40"
+        @click="showMobileMenu = false"
+      />
+    </Transition>
+
+    <Transition
+      enter-active-class="transition-transform duration-200"
+      enter-from-class="-translate-x-full"
+      enter-to-class="translate-x-0"
+      leave-active-class="transition-transform duration-200"
+      leave-from-class="translate-x-0"
+      leave-to-class="-translate-x-full"
+    >
+      <aside
+        v-if="showMobileMenu"
+        class="lg:hidden fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-white shadow-xl z-50 flex flex-col"
       >
-        <!-- Logo -->
-        <div class="h-16 flex items-center px-6 border-b border-gray-100">
-          <NuxtLink to="/admin" class="flex items-center">
-            <img src="~/assets/icon/logo.png" class="w-[50px] h-[50px]" alt="Logo" />
-            <span class="text-xl font-logo ml-3 text-gray-900">Kula QR</span>
+        <div class="h-14 px-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
+          <NuxtLink to="/admin" class="flex items-center gap-2" @click="showMobileMenu = false">
+            <span class="w-8 h-8 rounded-full bg-[#00E676] flex items-center justify-center">
+              <span class="text-base font-black text-black">K</span>
+            </span>
+            <span class="text-base font-black text-black">KulaQr</span>
           </NuxtLink>
+          <button
+            class="w-10 h-10 -mr-1 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
+            aria-label="Fermer le menu"
+            @click="showMobileMenu = false"
+          >
+            <X class="w-5 h-5" />
+          </button>
         </div>
-  
-        <!-- Navigation -->
-        <nav class="p-3 space-y-1 mt-2">
+
+        <nav class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1" aria-label="Navigation principale">
           <NuxtLink
             v-for="item in navigationItems"
-            :key="item.name"
-            :to="item.to"
-            :class="[
-              isActive(item.to)
-                ? 'bg-blue-50 text-blue-500'
-                : 'text-gray-700 hover:bg-gray-50',
-              'flex items-center px-5 py-3 text-lg font-medium rounded-full transition-colors'
-            ]"
-            @click="isSidebarOpen = false"
+            :key="item.path"
+            :to="item.path"
+            class="flex items-center gap-3 min-h-[3rem] px-2 py-1.5 rounded-full transition-colors"
+            :class="isActive(item) ? navActive : navIdle"
+            :aria-current="isActive(item) ? 'page' : undefined"
           >
-            <component :is="item.icon" class="w-6 h-6 mr-4" />
-            {{ item.name }}
+            <IconBadge :icon="item.icon" :tone="item.tone" />
+            <span class="text-base leading-tight">{{ item.name }}</span>
           </NuxtLink>
         </nav>
-  
-        <!-- Action Button -->
-        <div class="px-3 mt-4">
-          <NuxtLink 
-            to="/admin/establishments/new" 
-            class="flex items-center justify-center w-full py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-full transition-colors"
-            @click="isSidebarOpen = false"
+
+        <div class="p-3 border-t border-gray-100 flex-shrink-0">
+          <div class="flex items-center gap-3 px-2 py-2">
+            <div class="w-10 h-10 rounded-full bg-[#2962FF] flex items-center justify-center flex-shrink-0">
+              <span class="text-base font-bold text-white">{{ userInitials }}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-gray-900 truncate">{{ userName }}</p>
+              <p class="text-xs text-gray-500 truncate">{{ userEmail }}</p>
+            </div>
+          </div>
+          <button
+            class="flex w-full items-center gap-3 min-h-[3rem] px-2 py-1.5 text-red-600 font-semibold hover:bg-gray-100 rounded-full transition-colors"
+            @click="handleLogout"
           >
-            <Plus class="w-5 h-5 mr-2" />
-            Nouveau Restaurant
-          </NuxtLink>
-        </div>
-  
-        <!-- User Menu -->
-        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
-          <HeadlessMenu as="div" class="relative">
-            <MenuButton class="flex items-center w-full px-4 py-3 text-sm font-medium text-gray-700 rounded-full hover:bg-gray-50">
-              <div class="flex items-center flex-1">
-                <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                  <User class="w-5 h-5 text-gray-500" />
-                </div>
-                <div class="ml-3 text-left">
-                  <p class="font-bold text-gray-900">Admin</p>
-                  <p class="text-gray-500 text-sm">@admin</p>
-                </div>
-              </div>
-              <MoreHorizontal class="w-5 h-5 text-gray-500" />
-            </MenuButton>
-  
-            <transition
-              enter-active-class="transition ease-out duration-100"
-              enter-from-class="transform opacity-0 scale-95"
-              enter-to-class="transform opacity-100 scale-100"
-              leave-active-class="transition ease-in duration-75"
-              leave-from-class="transform opacity-100 scale-100"
-              leave-to-class="transform opacity-0 scale-95"
-            >
-              <MenuItems class="absolute bottom-full left-0 right-0 mb-2 w-full origin-bottom-right rounded-2xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                <div class="py-1">
-                  <MenuItem v-slot="{ active }">
-                    <NuxtLink
-                      to="/admin/settings"
-                      :class="[
-                        active ? 'bg-gray-50 text-gray-900' : 'text-gray-700',
-                        'block px-4 py-3 text-sm'
-                      ]"
-                      @click="isSidebarOpen = false"
-                    >
-                      <div class="flex items-center">
-                        <Settings class="w-5 h-5 mr-3" />
-                        Paramètres
-                      </div>
-                    </NuxtLink>
-                  </MenuItem>
-                  <MenuItem v-slot="{ active }">
-                    <button
-                      @click="handleLogout"
-                      :class="[
-                        active ? 'bg-gray-50 text-red-600' : 'text-red-600',
-                        'block w-full text-left px-4 py-3 text-sm'
-                      ]"
-                    >
-                      <div class="flex items-center">
-                        <LogOut class="w-5 h-5 mr-3" />
-                        Se déconnecter
-                      </div>
-                    </button>
-                  </MenuItem>
-                </div>
-              </MenuItems>
-            </transition>
-          </HeadlessMenu>
+            <IconBadge :icon="LogOut" tone="pink" />
+            <span>Déconnexion</span>
+          </button>
         </div>
       </aside>
-  
-      <!-- Main Content -->
-      <main 
-        class="transition-all duration-300"
-        :class="[
-          'md:ml-72', // Always push content on desktop
-          'pt-16 md:pt-0' // Add padding top on mobile for the menu button
-        ]"
-      >
+    </Transition>
+
+    <!-- Desktop sidebar -->
+    <aside class="hidden lg:flex w-64 xl:w-72 border-r border-gray-100 flex-col h-dvh fixed left-0 top-0 bg-white z-30">
+      <div class="p-4 flex-shrink-0">
+        <NuxtLink
+          to="/admin"
+          class="group inline-flex items-center p-3 hover:bg-gray-100 rounded-full transition-colors"
+        >
+          <span class="w-10 h-10 rounded-full bg-[#00E676] flex items-center justify-center">
+            <span class="text-xl font-black text-black group-hover:scale-110 transition-transform">K</span>
+          </span>
+          <span class="ml-3 flex flex-col leading-tight">
+            <span class="text-xl font-black text-black">KulaQr</span>
+            <span class="text-xs font-bold text-red-600">ADMINISTRATEUR</span>
+          </span>
+        </NuxtLink>
+      </div>
+
+      <nav class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pb-2 space-y-1 [scrollbar-width:thin]" aria-label="Navigation principale">
+        <NuxtLink
+          v-for="item in navigationItems"
+          :key="item.path"
+          :to="item.path"
+          class="flex items-center gap-3 min-h-[3rem] px-2 py-1.5 text-lg rounded-full transition-colors"
+          :class="isActive(item) ? navActive : navIdle"
+          :aria-current="isActive(item) ? 'page' : undefined"
+        >
+          <IconBadge :icon="item.icon" :tone="item.tone" />
+          <span class="leading-tight min-w-0 break-words">{{ item.name }}</span>
+        </NuxtLink>
+      </nav>
+
+      <div class="border-t border-gray-100 p-3 flex-shrink-0 relative" ref="userMenuRoot">
+        <button
+          class="flex w-full items-center gap-3 p-3 rounded-full hover:bg-gray-100 transition-colors"
+          :aria-expanded="showUserMenu"
+          @click="showUserMenu = !showUserMenu"
+        >
+          <span class="relative flex-shrink-0">
+            <span class="w-10 h-10 bg-[#2962FF] rounded-full flex items-center justify-center">
+              <span class="text-lg font-bold text-white">{{ userInitials }}</span>
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 bg-gray-100 rounded-full flex items-center justify-center border-2 border-white">
+              <MoreHorizontal class="w-3 h-3 text-gray-600" />
+            </span>
+          </span>
+          <span class="flex-1 min-w-0 text-left">
+            <span class="block font-medium text-gray-900 truncate">{{ userName }}</span>
+            <span class="block text-sm text-gray-500 truncate">{{ userEmail }}</span>
+          </span>
+        </button>
+
+        <Transition
+          enter-active-class="transition duration-100 ease-out"
+          enter-from-class="transform scale-95 opacity-0"
+          enter-to-class="transform scale-100 opacity-100"
+          leave-active-class="transition duration-75 ease-in"
+          leave-from-class="transform scale-100 opacity-100"
+          leave-to-class="transform scale-95 opacity-0"
+        >
+          <div
+            v-if="showUserMenu"
+            class="absolute bottom-full left-3 right-3 mb-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+          >
+            <div class="p-4 border-b border-gray-100">
+              <span class="inline-block px-3 py-1 text-sm font-medium rounded-full bg-red-100 text-red-700">Administrateur</span>
+            </div>
+            <button
+              class="flex items-center w-full gap-3 px-4 py-3 text-red-600 hover:bg-gray-100 transition-colors"
+              @click="handleLogout"
+            >
+              <LogOut class="w-5 h-5" />
+              <span>Se déconnecter</span>
+            </button>
+          </div>
+        </Transition>
+      </div>
+    </aside>
+
+    <!-- Contenu : un seul <slot />, le même conteneur pour toutes les pages admin -->
+    <main class="lg:ml-64 xl:ml-72 min-h-dvh min-w-0 pb-[env(safe-area-inset-bottom)]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 xl:px-8 py-4 sm:py-6">
         <slot />
-      </main>
-    </div>
-  </template>
-  
-  <script setup lang="ts">
-  import {
-    Menu as HeadlessMenu,
-    MenuButton,
-    MenuItem,
-    MenuItems
-  } from '@headlessui/vue'
-  import {
-    LayoutDashboard,
-    Store,
-    Users,
-    Settings,
-    User,
-    MoreHorizontal,
-    LogOut,
-    Plus,
-    Menu as MenuIcon,
-    X
-  } from 'lucide-vue-next'
-  import { useCustomToast } from '~/composables/useToast'
-  import { ref, watch, onMounted, onUnmounted } from 'vue'
-  
-  const route = useRoute()
-  const router = useRouter()
-  const { showToast } = useCustomToast()
-  
-  // State for mobile sidebar
-  const isSidebarOpen = ref(false)
-  
-  const navigationItems = [
-    {
-      name: 'Vue d\'ensemble',
-      to: '/admin',
-      icon: LayoutDashboard
-    },
-    {
-      name: 'establishments',
-      to: '/admin/establishments',
-      icon: Store
-    },
-    {
-      name: 'Utilisateurs',
-      to: '/admin/users',
-      icon: Users
-    },
-    {
-      name: 'Paramètres',
-      to: '/admin/settings',
-      icon: Settings
-    }
-  ]
-  
-  const isActive = (path: string) => {
-    return route.path === path || route.path.startsWith(`${path}/`)
+      </div>
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import {
+  User,
+  LogOut,
+  Menu as MenuIcon,
+  MoreHorizontal,
+  X
+} from 'lucide-vue-next'
+import { useSupabaseWrapper } from '~/composables/useSupabase'
+import IconBadge from '~/components/ui/IconBadge.vue'
+import { ADMIN_NAV, isAdminNavActive, type AdminNavItem } from '~/utils/adminNav'
+import '~/assets/css/admin.css'
+
+const route = useRoute()
+const router = useRouter()
+const { client: supabase } = useSupabaseWrapper()
+
+const showMobileMenu = ref(false)
+const showUserMenu = ref(false)
+const userMenuRoot = ref<HTMLElement | null>(null)
+const userName = ref('Administrateur')
+const userEmail = ref('@admin')
+
+const navigationItems = ADMIN_NAV.filter(item => !item.hidden)
+
+const navActive = 'font-black text-black bg-gray-100 ring-2 ring-black'
+const navIdle = 'font-semibold text-gray-700 hover:bg-gray-100'
+
+const userInitials = computed(() =>
+  (userName.value || 'A').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+)
+
+const isActive = (item: AdminNavItem) => isAdminNavActive(item, route.path)
+
+const handleLogout = async () => {
+  try {
+    await supabase.auth.signOut()
+    await router.push('/auth/login')
+  } catch (error) {
+    console.error('Logout error:', error)
   }
-  
-  const handleLogout = async () => {
-    // Logique de déconnexion
-    isSidebarOpen.value = false
-    router.push('/auth/login')
-    showToast.success('Déconnexion réussie', 'À bientôt !')
-  }
-  
-  // Close sidebar when route changes (for mobile)
-  watch(() => route.path, () => {
-    isSidebarOpen.value = false
-  })
-  
-  // Close sidebar when clicking outside on mobile
-  onMounted(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) { // md breakpoint
-        isSidebarOpen.value = false
-      }
+}
+
+const fetchUserSession = async () => {
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser()
+    if (error) throw error
+    if (user) {
+      userName.value = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Administrateur'
+      userEmail.value = `@${user.email?.split('@')[0] || 'admin'}`
     }
-    
-    window.addEventListener('resize', handleResize)
-    
-    onUnmounted(() => {
-      window.removeEventListener('resize', handleResize)
-    })
-  })
-  </script>
+  } catch (error) {
+    console.error('Error fetching user session:', error)
+    await router.push('/auth/login')
+  }
+}
+
+const handleClickOutside = (event: Event) => {
+  if (userMenuRoot.value && !userMenuRoot.value.contains(event.target as Node)) {
+    showUserMenu.value = false
+  }
+}
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    showMobileMenu.value = false
+    showUserMenu.value = false
+  }
+}
+
+watch(() => route.path, () => {
+  showMobileMenu.value = false
+})
+
+// Empêche le défilement de la page derrière le tiroir mobile
+watch(showMobileMenu, (open) => {
+  if (import.meta.client) document.body.style.overflow = open ? 'hidden' : ''
+})
+
+onMounted(async () => {
+  document.addEventListener('click', handleClickOutside)
+  document.addEventListener('keydown', handleKeydown)
+  await fetchUserSession()
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+  document.removeEventListener('keydown', handleKeydown)
+  if (import.meta.client) document.body.style.overflow = ''
+})
+</script>

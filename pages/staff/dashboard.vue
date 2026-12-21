@@ -14,7 +14,7 @@
       <div class="border-t border-gray-200 px-4 py-5 sm:p-6">
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <!-- Quick access cards based on role -->
-          <div v-if="['waiter', 'manager'].includes(staffSession.role)" class="bg-white overflow-hidden shadow rounded-lg">
+          <div v-if="['waiter', 'cashier', 'manager'].includes(staffSession.role)" class="bg-white overflow-hidden shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0 bg-kula-100 rounded-md p-3">
@@ -122,6 +122,7 @@ const getRoleName = (role) => {
     manager: 'Manager',
     staff: 'Personnel',
     waiter: 'Serveur',
+    cashier: 'Caissier',
     kitchen: 'Cuisine'
   }
   return roles[role] || role

@@ -19,6 +19,21 @@
 
 ## Versions
 
+### [Non publié]
+
+#### ✨ Nouvelles fonctionnalités
+- Rôle **Caissier** pour le personnel, avec accès aux commandes (exécuter `bdd/migration_cashier.sql`)
+- `bdd/seed_exploitation.mjs` : carte, tables, personnel et commandes d'exemple pour un établissement
+
+#### 🎨 Design/UI/UX
+- Espace gérant ramené à 4 entrées : Commandes, Menu, QR & tables, Plus (barre en bas sur mobile)
+- Onglets Produits / Catégories dans le menu
+- Inscription sur un seul écran ; l'adresse se renseigne dans les paramètres
+- Écran serveur : vue « À traiter » par défaut
+
+#### 🐛 Corrections
+- Le téléphone saisi à l'inscription est enregistré sur le profil
+
 ### [0.6.1] - 15 Mai 2025 🍽️
 
 #### ✨ Nouvelles fonctionnalités

@@ -1,188 +1,144 @@
 <template>
-  <div class="min-h-screen bg-white">
-    <!-- Header ultra-minimaliste -->
-    <header class="sticky top-0 z-50 bg-white border-b border-gray-100 px-6 py-4">
-      <div class="max-w-3xl mx-auto">
-        <h1 class="text-xl font-semibold text-gray-900">QR Code</h1>
-      </div>
-    </header>
+  <div>
+    <!-- Modern Header -->
+    <div class="no-print">
+      <ManagerModernHeader
+        title="QR Code Menu"
+        subtitle="Partagez votre menu digital"
+        :icon="QrCode"
+        status="En ligne"
+        status-type="success"
+        :secondary-actions="[
+          {
+            label: 'Télécharger',
+            icon: Download,
+            action: downloadQrCode
+          },
+          {
+            label: 'Copier le lien',
+            icon: Clipboard,
+            action: copyLink
+          },
+        {
+          label: 'Nouveau numéro',
+          icon: MessageSquare,
+          action: generateTableNumber
+        },
+        {
+          label: 'Test QR',
+          icon: QrCode,
+          action: testQrCode
+        },
+        {
+          label: 'Imprimer',
+          icon: Printer,
+          action: printQrCard
+        }
+        ]"
+      />
+            </div>
 
-    <main class="max-w-3xl mx-auto px-6 py-8">
-      <!-- Carte QR simplifiée et centrée -->
-      <div class="mb-12 flex flex-col items-center">
-        <!-- QR Code avec design minimaliste -->
-        <div class="mb-8 p-6 bg-white rounded-3xl shadow-sm border border-gray-100 max-w-xs w-full">
-          <div class="flex flex-col items-center">
-            <!-- QR Code -->
-            <div class="mb-6 p-4 bg-white rounded-2xl">
-              <img 
-                v-if="menuQrGenerated" 
-                :src="menuQrImage" 
-                alt="QR Code" 
-                class="w-48 h-48" 
-              />
-              <div v-else class="w-48 h-48 flex items-center justify-center bg-gray-50 rounded-lg">
-                <div class="animate-pulse bg-gray-200 w-32 h-32"></div>
-              </div>
-            </div>
-            
-            <!-- Texte explicatif simple -->
-            <p class="text-sm text-gray-500 text-center mb-4">
-              Scannez ce code avec l'appareil photo de votre téléphone
-            </p>
-            
-            <!-- URL -->
-            <div class="text-xs px-3 py-1.5 bg-gray-100 rounded-full text-gray-600 mb-6">
-              {{ menuLink.replace('https://', '') }}
-            </div>
-            
-            <!-- Actions -->
-            <div class="flex gap-2 w-full">
-              <button 
-                @click="copyLink" 
-                class="flex-1 py-2.5 px-4 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-800 text-sm flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <Clipboard class="w-4 h-4" />
-                <span>Copier</span>
-              </button>
-              <button 
-                @click="downloadQrCode('menu')" 
-                class="flex-1 py-2.5 px-4 bg-blue-500 hover:bg-blue-600 rounded-full text-white text-sm flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <Download class="w-4 h-4" />
-                <span>Télécharger</span>
-              </button>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Statistiques simplifiées -->
-        <div class="w-full max-w-xs">
-          <div class="mb-2 flex items-center justify-between">
-            <h2 class="text-sm font-medium text-gray-700">Statistiques</h2>
-            <div class="flex items-center">
-              <div class="w-2 h-2 rounded-full bg-green-500 mr-1.5"></div>
-              <span class="text-xs text-gray-500">Mis à jour en temps réel</span>
-            </div>
-          </div>
-          
-          <div class="grid grid-cols-3 gap-3">
-            <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
-              <p class="text-2xl font-medium text-gray-900 mb-1">{{ scanStats.total_scans }}</p>
-              <p class="text-xs text-gray-500">Total</p>
-            </div>
-            <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
-              <p class="text-2xl font-medium text-gray-900 mb-1">{{ scanStats.today_scans }}</p>
-              <p class="text-xs text-gray-500">Aujourd'hui</p>
-            </div>
-            <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
-              <p class="text-2xl font-medium text-gray-900 mb-1">{{ scanStats.conversion_rate }}%</p>
-              <p class="text-xs text-gray-500">Conversion</p>
-            </div>
-          </div>
+    <main class="max-w-4xl mx-auto">
+      <!-- Utilisation du composant QrCodeCard -->
+      <div class="bg-white rounded-[2rem] border border-gray-200 p-6 sm:p-8">
+      <div ref="qrCard">
+        <QrCodeCard 
+          ref="qrCodeCardRef"
+          :restaurant-name="establishment?.name || 'Restaurant'"
+          :menu-link="menuLink"
+          :restaurant-id="establishment?.id || ''"
+        />
         </div>
       </div>
-      
-      <!-- Partage simplifié -->
-      <div class="mb-8">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-base font-medium text-gray-900">Partage</h2>
-        </div>
-        
-        <div class="grid grid-cols-4 gap-3">
-          <button 
-            v-for="platform in ['Instagram', 'Facebook', 'Twitter', 'Messages']" 
-            :key="platform"
-            @click="shareToService(platform.toLowerCase())"
-            class="flex flex-col items-center p-3 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
-          >
-            <div 
-              class="w-10 h-10 rounded-full mb-2 flex items-center justify-center"
-              :class="{
-                'bg-gradient-to-br from-purple-500 to-pink-500': platform === 'Instagram',
-                'bg-blue-600': platform === 'Facebook',
-                'bg-blue-400': platform === 'Twitter',
-                'bg-green-500': platform === 'Messages'
-              }"
-            >
-              <img 
-                v-if="['Instagram', 'Facebook', 'Twitter'].includes(platform)"
-                :src="`/images/social/${platform.toLowerCase()}.svg`" 
-                :alt="platform"
-                class="h-5 w-5 invert"
-              />
-              <MessageSquare v-else class="h-5 w-5 text-white" />
-            </div>
-            <span class="text-xs text-gray-800">{{ platform }}</span>
-          </button>
-        </div>
+
+        <!-- Actions modernes -->
+      <div class="mt-8">
+        <ManagerModernCard>
+          <template #footer>
+            <div class="grid grid-cols-3 gap-3 no-print">
+              <ManagerModernButton
+                variant="secondary"
+              @click="copyLink" 
+                :icon="Clipboard"
+              >
+                Copier
+              </ManagerModernButton>
+              <ManagerModernButton
+                variant="primary"
+                @click="downloadQrCode"
+                :icon="Download"
+              >
+              Télécharger
+              </ManagerModernButton>
+              <ManagerModernButton
+                variant="secondary"
+                @click="printQrCard"
+                :icon="Printer"
+              >
+                Imprimer
+              </ManagerModernButton>
+          </div>
+          </template>
+        </ManagerModernCard>
       </div>
-      
-      <!-- Dernière activité -->
-      <div v-if="lastScan" class="flex items-center justify-between p-3 bg-white rounded-2xl shadow-sm border border-gray-100">
-        <div class="flex items-center gap-3">
+
+      <!-- Stats modernes -->
+      <div class="mt-8 space-y-6 no-print">
+        <h2 class="text-xl font-extrabold text-gray-900">Statistiques</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <PageStatCard name="Total scans" :value="scanStats.total_scans" :icon="QrCode" tone="pink" />
+          <PageStatCard name="Aujourd'hui" :value="scanStats.today_scans" :icon="Smartphone" tone="yellow" />
+          <PageStatCard name="Conversion" :value="`${scanStats.conversion_rate}%`" :icon="Share2" tone="green" />
+        </div>
+
+        <!-- Dernier scan -->
+        <div v-if="lastScan" class="flex items-center gap-4 rounded-[2rem] bg-gray-50 p-4 sm:p-5">
           <div class="relative">
-            <Smartphone class="w-5 h-5 text-gray-600" />
-            <div class="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full"></div>
+            <IconBadge :icon="Smartphone" tone="orange" size="lg" />
+            <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
           </div>
-          <span class="text-sm text-gray-700">Dernier scan {{ formatTimeAgo(lastScan.created_at) }}</span>
+          <div class="flex-1">
+            <div class="font-extrabold text-gray-900">Dernier scan</div>
+            <div class="text-sm text-gray-500">{{ formatTimeAgo(lastScan.created_at) }}</div>
+          </div>
         </div>
-        <span class="text-xs px-2 py-1 bg-gray-100 rounded-full text-gray-600">Activité</span>
       </div>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import QRCode from 'qrcode'
-import { Share2, Download, Smartphone, QrCode, Clipboard, MessageSquare } from 'lucide-vue-next'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { Share2, Download, Smartphone, QrCode, Clipboard, MessageSquare, UtensilsCrossed, Printer } from 'lucide-vue-next'
 import { useEstablishment } from '~/composables/useEstablishment'
-import { useToast } from '~/composables/useToast'
+import { useCustomToast } from '~/composables/useToast'
 import { useSupabaseClient } from '#imports'
+import IconBadge from '~/components/ui/IconBadge.vue'
+
+// Récupérer le slug de l'URL
+const route = useRoute()
+const slug = route.params.slug as string
 
 // États
-const menuQrImage = ref('')
-const menuQrGenerated = ref(false)
 const menuLink = ref('')
-const qrColor = ref('#000000')
-const establishment = useEstablishment()
-const showToast = useToast()
+const tableNumber = ref('')
+const { establishment } = useEstablishment()
+const {showToast} = useCustomToast()
 const scanStats = ref({
   total_scans: 0,
   today_scans: 0,
   conversion_rate: 0
 })
-const lastScan = ref(null)
+const lastScan = ref<any>(null)
 const supabase = useSupabaseClient()
 
 // Générer l'URL du menu
 const generateStaticUrl = () => {
-  const baseUrl = useRuntimeConfig().public.baseURL
-  return `${baseUrl}/menu/${establishment.value?.slug || ''}`
+  const baseUrl = window.location.origin
+  return `${baseUrl}/menu/${establishment.value?.slug}`
 }
 
-// Générer le QR code
-const generateQrCode = async () => {
-  if (!menuLink.value) return
-  
-  try {
-    const qrCodeDataUrl = await QRCode.toDataURL(menuLink.value, {
-      width: 512,
-      margin: 1,
-      color: {
-        dark: qrColor.value,
-        light: '#FFFFFF'
-      }
-    })
-    
-    menuQrImage.value = qrCodeDataUrl
-    menuQrGenerated.value = true
-  } catch (err) {
-    console.error('QR code generation error:', err)
-    showToast.error('Erreur', 'Impossible de générer le QR code')
-  }
-}
+// La génération du QR code est maintenant gérée par le composant QrCodeCard
 
 // Copier le lien du menu
 const copyLink = async () => {
@@ -195,33 +151,435 @@ const copyLink = async () => {
   }
 }
 
-// Télécharger le QR code
-const downloadQrCode = () => {
+// Références
+const qrCard = ref<HTMLElement>()
+const qrCodeCardRef = ref()
+
+// Télécharger la carte QR complète
+const downloadQrCode = async () => {
+  try {
+    if (!qrCodeCardRef.value?.qrCodeImage) {
+      showToast.error('Erreur', 'QR code non généré')
+      return
+    }
+    
+    // Créer un canvas temporaire pour composer l'image complète
+    const tempCanvas = document.createElement('canvas')
+    const ctx = tempCanvas.getContext('2d')
+    
+    // Obtenir les dimensions de la carte QR
+    const qrCardElement = qrCard.value
+    const width = qrCardElement.offsetWidth
+    const height = qrCardElement.offsetHeight
+    
+    // Configurer la taille du canvas (avec une résolution x2 pour meilleure qualité)
+    tempCanvas.width = width * 2
+    tempCanvas.height = height * 2
+    ctx.scale(2, 2) // Augmenter la résolution
+    
+    // Remplir le fond
+    ctx.fillStyle = '#FFFFFF'
+    ctx.fillRect(0, 0, width, height)
+    
+    // Créer une image à partir du QR code
+    const qrImage = new Image()
+    
+    // Attendre que l'image QR soit chargée avant de continuer
+    await new Promise((resolve, reject) => {
+      qrImage.onload = resolve
+      qrImage.onerror = reject
+      qrImage.src = qrCodeCardRef.value.qrCodeImage
+    })
+    
+    // Recréer la structure de la carte QR avec les textes et l'image QR
+    
+    // 1. Dessiner l'arrière-plan et la bordure du conteneur
+    ctx.fillStyle = '#FFFFFF'
+    ctx.fillRect(0, 0, width, height)
+    
+    // 2. Dessiner les éléments d'en-tête (nom du restaurant + "Menu")
+    ctx.font = '600 28px system-ui, -apple-system, sans-serif'
+    ctx.fillStyle = '#1d1d1f'
+    ctx.textAlign = 'center'
+    ctx.fillText(establishment.value?.name || 'Restaurant', width/2, 60)
+    
+    ctx.font = '400 15px system-ui, -apple-system, sans-serif'
+    ctx.fillStyle = '#86868b'
+    ctx.fillText('Menu', width/2, 85)
+    
+    // 3. Dessiner le conteneur du QR code (bordure orange)
+    const qrContainerWidth = 300
+    const qrContainerHeight = 300
+    const qrContainerX = (width - qrContainerWidth) / 2
+    const qrContainerY = 120
+    
+    // Bordure orange
+    ctx.strokeStyle = '#ff6b35'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.roundRect(qrContainerX, qrContainerY, qrContainerWidth, qrContainerHeight, 24)
+    ctx.stroke()
+    
+    // 4. Dessiner l'image QR à l'intérieur du conteneur
+    const qrSize = 280
+    const qrX = (width - qrSize) / 2
+    const qrY = qrContainerY + (qrContainerHeight - qrSize) / 2
+    ctx.drawImage(qrImage, qrX, qrY, qrSize, qrSize)
+    
+    // 5. Dessiner les textes en dessous du QR code
+    ctx.font = '600 22px system-ui, -apple-system, sans-serif'
+    ctx.fillStyle = '#ff6b35'
+    ctx.fillText('Scannez pour voir le menu', width/2, qrContainerY + qrContainerHeight + 40)
+    
+    ctx.font = '400 15px system-ui, -apple-system, sans-serif'
+    ctx.fillStyle = '#86868b'
+    ctx.fillText('Pointez votre caméra vers le QR code', width/2, qrContainerY + qrContainerHeight + 70)
+    
+    // 6. Dessiner les features (Rapide, Sans contact)
+    // Indicateurs ✓
+    const featureY = qrContainerY + qrContainerHeight + 110
+    
+    // Premier indicateur
+    ctx.beginPath()
+    ctx.arc(width/2 - 50, featureY, 10, 0, Math.PI * 2)
+    ctx.fillStyle = '#ff6b35'
+    ctx.fill()
+    
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = '600 10px system-ui, -apple-system, sans-serif'
+    ctx.fillText('✓', width/2 - 50, featureY + 4)
+    
+    ctx.fillStyle = '#86868b'
+    ctx.font = '400 13px system-ui, -apple-system, sans-serif'
+    ctx.fillText('Rapide', width/2 - 20, featureY + 4)
+    
+    // Deuxième indicateur
+    ctx.beginPath()
+    ctx.arc(width/2 + 40, featureY, 10, 0, Math.PI * 2)
+    ctx.fillStyle = '#ff6b35'
+    ctx.fill()
+    
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = '600 10px system-ui, -apple-system, sans-serif'
+    ctx.fillText('✓', width/2 + 40, featureY + 4)
+    
+    ctx.fillStyle = '#86868b'
+    ctx.font = '400 13px system-ui, -apple-system, sans-serif'
+    ctx.fillText('Sans contact', width/2 + 90, featureY + 4)
+    
+    // 7. Dessiner la ligne de séparation (divider)
+    const dividerY = featureY + 40
+    const gradient = ctx.createLinearGradient(0, dividerY, width, dividerY)
+    gradient.addColorStop(0, 'rgba(255,255,255,0)')
+    gradient.addColorStop(0.5, '#d2d2d7')
+    gradient.addColorStop(1, 'rgba(255,255,255,0)')
+    
+    ctx.strokeStyle = gradient
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(width * 0.1, dividerY)
+    ctx.lineTo(width * 0.9, dividerY)
+    ctx.stroke()
+    
+    // 8. Dessiner le footer
+    const footerY = dividerY + 40
+    
+    // Point orange
+    ctx.beginPath()
+    ctx.arc(width/2 - 40, footerY, 3, 0, Math.PI * 2)
+    ctx.fillStyle = '#ff6b35'
+    ctx.fill()
+    
+    // Texte "Par Kula Qr"
+    ctx.fillStyle = '#86868b'
+    ctx.font = '400 13px system-ui, -apple-system, sans-serif'
+    ctx.fillText('Par Kula Qr', width/2 + 10, footerY + 4)
+    
+    // Télécharger l'image générée
+    const dataURL = tempCanvas.toDataURL('image/png')
+    const link = document.createElement('a')
+    link.download = `menu-${establishment.value?.name || 'restaurant'}-${new Date().toISOString().split('T')[0]}.png`
+    link.href = dataURL
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    
+    showToast.success('Téléchargé', 'Carte QR téléchargée avec succès')
+    
+  } catch (error) {
+    console.error('Erreur de téléchargement:', error)
+    // Fallback au téléchargement direct du QR code
+    downloadQrCodeFallback()
+  }
+}
+// Méthode de fallback pour télécharger directement l'image QR
+const downloadQrCodeFallback = () => {
+  try {
+    if (!qrCodeCardRef.value?.qrCodeImage) {
+      showToast.error('Erreur', 'QR code non disponible')
+      return
+    }
+    
   const link = document.createElement('a')
-  link.download = `menu-${establishment.value?.name || 'restaurant'}.png`
-  link.href = menuQrImage.value
+    link.download = `qr-code-${establishment.value?.name || 'restaurant'}-${new Date().toISOString().split('T')[0]}.png`
+    link.href = qrCodeCardRef.value.qrCodeImage
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
-  showToast.success('Téléchargé', 'QR code téléchargé avec succès')
+    showToast.success('Téléchargé', 'QR code téléchargé (version simplifiée)')
+  } catch (error) {
+    console.error('Erreur fallback:', error)
+    showToast.error('Erreur', 'Impossible de télécharger le QR code')
+  }
 }
 
-// Charger les statistiques
+// Fonction de test pour vérifier le QR code
+const testQrCode = () => {
+  if (!qrCodeCardRef.value?.qrCodeImage) {
+    showToast.error('Test', 'QR code non généré')
+    return
+  }
+  
+  console.log('QR Code Image:', qrCodeCardRef.value.qrCodeImage)
+  console.log('Menu Link:', menuLink.value)
+  showToast.success('Test', 'QR code généré avec succès')
+}
+
+// Fonction d'impression directe
+const printQrCard = () => {
+  try {
+    if (!qrCard.value) {
+      showToast.error('Erreur', 'Carte QR non trouvée')
+      return
+    }
+    
+    // Vérifier que le QR code est généré
+    if (!qrCodeCardRef.value?.qrCodeImage) {
+      showToast.error('Erreur', 'QR code non généré')
+      return
+    }
+    
+    // Créer une nouvelle fenêtre pour l'impression
+    const printWindow = window.open('', '_blank')
+    if (!printWindow) {
+      showToast.error('Erreur', 'Impossible d\'ouvrir la fenêtre d\'impression')
+      return
+    }
+    
+    // Générer le contenu HTML pour l'impression
+    const printContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Menu QR Code - ${establishment.value?.name || 'Restaurant'}</title>
+          <style>
+            @page {
+              size: A4;
+              margin: 20mm;
+            }
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+              margin: 0;
+              padding: 0;
+              background: white;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              min-height: 100vh;
+            }
+            .qr-card {
+              background: white;
+              border-radius: 32px;
+              padding: 40px;
+              max-width: 460px;
+              width: 100%;
+              text-align: center;
+              box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            }
+            .header {
+              margin-bottom: 40px;
+            }
+            .restaurant-name {
+              font-size: 28px;
+              font-weight: 600;
+              color: #1d1d1f;
+              margin-bottom: 6px;
+              letter-spacing: -0.6px;
+            }
+            .menu-label {
+              font-size: 15px;
+              color: #86868b;
+              font-weight: 400;
+              letter-spacing: -0.1px;
+            }
+            .qr-section {
+              margin: 0 auto 36px;
+            }
+            .qr-container {
+              margin: 0 auto;
+              width: fit-content;
+              padding: 12px;
+              border-radius: 24px;
+              border: 2px solid #ff6b35;
+            }
+            .qr-image {
+              background: white;
+              display: inline-block;
+              border-radius: 12px;
+              padding: 4px;
+              width: 280px;
+              height: 280px;
+            }
+            .qr-image img {
+              width: 100%;
+              height: 100%;
+              object-fit: contain;
+            }
+            .scan-text {
+              color: #ff6b35;
+              font-size: 22px;
+              font-weight: 600;
+              margin-bottom: 8px;
+              letter-spacing: -0.4px;
+            }
+            .scan-subtitle {
+              color: #86868b;
+              font-size: 15px;
+              line-height: 1.5;
+              font-weight: 400;
+              letter-spacing: -0.1px;
+              margin-bottom: 32px;
+            }
+            .features {
+              display: flex;
+              justify-content: center;
+              gap: 24px;
+              margin-bottom: 32px;
+            }
+            .feature {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              color: #86868b;
+              font-size: 13px;
+            }
+            .feature-icon {
+              width: 20px;
+              height: 20px;
+              background: #ff6b35;
+              border-radius: 50%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: white;
+              font-size: 12px;
+            }
+            .divider {
+              width: 100%;
+              height: 1px;
+              background: linear-gradient(90deg, transparent, #d2d2d7, transparent);
+              margin-bottom: 24px;
+            }
+            .footer {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 6px;
+              font-size: 13px;
+              color: #86868b;
+              font-weight: 400;
+            }
+            .footer-dot {
+              width: 6px;
+              height: 6px;
+              background: #ff6b35;
+              border-radius: 50%;
+            }
+            @media print {
+              body {
+                min-height: auto;
+              }
+              .qr-card {
+                box-shadow: none;
+                border: 1px solid #e5e5e7;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="qr-card">
+            <div class="header">
+              <div class="restaurant-name">${establishment.value?.name || 'Restaurant'}</div>
+              <div class="menu-label">Menu</div>
+            </div>
+            
+            <div class="qr-section">
+              <div class="qr-container">
+                <div class="qr-image">
+                  <img src="${qrCodeCardRef.value.qrCodeImage}" alt="QR Code Menu" />
+                </div>
+              </div>
+            </div>
+            
+            <div class="scan-text">Scannez pour voir le menu</div>
+            <div class="scan-subtitle">Pointez votre caméra vers le QR code</div>
+            
+            <div class="features">
+              <div class="feature">
+                <div class="feature-icon">✓</div>
+                <span>Rapide</span>
+              </div>
+              <div class="feature">
+                <div class="feature-icon">✓</div>
+                <span>Sans contact</span>
+              </div>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="footer">
+              <div class="footer-dot"></div>
+              <span>Par Kula Qr</span>
+            </div>
+          </div>
+        </body>
+      </html>
+    `
+    
+    // Écrire le contenu et déclencher l'impression
+    printWindow.document.write(printContent)
+    printWindow.document.close()
+    
+    // Attendre que les images soient chargées avant d'imprimer
+    printWindow.onload = () => {
+      setTimeout(() => {
+        printWindow.print()
+        printWindow.close()
+      }, 500)
+    }
+    
+    showToast.success('Impression', 'Fenêtre d\'impression ouverte')
+    
+  } catch (error) {
+    console.error('Erreur d\'impression:', error)
+    showToast.error('Erreur', 'Impossible d\'imprimer la carte QR')
+  }
+}
+
+// Charger les statistiques avec la vue qr_scan_stats
 const loadScanStats = async () => {
   try {
     if (!establishment.value?.id) return
     
-    const { data, error } = await supabase
-      .rpc('get_establishment_scan_stats', { establishment_id: establishment.value.id })
+    const { getQrScanStats } = useQrStats()
+    const stats = await getQrScanStats(establishment.value.id)
     
-    if (error) throw error
-    
-    if (data) {
       scanStats.value = {
-        total_scans: data.total_scans || 0,
-        today_scans: data.today_scans || 0,
-        conversion_rate: data.conversion_rate || 0
-      }
+      total_scans: stats.total,
+      today_scans: stats.today,
+      this_week_scans: stats.thisWeek,
+      this_month_scans: stats.thisMonth,
+      conversion_rate: 0 // Calculer plus tard si nécessaire
     }
   } catch (err) {
     console.error('Error loading scan stats:', err)
@@ -243,18 +601,18 @@ const loadLastScan = async () => {
     
     if (error && error.code !== 'PGRST116') throw error
     
-    if (data) {
+    if (data && !error) {
       lastScan.value = data
     }
   } catch (err) {
-    console.error('Error loading last scan:', err)
+    console.error('Error loading last scan:', err as Error)
   }
 }
 
 // Formater le temps écoulé
-const formatTimeAgo = (dateString) => {
+const formatTimeAgo = (dateString: string) => {
   const date = new Date(dateString)
-  const seconds = Math.floor((new Date() - date) / 1000)
+  const seconds = Math.floor((new Date().getTime() - date.getTime()) / 1000)
   
   let interval = seconds / 31536000
   if (interval > 1) return `il y a ${Math.floor(interval)} an${Math.floor(interval) > 1 ? 's' : ''}`
@@ -275,11 +633,10 @@ const formatTimeAgo = (dateString) => {
 }
 
 // Configurer l'écoute des scans en temps réel
-let subscription;
+let subscription: any
 const setupRealtimeScans = () => {
   if (!establishment.value?.id) return
   
-  // Annuler l'abonnement existant
   if (subscription) {
     subscription.unsubscribe()
   }
@@ -297,59 +654,43 @@ const setupRealtimeScans = () => {
       (payload) => {
         console.log('Nouveau scan détecté:', payload)
         
-        // Mettre à jour les statistiques
         scanStats.value.total_scans++
         scanStats.value.today_scans++
         lastScan.value = payload.new
         
-        // Montrer une notification
         showToast.success('Nouveau scan', 'Quelqu\'un a scanné votre QR code')
       }
     )
     .subscribe()
   
-  // Nettoyage lors du démontage du composant
   onUnmounted(() => {
     if (subscription) subscription.unsubscribe()
   })
 }
 
-// Partager sur les réseaux sociaux
-const shareToService = async (platform) => {
-  try {
-    // Version simplifiée du partage
-    const text = `Découvrez notre menu digital : ${menuLink.value}`
-    
-    if (navigator.share) {
-      await navigator.share({
-        title: `Menu de ${establishment.value?.name || 'restaurant'}`,
-        text: text,
-        url: menuLink.value
-      })
-      showToast.success('Partagé', `Contenu partagé avec succès`)
-    } else {
-      // Fallback: copier le texte
-      await navigator.clipboard.writeText(text)
-      showToast.success('Copié', `Texte pour ${platform} copié`)
-    }
-  } catch (err) {
-    console.error('Error sharing:', err)
-    if (err.name !== 'AbortError') {
-      showToast.error('Erreur', 'Impossible de partager le contenu')
-    }
-  }
+// Générer un numéro de table aléatoire
+const generateTableNumber = () => {
+  tableNumber.value = String(Math.floor(Math.random() * 20) + 1)
 }
 
 // Initialisation
 onMounted(async () => {
   menuLink.value = generateStaticUrl()
+  generateTableNumber()
   await Promise.all([
     loadScanStats(),
-    loadLastScan(),
-    generateQrCode()
+    loadLastScan()
   ])
   setupRealtimeScans()
 })
+
+watch(() => route.path, async (newPath, oldPath) => {
+  if (newPath && newPath !== oldPath) {
+    console.log('🔄 Restaurant changed:', newPath)
+    await loadScanStats()
+    await loadLastScan()
+  }
+}, { immediate: true })
 
 definePageMeta({
   layout: 'manager'
@@ -357,12 +698,59 @@ definePageMeta({
 </script>
 
 <style scoped>
-/* Styles minimalistes */
+/* Apple-style design with orange accents */
+
 button {
-  transition: background-color 0.2s, transform 0.1s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:hover {
+  transform: translateY(-1px);
 }
 
 button:active {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.98);
+}
+
+img {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  .bg-white {
+    background: white !important;
+  }
+  
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+button:focus {
+  outline: 2px solid #ff6b35;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .grid-cols-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>

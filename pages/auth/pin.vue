@@ -17,7 +17,7 @@
           {{ error }}
         </div>
 
-        <form @submit.prevent="login" class="space-y-6">
+        <form @submit.prevent="login" class="space-y-6" autocomplete="off">
           <!-- Username Input -->
           <div>
             <FloatLabelInput
@@ -33,6 +33,8 @@
 
           <!-- PIN Input -->
           <div>
+                          <label for="pin" class=" my-2 text-md text-gray-500 block">Entrez votre code</label>
+
             <div class="flex justify-between space-x-2">
               <input
                 v-for="(digit, index) in pinDigits"
@@ -42,13 +44,13 @@
                 type="password"
                 inputmode="numeric"
                 maxlength="1"
-                class="block w-1/4 h-12 text-center text-xl font-medium border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-black focus:border-black"
+                class="block w-1/4 h-12 text-center text-xl font-medium border border-gray-300 rounded-md focus:outline-none focus:ring-0 focus:ring-- focus:border-red-500"
                 @input="onPinDigitInput(index)"
                 @keydown="onPinDigitKeydown($event, index)"
                 @focus="$event.target.select()"
               />
             </div>
-            <p class="mt-2 text-xs text-gray-500 text-center">Entrez votre code PIN à 4 chiffres</p>
+            <!-- <p class="mt-2 text-xs text-gray-500 text-center">Entrez votre code PIN à 4 chiffres</p> -->
           </div>
 
           <div>
@@ -62,9 +64,10 @@
             </button>
           </div>
           
-          <div class="text-center mt-4">
-            <NuxtLink to="/auth/login" class="text-sm text-gray-600 hover:text-gray-900">
-              Retour à la connexion classique
+          <div class="text-center mt-4 border p-3 rounded-md bg-gray-50 flex items-center justify-center">
+<ArrowLeft class="w-4 h-4 inline-block mr-2" />
+            <NuxtLink to="/auth/login" class="text-sm text-blue-500 hover:text-blue-900">
+              Retourner à la connexion standard
             </NuxtLink>
           </div>
         </form>
@@ -79,6 +82,7 @@ import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { useRouter } from 'vue-router'
 import FormInput from '~/components/ui/FormInput.vue'
+import { Eye, EyeOff, Loader2, CheckCircle, ArrowLeft } from 'lucide-vue-next'
 const { client: supabase } = useSupabaseWrapper()
 const { showToast } = useCustomToast()
 const router = useRouter()
@@ -138,64 +142,57 @@ const login = async () => {
   error.value = ''
   
   try {
-    // Check if username and PIN are valid
-    const { data, error: err } = await supabase
-      .from('staff')
-      .select('*')
-      .eq('pin', pin.value)
-      .eq('username', username.value)
-      .eq('is_active', true)
-      .single()
-    
-    if (err) {
-      if (err.code === 'PGRST116') {
-        error.value = 'Identifiant ou code PIN incorrect'
-      } else {
-        throw err
+    // Vérification côté base (bdd/staff_pin_access.sql) ; sans cette fonction, ancien accès direct à la table staff
+    let staffRow = null
+    let token = null
+
+    const { data: rpcData, error: rpcErr } = await supabase.rpc('staff_pin_login', {
+      p_username: username.value,
+      p_pin: pin.value
+    })
+
+    if (rpcErr && (rpcErr.code === 'PGRST202' || rpcErr.code === '42883' || /Could not find the function/i.test(rpcErr.message || ''))) {
+      const { data: legacy, error: legacyErr } = await supabase
+        .from('staff')
+        .select('*')
+        .eq('pin', pin.value)
+        .eq('username', username.value)
+        .eq('is_active', true)
+        .maybeSingle()
+      if (legacyErr) throw legacyErr
+      staffRow = legacy
+        ? { staff_id: legacy.id, username: legacy.username, role: legacy.role, establishment_id: legacy.establishment_id }
+        : null
+      if (staffRow) {
+        await supabase.from('staff').update({ last_login: new Date().toISOString() }).eq('id', legacy.id)
       }
-      return
+    } else if (rpcErr) {
+      throw rpcErr
+    } else if (rpcData) {
+      staffRow = rpcData
+      token = rpcData.token
     }
-    
-    if (!data) {
+
+    if (!staffRow) {
       error.value = 'Identifiant ou code PIN incorrect'
       return
     }
-    
-    // Create a session for the staff member
-    const sessionData = {
-      staff_id: data.id,
-      username: data.username,
-      role: data.role,
-      establishment_id: data.establishment_id,
+
+    localStorage.setItem('staff_session', JSON.stringify({
+      token,
+      staff_id: staffRow.staff_id,
+      username: staffRow.username,
+      role: staffRow.role,
+      establishment_id: staffRow.establishment_id,
       auth_type: 'pin'
-    }
-    
-    // Store session in localStorage
-    localStorage.setItem('staff_session', JSON.stringify(sessionData))
-    
-    // Log activity
-    // await supabase.from('staff_activity_logs').insert({
-    //   staff_id: data.id,
-    //   action: 'login',
-    //   details: { method: 'pin' }
-    // }).catch(e => console.error('Error logging activity:', e))
-    
-    // Update last login
-    await supabase
-      .from('staff')
-      .update({ last_login: new Date().toISOString() })
-      .eq('id', data.id)
-    
-    // Redirect based on role
-    let redirectPath = '/staff'
-    if (data.role === 'waiter') {
-      redirectPath = '/staff/orders'
-    } else if (data.role === 'kitchen') {
-      redirectPath = '/staff/kitchen'
-    } else if (data.role === 'manager') {
-      redirectPath = `/manager/${data.establishment_id}/dashboard`
-    }
-    
+    }))
+
+    const data = { username: staffRow.username }
+
+    // Tout le personnel arrive sur la page où l'on prend et suit les commandes
+    // (les pages /staff/kitchen et /manager/:id/dashboard n'existent pas ; le back-office manager exige un compte)
+    const redirectPath = '/staff'
+
     showToast.success('Connexion réussie', `Bienvenue, ${data.username}`)
     router.push(redirectPath)
     

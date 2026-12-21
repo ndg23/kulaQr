@@ -1,43 +1,40 @@
-import { verifyQRToken } from '~/server/utils/qrSecurity'
+import { useSupabaseWrapper } from '~/composables/useSupabase'
 
-// Simplifier le middleware
-export default defineNuxtRouteMiddleware(async (to) => {
-  // Only run on menu pages
-  if (!to.path.startsWith('/menu/')) {
-    return
+export default defineNuxtRouteMiddleware((to, from) => {
+  // Vérifier si c'est un scan QR (URL contient un paramètre spécial)
+  if (to.query.scan === 'true' && to.params.slug) {
+    // Tracker le scan de manière asynchrone
+    trackQrScan(to.params.slug as string  , {
+      userAgent: navigator.userAgent,
+      referrer: document.referrer,
+      timestamp: new Date().toISOString()
+    })
   }
+})
 
-  // Check if this is a tracked QR scan
-  if (to.query.track === 'true' && to.query.token) {
-    const token = to.query.token as string
-    const { valid, establishmentId } = verifyQRToken(token)
+// Fonction pour tracker le scan
+async function trackQrScan(establishmentSlug: string, scanData: any = {}) {
+  try {
+    const { client: supabase } = useSupabaseWrapper()
     
-    if (!valid) {
-      // Token invalide ou expiré
-      return navigateTo({ path: to.path }, { replace: true })
+    // Récupérer l'ID de l'établissement
+    const { data: establishment } = await supabase
+      .from('establishments')
+      .select('id')
+      .eq('slug', establishmentSlug)
+      .single()
+    
+    if (establishment) {
+      // Enregistrer le scan
+      await supabase
+        .from('qr_scans')
+        .insert({
+          establishment_id: establishment.id,
+          user_agent: scanData.userAgent,
+          referrer: scanData.referrer
+        })
     }
-    
-    const tableNumber = to.query.table
-    
-    try {
-      // Record the scan via API
-      await $fetch('/api/qr-scan', {
-        method: 'POST',
-        body: {
-          establishment_id: establishmentId,
-          table_number: tableNumber,
-          token: token // Pour une vérification supplémentaire côté serveur
-        }
-      })
-      
-      // Redirections
-      if (tableNumber) {
-        return navigateTo({ path: to.path, query: { table: tableNumber.toString() } }, { replace: true })
-      } else {
-        return navigateTo({ path: to.path }, { replace: true })
-      }
-    } catch (err) {
-      return navigateTo({ path: to.path }, { replace: true })
-    }
+  } catch (error) {
+    console.error('Erreur tracking QR scan:', error)
   }
-}) 
+}

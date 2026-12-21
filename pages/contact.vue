@@ -1,3 +1,4 @@
+
 <template>
   <div class="w-full">
     <!-- Hero Section -->
@@ -26,8 +27,8 @@
             </div>
             <h3 class="text-xl font-semibold text-gray-900 mb-4">Email</h3>
             <p class="text-gray-500 mb-4">Notre équipe vous répond sous 24h</p>
-            <a href="mailto:hello@kulaqr.com" class="text-black hover:text-gray-600 font-medium">
-              hello@kulaqr.com
+            <a href="mailto:ndgallogho@gmail.com" class="text-black hover:text-gray-600 font-medium">
+              ndgallogho@gmail.com
             </a>
           </div>
 
@@ -38,8 +39,12 @@
             </div>
             <h3 class="text-xl font-semibold text-gray-900 mb-4">Téléphone</h3>
             <p class="text-gray-500 mb-4">Du lundi au vendredi, 9h-18h</p>
-            <a href="tel:+221777493910" class="text-black hover:text-gray-600 font-medium">
-              +221 77 749 39 10
+            <a href="tel:+221783835597" class="text-black hover:text-gray-600 font-medium">
+              +221 78 383 55 97
+            </a>
+            <span class="text-gray-400 mx-2">|</span>
+            <a href="tel:+221783739055" class="text-black hover:text-gray-600 font-medium">
+              +221 78 373 90 55
             </a>
           </div>
 
@@ -58,7 +63,7 @@
         </div>
 
         <!-- Contact Form -->
-        <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="max-w-2xl d-none mx-auto bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
           <form @submit.prevent="handleSubmit" class="p-8 md:p-12">
             <div class="space-y-6">
               <!-- Name -->
@@ -95,7 +100,7 @@
                   v-model="form.phone"
                   type="tel"
                   class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-black focus:border-transparent transition-shadow"
-                  placeholder="+221 77 XXX XX XX"
+                  placeholder="+221 78 383 55 97"
                 />
               </div>
 
@@ -168,8 +173,11 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useSeo } from '~/composables/useSeo'
 import { Mail, Phone, MapPin, Loader2 } from 'lucide-vue-next'
+import { useCustomToast } from '~/composables/useToast'
 
+const { showToast } = useCustomToast()
 const loading = ref(false)
 const form = ref({
   name: '',
@@ -186,7 +194,7 @@ const faqs = [
   },
   {
     question: "Proposez-vous une démonstration gratuite ?",
-    answer: "Oui, nous proposons une démo gratuite de 14 jours avec toutes les fonctionnalités premium pour tester notre solution."
+    answer: "Oui, nous proposons une démo gratuite de 7 jours avec toutes les fonctionnalités premium pour tester notre solution."
   },
   {
     question: "Quels sont les moyens de paiement acceptés ?",
@@ -197,6 +205,10 @@ const faqs = [
     answer: "Oui, notre équipe basée à Dakar propose un support en français et en wolof, disponible 7j/7."
   }
 ]
+
+// Configuration SEO pour la page Contact
+const { setContactMeta } = useSeo()
+setContactMeta()
 
 const handleSubmit = async () => {
   loading.value = true
@@ -211,9 +223,10 @@ const handleSubmit = async () => {
       subject: '',
       message: ''
     }
-    alert('Message envoyé avec succès !')
+    await window.open('mailto:ndgallogho@gmail.com?subject=' + encodeURIComponent('Nouveau message de ' + form.value.name + ' - ' + form.value.email) + '&body=' + encodeURIComponent(form.value.message + '\n\n' + 'Téléphone: ' + form.value.phone + '\n\n' + 'Sujet: ' + form.value.subject), '_blank')
+    showToast.success('Message envoyé avec succès !')
   } catch (error) {
-    alert('Une erreur est survenue. Veuillez réessayer.')
+    showToast.error('Une erreur est survenue. Veuillez réessayer.')
   } finally {
     loading.value = false
   }

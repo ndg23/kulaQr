@@ -25,6 +25,8 @@ export interface Category {
   icon?: any;
   iconBg?: string;
   iconColor?: string;
+  imageError?: boolean;
+  imageLoaded?: boolean;
 }
 
 export interface CartItem {
@@ -51,6 +53,7 @@ export interface EstablishmentData {
 export interface OrderData {
   _id: string;
   establishmentId: string;
+  orderNumber?: string;
   products: {
     productId: string;
     quantity: number;
@@ -74,42 +77,47 @@ export interface Establishment {
   review_count: number;
   user_id: string;
   is_active: boolean;
+  slug?: string;
 }
 
 export interface OrderItem {
   id: string;
+  productId: string;
   name: string;
+  description?: string;
   quantity: number;
-  price: number;
-  note: string | null;
-  products?: {
-    name: string;
-  };
-  order_id?: string;
   unit_price: number;
+  price?: number;
+  notes?: string;
+  order_id?: string;
 }
 
 export interface Order {
   id: string;
-  orderNumber: string;
-  table: number;
+  orderNumber: number;
+  table_number?: number;
   status: OrderStatus;
   created_at: string;
-  total: number;
+  total_amount: number;
   items: OrderItem[];
-  table_number?: number;
-  total_amount?: number;
+  isExpanded?: boolean;
+  establishment_id?: string;
+  notes?: string;
+  payment_status?: string;
+  payment_method?: string;
+  rating?: number;
+  rating_comment?: string;
+  updated_at?: string;
 }
 
-export type OrderStatus = 'pending' | 'accepted' | 'preparing' | 'ready' | 'completed' | 'rejected' | 'cancelled';
+export type OrderStatus = 'pending' | 'processing' | 'completed' | 'cancelled';
 
 export interface StatusMessage {
   [key: string]: string;
-  accepted: string;
-  rejected: string;
-  preparing: string;
-  ready: string;
+  pending: string;
+  processing: string;
   completed: string;
+  cancelled: string;
 }
 
 // Types pour la base de données
@@ -134,4 +142,26 @@ export interface DatabaseOrderItem {
   };
 }
 
-export type ConnectionStatus = 'connected' | 'disconnected' | 'connecting'; 
+export type ConnectionStatus = 'connected' | 'disconnected' | 'connecting';
+
+// QR Support Request Types
+export interface QrSupportRequest {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  establishment_id: string;
+  requested_by: string;
+  request_type: 'new_qr' | 'qr_replacement' | 'qr_update' | 'qr_deactivation' | 'bulk_qr_generation' | 'qr_customization' | 'technical_issue';
+  table_number: number | null;
+  title: string;
+  description: string | null;
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'rejected';
+  assigned_to: string | null;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolution_notes: string | null;
+  attachments: any;
+  internal_notes: string | null;
+  estimated_completion: string | null;
+} 
