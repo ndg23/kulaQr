@@ -12,13 +12,13 @@
       >
         <div 
           v-if="route.query.registered"
-          class="mb-6 p-4 rounded-3xl bg-green-50 border border-green-200"
+          class="mb-6 p-4 rounded-[34px] bg-green-50 border border-green-200"
         >
           <div class="flex items-start gap-3">
             <CheckCircle class="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-            <p class="text-sm text-green-900 font-medium">
+            <p class="text-sm text-green-900 font-bold">
               Compte créé avec succès ! Un email de confirmation a été envoyé à 
-              <span class="font-semibold">{{ route.query.email }}</span>
+              <span class="font-extrabold">{{ route.query.email }}</span>
             </p>
           </div>
         </div>
@@ -26,7 +26,7 @@
 
       <!-- Logo / Icon -->
       <!-- <div class="mb-8">
-        <div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center">
+        <div class="w-12 h-12 bg-black rounded-[21px] flex items-center justify-center">
           <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
           </svg>
@@ -85,9 +85,9 @@
           >
             <div 
               v-if="error"
-              class="px-5 py-4 rounded-3xl bg-red-50 border border-red-200"
+              class="px-5 py-4 rounded-[34px] bg-red-50 border border-red-200"
             >
-              <p class="text-sm text-red-900 font-medium">{{ error }}</p>
+              <p class="text-sm text-red-900 font-bold">{{ error }}</p>
             </div>
           </transition>
 

@@ -51,7 +51,7 @@
     >
       <aside
         v-if="showMobileMenu"
-        class="lg:hidden fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-white shadow-xl z-50 flex flex-col"
+        class="lg:hidden fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-white ring-1 ring-gray-200 z-50 flex flex-col"
       >
         <div class="h-14 px-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
           <NuxtLink to="/admin" class="flex items-center gap-2" @click="showMobileMenu = false">
@@ -94,7 +94,7 @@
             </div>
           </div>
           <button
-            class="flex w-full items-center gap-3 min-h-[3rem] px-2 py-1.5 text-red-600 font-semibold hover:bg-gray-100 rounded-full transition-colors"
+            class="flex w-full items-center gap-3 min-h-[3rem] px-2 py-1.5 text-red-600 font-extrabold hover:bg-gray-100 rounded-full transition-colors"
             @click="handleLogout"
           >
             <IconBadge :icon="LogOut" tone="pink" />
@@ -150,7 +150,7 @@
             </span>
           </span>
           <span class="flex-1 min-w-0 text-left">
-            <span class="block font-medium text-gray-900 truncate">{{ userName }}</span>
+            <span class="block font-bold text-gray-900 truncate">{{ userName }}</span>
             <span class="block text-sm text-gray-500 truncate">{{ userEmail }}</span>
           </span>
         </button>
@@ -165,10 +165,10 @@
         >
           <div
             v-if="showUserMenu"
-            class="absolute bottom-full left-3 right-3 mb-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+            class="absolute bottom-full left-3 right-3 mb-2 bg-white rounded-[34px] ring-1 ring-gray-200 border border-gray-100 overflow-hidden"
           >
             <div class="p-4 border-b border-gray-100">
-              <span class="inline-block px-3 py-1 text-sm font-medium rounded-full bg-red-100 text-red-700">Administrateur</span>
+              <span class="inline-block px-3 py-1 text-sm font-bold rounded-full bg-red-100 text-red-700">Administrateur</span>
             </div>
             <button
               class="flex items-center w-full gap-3 px-4 py-3 text-red-600 hover:bg-gray-100 transition-colors"
@@ -218,7 +218,7 @@ const userEmail = ref('@admin')
 const navigationItems = ADMIN_NAV.filter(item => !item.hidden)
 
 const navActive = 'font-black text-black bg-gray-100 ring-2 ring-black'
-const navIdle = 'font-semibold text-gray-700 hover:bg-gray-100'
+const navIdle = 'font-extrabold text-gray-700 hover:bg-gray-100'
 
 const userInitials = computed(() =>
   (userName.value || 'A').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()

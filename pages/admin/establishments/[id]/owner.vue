@@ -14,7 +14,7 @@
     @submit="handleSubmit"
   >
     <!-- Propriétaire actuel -->
-    <div class="rounded-3xl bg-gray-100 p-4">
+    <div class="rounded-[34px] bg-gray-100 p-4">
       <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Marchand actuel</p>
       <p class="font-extrabold text-gray-900">{{ currentOwner?.full_name || 'Non assigné' }}</p>
       <p v-if="currentOwner?.email" class="text-sm text-gray-500 break-words">{{ currentOwner.email }}</p>
@@ -74,14 +74,14 @@
         </li>
       </ul>
 
-      <div v-else class="rounded-3xl bg-gray-100 px-5 py-6 text-center">
-        <p class="text-sm font-semibold text-gray-700">Aucun marchand trouvé</p>
+      <div v-else class="rounded-[34px] bg-gray-100 px-5 py-6 text-center">
+        <p class="text-sm font-extrabold text-gray-700">Aucun marchand trouvé</p>
         <button type="button" class="mt-2 text-sm font-bold text-gray-900 underline" @click="ownerType = 'new'">
           Créer un nouveau marchand
         </button>
       </div>
 
-      <p v-if="errors.owner" class="text-sm font-semibold text-red-600 px-1">{{ errors.owner }}</p>
+      <p v-if="errors.owner" class="text-sm font-extrabold text-red-600 px-1">{{ errors.owner }}</p>
     </div>
 
     <template v-else>

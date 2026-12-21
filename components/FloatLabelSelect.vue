@@ -4,7 +4,7 @@
         :id="id"
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
-        class="block w-full pl-6 pr-4 h-16 pt-3 text-gray-900 appearance-none dark:text-white border border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors text-lg dark:bg-gray-800 float-input"
+        class="block w-full pl-6 pr-4 h-16 pt-3 text-gray-900 appearance-none dark:text-white border border-gray-200 dark:border-gray-700 rounded-full focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors text-lg dark:bg-gray-800 float-input"
         :class="[
           pill ? '!rounded-full !pl-7 !pr-10' : '',
           error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : '',

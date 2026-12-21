@@ -10,13 +10,13 @@
           >
             <ArrowLeft class="w-6 h-6" />
           </NuxtLink>
-          <!-- <span class="text-gray-500 font-medium text-xl font-bold text-blue-600 ml-2">Commande</span> -->
+          <!-- <span class="text-gray-500 font-bold text-xl font-bold text-blue-600 ml-2">Commande</span> -->
           <h1 class="text-2xl font-bold text-gray-900">
 Details de la commande          </h1>
         </div>
         <div>
           <span 
-            class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+            class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold"
             :class="getStatusClass(order.status)"
           >
             {{ getStatusText(order.status) }}
@@ -36,31 +36,31 @@ Details de la commande          </h1>
 
       <div v-else class="space-y-8">
         <!-- Informations de base -->
-        <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+        <div class="bg-white border border-gray-100 rounded-[34px] overflow-hidden">
           <div class="px-6 py-5">
-            <h3 class="text-xl font-semibold text-gray-900">
+            <h3 class="text-xl font-extrabold text-gray-900">
               Informations de la commande
             </h3>
           </div>
           <div class="border-t border-gray-100 px-6 py-5">
             <dl class="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2">
               <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Table</dt>
+                <dt class="text-sm font-bold text-gray-500">Table</dt>
                 <dd class="mt-1 text-xl text-gray-900">{{ order.table_number }}</dd>
               </div>
               <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Heure</dt>
+                <dt class="text-sm font-bold text-gray-500">Heure</dt>
                 <dd class="mt-1 text-xl text-gray-900">{{ formatDateTime(order.created_at) }}</dd>
               </div>
               <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Total</dt>
+                <dt class="text-sm font-bold text-gray-500">Total</dt>
                 <dd class="mt-1 text-xl font-bold text-gray-900">{{ formatPrice(order.total_amount) }}</dd>
               </div>
               <div class="sm:col-span-1">
-                <dt class="text-sm font-medium text-gray-500">Paiement</dt>
+                <dt class="text-sm font-bold text-gray-500">Paiement</dt>
                 <dd class="mt-1 text-xl text-gray-900">
                   <span 
-                    class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+                    class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold"
                     :class="order.payment_status === 'paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'"
                   >
                     {{ order.payment_status === 'paid' ? 'Payé' : 'En attente' }}
@@ -68,7 +68,7 @@ Details de la commande          </h1>
                 </dd>
               </div>
               <div v-if="order.notes" class="sm:col-span-2">
-                <dt class="text-sm font-medium text-gray-500">Notes</dt>
+                <dt class="text-sm font-bold text-gray-500">Notes</dt>
                 <dd class="mt-1 text-xl text-gray-900">{{ order.notes }}</dd>
               </div>
             </dl>
@@ -76,9 +76,9 @@ Details de la commande          </h1>
         </div>
 
         <!-- Articles de la commande -->
-        <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
+        <div class="bg-white border border-gray-100 rounded-[34px] overflow-hidden">
           <div class="px-6 py-5">
-            <h3 class="text-xl font-semibold text-gray-900">
+            <h3 class="text-xl font-extrabold text-gray-900">
               Articles commandés
             </h3>
           </div>
@@ -87,15 +87,15 @@ Details de la commande          </h1>
               <li v-for="item in order.items" :key="item.id" class="px-6 py-5">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center">
-                    <div class="flex-shrink-0 h-12 w-12 bg-gray-50 rounded-xl flex items-center justify-center">
-                      <span class="text-gray-600 font-semibold">{{ item.quantity }}×</span>
+                    <div class="flex-shrink-0 h-12 w-12 bg-gray-50 rounded-[21px] flex items-center justify-center">
+                      <span class="text-gray-600 font-extrabold">{{ item.quantity }}×</span>
                     </div>
                     <div class="ml-4">
-                      <div class="text-lg font-medium text-gray-900">{{ item.name }}</div>
+                      <div class="text-lg font-bold text-gray-900">{{ item.name }}</div>
                       <div v-if="item.notes" class="text-sm text-gray-500 mt-1">{{ item.notes }}</div>
                     </div>
                   </div>
-                  <div class="text-lg font-semibold text-gray-900">{{ formatPrice(item.unit_price * item.quantity) }}</div>
+                  <div class="text-lg font-extrabold text-gray-900">{{ formatPrice(item.unit_price * item.quantity) }}</div>
                 </div>
               </li>
             </ul>
@@ -108,7 +108,7 @@ Details de la commande          </h1>
           <button 
             v-if="order.status === 'pending'"
             @click="startProcessing"
-            class="w-full flex justify-center items-center px-6 py-5 border border-transparent text-xl font-medium rounded-2xl shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            class="w-full flex justify-center items-center px-6 py-5 border border-transparent text-xl font-bold rounded-full text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
             <CheckCircle class="w-6 h-6 mr-2" />
             Commencer le traitement
@@ -117,7 +117,7 @@ Details de la commande          </h1>
           <button 
             v-if="order.status === 'processing'"
             @click="markAsCompleted"
-            class="w-full flex justify-center items-center px-6 py-5 border border-transparent text-xl font-medium rounded-2xl shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+            class="w-full flex justify-center items-center px-6 py-5 border border-transparent text-xl font-bold rounded-full text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
           >
             <Check class="w-6 h-6 mr-2" />
             Marquer comme terminé
@@ -127,14 +127,14 @@ Details de la commande          </h1>
           <button 
             v-if="canCancelOrder(order.status)"
             @click="cancelOrder"
-            class="w-full flex justify-center items-center px-6 py-5 border border-red-300 text-xl font-medium rounded-2xl shadow-sm text-red-600 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            class="w-full flex justify-center items-center px-6 py-5 border border-red-300 text-xl font-bold rounded-full text-red-600 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
           >
             <X class="w-6 h-6 mr-2" />
             Annuler la commande
           </button>
           
           <!-- Message pour les commandes annulées -->
-          <div v-if="order.status === 'cancelled'" class="w-full flex justify-center items-center px-6 py-5 border border-red-200 text-xl font-medium rounded-2xl text-red-600 bg-red-50">
+          <div v-if="order.status === 'cancelled'" class="w-full flex justify-center items-center px-6 py-5 border border-red-200 text-xl font-bold rounded-[34px] text-red-600 bg-red-50">
             <X class="w-6 h-6 mr-2" />
             Commande annulée
           </div>

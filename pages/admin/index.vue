@@ -18,7 +18,7 @@
       <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden mb-12">
         <div class="p-6 border-b border-gray-100">
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold text-gray-900">Activité récente</h2>
+            <h2 class="text-xl font-extrabold text-gray-900">Activité récente</h2>
             <UButton
               icon="i-lucide-refresh-cw"
               color="gray"
@@ -50,7 +50,7 @@
                 />
                 <div class="flex-1">
                   <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-gray-900">
+                    <p class="text-sm font-bold text-gray-900">
                       {{ activity.user_name || 'Utilisateur inconnu' }}
                     </p>
                     <span class="text-xs text-gray-500">
@@ -83,7 +83,7 @@
       <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden mb-12">
         <div class="p-6 border-b border-gray-100">
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold text-gray-900">Établissements récents</h2>
+            <h2 class="text-xl font-extrabold text-gray-900">Établissements récents</h2>
             <UButton
               icon="i-lucide-refresh-cw"
               color="gray"
@@ -106,14 +106,14 @@
           
           <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div v-for="establishment in recentEstablishments" :key="establishment.id" 
-              class="bg-gray-50 rounded-xl p-4 hover:bg-gray-100 transition-colors"
+              class="bg-gray-50 rounded-[21px] p-4 hover:bg-gray-100 transition-colors"
             >
               <div class="flex items-start">
-                <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center mr-4">
+                <div class="w-12 h-12 rounded-[21px] bg-white flex items-center justify-center mr-4">
                   <Store class="w-6 h-6 text-gray-500" />
                 </div>
                 <div class="flex-1">
-                  <h3 class="font-medium text-gray-900">{{ establishment.name }}</h3>
+                  <h3 class="font-bold text-gray-900">{{ establishment.name }}</h3>
                   <p class="text-sm text-gray-500 mt-1">
                     Créé le {{ formatDate(establishment.created_at, 'date') }}
                   </p>

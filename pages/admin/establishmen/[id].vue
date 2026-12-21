@@ -10,11 +10,11 @@
       </div>
 
       <!-- Error state -->
-      <div v-else-if="error" class="bg-white rounded-2xl shadow-sm p-8 text-center">
-        <div class="w-16 h-16 mx-auto bg-red-50 rounded-2xl flex items-center justify-center mb-4">
+      <div v-else-if="error" class="bg-white rounded-[34px] p-8 text-center">
+        <div class="w-16 h-16 mx-auto bg-red-50 rounded-[34px] flex items-center justify-center mb-4">
           <AlertTriangle class="w-8 h-8 text-red-400" />
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 mb-2">Erreur de chargement</h3>
+        <h3 class="text-lg font-extrabold text-gray-900 mb-2">Erreur de chargement</h3>
         <p class="text-gray-500 max-w-md mx-auto mb-4">
           Impossible de charger les informations de cet établissement.
         </p>
@@ -26,7 +26,7 @@
       <!-- Content -->
       <div v-else-if="establishment" class="flex flex-col gap-8">
         <!-- Header section -->
-        <div class="bg-white rounded-2xl shadow-sm p-6">
+        <div class="bg-white rounded-[34px] p-6">
           <div class="flex flex-col lg:flex-row justify-between lg:items-center gap-4">
             <div>
               <h1 class="text-2xl font-bold text-gray-900">{{ establishment.name }}</h1>
@@ -35,7 +35,7 @@
             <div class="flex items-center gap-3">
               <button 
                 @click="openEditModal" 
-                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                class="px-4 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
               >
                 <Edit3 class="w-4 h-4 mr-2 inline-block" />
                 Modifier
@@ -47,61 +47,61 @@
         <!-- Details section -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Info Card -->
-          <div class="bg-white rounded-2xl shadow-sm p-6">
-            <h2 class="text-lg font-semibold mb-4 text-gray-900">Informations générales</h2>
+          <div class="bg-white rounded-[34px] p-6">
+            <h2 class="text-lg font-extrabold mb-4 text-gray-900">Informations générales</h2>
             <div class="space-y-4">
               <div>
                 <p class="text-sm text-gray-500">Nom</p>
-                <p class="font-medium text-gray-900">{{ establishment.name }}</p>
+                <p class="font-bold text-gray-900">{{ establishment.name }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-500">Description</p>
-                <p class="font-medium text-gray-900">{{ establishment.description || 'Non spécifiée' }}</p>
+                <p class="font-bold text-gray-900">{{ establishment.description || 'Non spécifiée' }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-500">Type de cuisine</p>
-                <p class="font-medium text-gray-900">{{ establishment.cuisine_type || 'Non spécifié' }}</p>
+                <p class="font-bold text-gray-900">{{ establishment.cuisine_type || 'Non spécifié' }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-500">Adresse</p>
-                <p class="font-medium text-gray-900">{{ establishment.address || 'Non spécifiée' }}</p>
+                <p class="font-bold text-gray-900">{{ establishment.address || 'Non spécifiée' }}</p>
               </div>
             </div>
           </div>
 
           <!-- Contact Card -->
-          <div class="bg-white rounded-2xl shadow-sm p-6">
-            <h2 class="text-lg font-semibold mb-4 text-gray-900">Contact</h2>
+          <div class="bg-white rounded-[34px] p-6">
+            <h2 class="text-lg font-extrabold mb-4 text-gray-900">Contact</h2>
             <div class="space-y-4">
               <div>
                 <p class="text-sm text-gray-500">Email</p>
-                <p class="font-medium text-gray-900">{{ establishment.email || 'Non spécifié' }}</p>
+                <p class="font-bold text-gray-900">{{ establishment.email || 'Non spécifié' }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-500">Téléphone</p>
-                <p class="font-medium text-gray-900">{{ establishment.phone || 'Non spécifié' }}</p>
+                <p class="font-bold text-gray-900">{{ establishment.phone || 'Non spécifié' }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-500">Site web</p>
-                <p v-if="establishment.website" class="font-medium text-blue-600">
+                <p v-if="establishment.website" class="font-bold text-blue-600">
                   <a :href="establishment.website" target="_blank" rel="noopener noreferrer">
                     {{ establishment.website }}
                   </a>
                 </p>
-                <p v-else class="font-medium text-gray-900">Non spécifié</p>
+                <p v-else class="font-bold text-gray-900">Non spécifié</p>
               </div>
             </div>
           </div>
 
           <!-- Settings Card -->
-          <div class="bg-white rounded-2xl shadow-sm p-6">
-            <h2 class="text-lg font-semibold mb-4 text-gray-900">Paramètres</h2>
+          <div class="bg-white rounded-[34px] p-6">
+            <h2 class="text-lg font-extrabold mb-4 text-gray-900">Paramètres</h2>
             <div class="space-y-4">
               <div>
                 <p class="text-sm text-gray-500">Statut</p>
                 <div class="mt-1">
                   <span 
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
                     :class="establishment.active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
                   >
                     {{ establishment.active ? 'Actif' : 'Inactif' }}
@@ -110,29 +110,29 @@
               </div>
               <div>
                 <p class="text-sm text-gray-500">Date de création</p>
-                <p class="font-medium text-gray-900">{{ formatDate(establishment.created_at) }}</p>
+                <p class="font-bold text-gray-900">{{ formatDate(establishment.created_at) }}</p>
               </div>
               <div>
                 <p class="text-sm text-gray-500">Dernière mise à jour</p>
-                <p class="font-medium text-gray-900">{{ formatDate(establishment.updated_at) }}</p>
+                <p class="font-bold text-gray-900">{{ formatDate(establishment.updated_at) }}</p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Staff tab -->
-        <div class="bg-white rounded-2xl shadow-sm p-6">
-          <h2 class="text-xl font-semibold mb-6 text-gray-900">Personnel</h2>
+        <div class="bg-white rounded-[34px] p-6">
+          <h2 class="text-xl font-extrabold mb-6 text-gray-900">Personnel</h2>
           <div v-if="isLoadingStaff" class="text-center py-8">
             <Loader2 class="w-6 h-6 animate-spin text-gray-400 mx-auto mb-2" />
             <p class="text-gray-500">Chargement du personnel...</p>
           </div>
-          <div v-else-if="staffList.length === 0" class="text-center py-8 border border-dashed border-gray-300 rounded-xl">
+          <div v-else-if="staffList.length === 0" class="text-center py-8 border border-dashed border-gray-300 rounded-[21px]">
             <UserX class="w-10 h-10 text-gray-300 mx-auto mb-2" />
             <p class="text-gray-500">Aucun membre du personnel associé à cet établissement</p>
             <button
               @click="openAddStaffModal"
-              class="mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              class="mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors"
             >
               <UserPlus class="w-4 h-4 mr-2 inline-block" />
               Ajouter un membre
@@ -143,16 +143,16 @@
               <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                   <tr>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                       Nom
                     </th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                       Rôle
                     </th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                       Email
                     </th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                       Dernière connexion
                     </th>
                     <th scope="col" class="relative px-6 py-3">
@@ -168,13 +168,13 @@
                           {{ staff.username ? staff.username.charAt(0).toUpperCase() : 'S' }}
                         </div>
                         <div class="ml-4">
-                          <div class="text-sm font-medium text-gray-900">{{ staff.username || 'Sans nom' }}</div>
+                          <div class="text-sm font-bold text-gray-900">{{ staff.username || 'Sans nom' }}</div>
                           <div class="text-sm text-gray-500">ID: {{ staff.id.substring(0, 8) }}</div>
                         </div>
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                      <span class="px-2 inline-flex text-xs leading-5 font-extrabold rounded-full bg-blue-100 text-blue-800">
                         {{ staff.role || 'Staff' }}
                       </span>
                     </td>
@@ -184,7 +184,7 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {{ staff.last_login ? formatDate(staff.last_login) : 'Jamais' }}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-bold">
                       <button class="text-blue-600 hover:text-blue-900 mr-3">Modifier</button>
                       <button class="text-red-600 hover:text-red-900">Supprimer</button>
                     </td>
@@ -195,7 +195,7 @@
             <div class="mt-4 flex justify-end">
               <button
                 @click="openAddStaffModal"
-                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors"
               >
                 <UserPlus class="w-4 h-4 mr-2 inline-block" />
                 Ajouter un membre
@@ -205,10 +205,10 @@
         </div>
 
         <!-- QR Code section -->
-        <div class="bg-white rounded-2xl shadow-sm p-6">
-          <h2 class="text-xl font-semibold mb-6 text-gray-900">QR Code</h2>
+        <div class="bg-white rounded-[34px] p-6">
+          <h2 class="text-xl font-extrabold mb-6 text-gray-900">QR Code</h2>
           <div class="flex flex-col sm:flex-row items-center gap-8">
-            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+            <div class="bg-white p-4 rounded-[21px] border border-gray-200">
               <img 
                 :src="`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrCodeUrl}`" 
                 alt="QR Code de l'établissement"
@@ -223,11 +223,11 @@
                     type="text" 
                     readonly 
                     :value="qrCodeUrl" 
-                    class="block w-full p-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                    class="block w-full p-2.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-full focus:ring-blue-500 focus:border-blue-500"
                   />
                   <button 
                     @click="copyToClipboard(qrCodeUrl)" 
-                    class="p-2.5 text-gray-500 rounded-lg hover:bg-gray-100"
+                    class="p-2.5 text-gray-500 rounded-full hover:bg-gray-100"
                     title="Copier l'URL"
                   >
                     <Clipboard class="w-5 h-5" />
@@ -237,21 +237,21 @@
               <div class="flex flex-wrap gap-3">
                 <button 
                   @click="downloadQRCode('png')" 
-                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
                 >
                   <Download class="w-4 h-4 mr-2 inline-block" />
                   Télécharger PNG
                 </button>
                 <button 
                   @click="downloadQRCode('svg')" 
-                  class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 transition-colors"
+                  class="px-4 py-2 bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors"
                 >
                   <Download class="w-4 h-4 mr-2 inline-block" />
                   Télécharger SVG
                 </button>
                 <button 
                   @click="printQRCode" 
-                  class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                  class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors"
                 >
                   <Printer class="w-4 h-4 mr-2 inline-block" />
                   Imprimer

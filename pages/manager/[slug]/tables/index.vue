@@ -8,7 +8,7 @@
 
    
     <!-- Actions Bar -->
-    <div class="bg-white rounded-2xl border border-gray-200 p-6 mb-8">
+    <div class="bg-white rounded-[34px] border border-gray-200 p-6 mb-8">
       <div class="flex gap-4 items-start sm:items-center justify-between flex-wrap p-3 md:p-0">
         <div class="flex items-center gap-4">
           <div class="relative">
@@ -17,7 +17,7 @@
               v-model="searchQuery"
               type="text"
               placeholder="Rechercher un emplacement..."
-              class="pl-10 pr-4 py-3 w-full sm:w-80 text-base border border-gray-200 rounded-2xl focus:border-black focus:ring-2 focus:ring-black/10"
+              class="pl-10 pr-4 py-3 w-full sm:w-80 text-base border border-gray-200 rounded-full focus:border-black focus:ring-2 focus:ring-black/10"
             />
           </div>
         </div>
@@ -26,7 +26,7 @@
           <button
             @click="refreshData"
             :disabled="loading"
-            class="px-4 py-3 bg-gray-100 text-gray-700 rounded-2xl font-semibold hover:bg-gray-200 disabled:opacity-50 transition-colors flex items-center gap-2"
+            class="px-4 py-3 bg-gray-100 text-gray-700 rounded-full font-extrabold hover:bg-gray-200 disabled:opacity-50 transition-colors flex items-center gap-2"
           >
             <RefreshCw :class="{ 'animate-spin': loading }" class="w-4 h-4" />
             Actualiser
@@ -36,14 +36,14 @@
             v-if="tables.length"
             @click="printAll"
             :disabled="printing"
-            class="px-6 py-3 bg-gray-100 text-gray-900 rounded-full font-semibold hover:bg-gray-200 disabled:opacity-50"
+            class="px-6 py-3 bg-gray-100 text-gray-900 rounded-full font-extrabold hover:bg-gray-200 disabled:opacity-50"
           >
             {{ printing ? 'Préparation...' : 'Imprimer tous les QR' }}
           </button>
 
           <button
             @click="openTableModal"
-            class="px-6 py-3 bg-black text-white rounded-2xl font-semibold hover:bg-gray-800 transition-colors flex items-center gap-2"
+            class="px-6 py-3 bg-black text-white rounded-full font-extrabold hover:bg-gray-800 transition-colors flex items-center gap-2"
           >
             <Plus class="w-4 h-4" />
             Nouvel emplacement
@@ -64,14 +64,14 @@
       <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
         <Table class="w-12 h-12 text-gray-400" />
       </div>
-      <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucun emplacement trouvé</h3>
+      <h3 class="text-xl font-extrabold text-gray-900 mb-2">Aucun emplacement trouvé</h3>
       <p class="text-gray-600 mb-6">
         {{ searchQuery ? 'Aucun emplacement ne correspond à votre recherche' : 'Commencez par créer votre premier emplacement' }}
       </p>
       <button
         v-if="!searchQuery"
         @click="openTableModal"
-        class="px-6 py-3 bg-black text-white rounded-2xl font-semibold hover:bg-gray-800 transition-colors"
+        class="px-6 py-3 bg-black text-white rounded-full font-extrabold hover:bg-gray-800 transition-colors"
       >
         Créer un emplacement  
       </button>
@@ -81,7 +81,7 @@
       <div
         v-for="table in filteredTables"
         :key="table.id"
-        class="group bg-white rounded-3xl border border-gray-100 p-6 hover:shadow-lg- hover:border-red-200 transition-all duration-300 hover:-translate-y-0.5"
+        class="group bg-white rounded-[34px] border border-gray-100 p-6 hover:shadow-lg- hover:border-red-200 transition-all duration-300 hover:-translate-y-0.5"
       >
         <!-- Table Header -->
         <div class="flex items-center justify-between mb-5 flex-wrap">
@@ -92,7 +92,7 @@
               <div class="flex items-center gap-2">
                 <span :class="[
                   table.type === 'VIP' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700',
-                  'px-2 py-1 rounded-lg text-xs font-medium'
+                  'px-2 py-1 rounded-[21px] text-xs font-bold'
                 ]">
                   {{ table.type || 'STANDARD' }}
                 </span>
@@ -105,7 +105,7 @@
           <div class="flex items-center gap-2">
             <span :class="[
               table.qr_code_generated ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-600 border-gray-200',
-              'px-3 py-1.5 rounded-full text-xs font-medium border'
+              'px-3 py-1.5 rounded-full text-xs font-bold border'
             ]">
               {{ table.qr_code_generated ? 'QR Prêt' : 'Pas de QR' }}
             </span>
@@ -127,21 +127,21 @@
         <div class="flex gap-2 flex-wrap">
           <button
             @click="editTable(table)"
-            class="flex-1 px-4 py-2.5 bg-gray-50 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-100 transition-colors border border-gray-200"
+            class="flex-1 px-4 py-2.5 bg-gray-50 text-gray-700 rounded-full text-sm font-bold hover:bg-gray-100 transition-colors border border-gray-200"
           >
             Modifier
           </button>
           <button
             v-if="!table.qr_code_generated"
             @click="generateQrCode(table)"
-            class="flex-1 px-4 py-2.5 bg-blue-50 text-blue-700 rounded-xl text-sm font-medium hover:bg-blue-100 transition-colors border border-blue-200"
+            class="flex-1 px-4 py-2.5 bg-blue-50 text-blue-700 rounded-full text-sm font-bold hover:bg-blue-100 transition-colors border border-blue-200"
           >
             Générer QR
           </button>
           <button
             v-else
             @click="viewMenuTable(table)"
-            class="flex-1 px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl text-sm font-medium hover:bg-emerald-100 transition-colors border border-emerald-200 flex items-center justify-center gap-1.5"
+            class="flex-1 px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-bold hover:bg-emerald-100 transition-colors border border-emerald-200 flex items-center justify-center gap-1.5"
           >
             <ArrowRight class="w-4 h-4" />
              Menu
@@ -149,14 +149,14 @@
           <button
             v-if="table.qr_code_generated"
               @click="showQrCodeCard(table)"
-            class="px-4 py-2.5 bg-orange-50 text-orange-700 rounded-xl text-sm font-medium hover:bg-orange-100 transition-colors border border-orange-200 flex items-center justify-center gap-1.5"
+            class="px-4 py-2.5 bg-orange-50 text-orange-700 rounded-full text-sm font-bold hover:bg-orange-100 transition-colors border border-orange-200 flex items-center justify-center gap-1.5"
             title="Imprimer QR Code Card"
           >
             <QrCode class="w-4 h-4" />
           </button>
           <button
             @click="deleteTable(table.id)"
-            class="px-4 py-2.5 bg-red-50 text-red-700 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors border border-red-200"
+            class="px-4 py-2.5 bg-red-50 text-red-700 rounded-full text-sm font-bold hover:bg-red-100 transition-colors border border-red-200"
             title="Supprimer la table"
           >
             <Trash2 class="w-4 h-4" />

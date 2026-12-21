@@ -20,7 +20,7 @@
       />
       <label
         :for="id"
-        class="absolute left-5 top-2 text-xs font-medium text-gray-500 transition-all
+        class="absolute left-5 top-2 text-xs font-bold text-gray-500 transition-all
         peer-placeholder-shown:text-base peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-gray-500
         peer-focus:text-xs peer-focus:top-2 peer-focus:text-twitter-blue"
       >

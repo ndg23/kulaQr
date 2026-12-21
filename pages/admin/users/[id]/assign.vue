@@ -15,7 +15,7 @@
     @submit="handleSubmit"
   >
     <!-- Établissements déjà assignés -->
-    <div class="rounded-3xl bg-gray-100 p-4">
+    <div class="rounded-[34px] bg-gray-100 p-4">
       <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Déjà assignés ({{ owned.length }})</p>
       <div v-if="owned.length" class="flex flex-wrap gap-2">
         <span v-for="e in owned" :key="e.id" class="inline-flex items-center h-8 px-4 rounded-full bg-white text-sm font-bold text-gray-900">{{ e.name }}</span>
@@ -74,8 +74,8 @@
       </li>
     </ul>
 
-    <div v-else class="rounded-3xl bg-gray-100 px-5 py-6 text-center">
-      <p class="text-sm font-semibold text-gray-700">
+    <div v-else class="rounded-[34px] bg-gray-100 px-5 py-6 text-center">
+      <p class="text-sm font-extrabold text-gray-700">
         {{ filter === 'free' ? 'Tous les établissements ont déjà un marchand' : 'Aucun établissement trouvé' }}
       </p>
       <NuxtLink to="/admin/establishments/new" class="inline-block mt-2 text-sm font-bold text-gray-900 underline">

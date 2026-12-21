@@ -22,7 +22,7 @@
               <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
                 <button
                   @click="copyLink"
-                  class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 transition-colors"
+                  class="px-3 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-colors"
                 >
                   Copier
                 </button>
@@ -47,7 +47,7 @@
             <h3 class="text-lg font-extrabold text-gray-900 mb-1">QR Code Principal</h3>
             <p class="text-gray-500 mb-6">Code QR vers votre menu complet</p>
             
-            <div class="bg-white rounded-3xl border border-gray-200 p-6 mb-6">
+            <div class="bg-white rounded-[34px] border border-gray-200 p-6 mb-6">
               <QRCodeVue3
                 :value="menuLink"
                 :size="200"
@@ -92,7 +92,7 @@
             <p class="text-gray-500 mb-4">Générez des QR codes uniques pour chaque table</p>
             
             <div class="mb-4">
-              <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de table</label>
+              <label class="block text-sm font-bold text-gray-700 mb-1">Numéro de table</label>
               <input
                 v-model="tableNumber"
                 type="number"
@@ -102,7 +102,7 @@
               />
             </div>
 
-            <div v-if="tableNumber" class="bg-white rounded-3xl border border-gray-200 p-6 mb-6">
+            <div v-if="tableNumber" class="bg-white rounded-[34px] border border-gray-200 p-6 mb-6">
               <QRCodeVue3
                 :value="getTableLink(tableNumber)"
                 :size="200"
@@ -148,7 +148,7 @@
 
             <div class="space-y-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Style des points</label>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Style des points</label>
                 <select v-model="qrStyle" class="w-full h-12 px-5 rounded-full bg-gray-50 border border-gray-200">
                   <option value="dots">Points</option>
                   <option value="squares">Carrés</option>
@@ -157,7 +157,7 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Couleur</label>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Couleur</label>
                 <input
                   v-model="qrColor"
                   type="color"

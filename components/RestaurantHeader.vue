@@ -9,7 +9,7 @@
         @error="handleImageError"
       />
       <!-- Refined gradient overlay -->
-      <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/90"></div>
+      <div class="absolute inset-0 bg-black/20"></div>
     </div>
     
     <!-- Restaurant Info - Card Style -->
@@ -38,7 +38,7 @@
           class="flex items-center bg-white/15 backdrop-blur-md rounded-full px-3 py-2"
         >
           <Clock class="w-4 h-4 mr-2 text-white" :stroke-width="2.5" />
-          <span class="text-white text-sm font-medium">{{ data.opening_hours }}</span>
+          <span class="text-white text-sm font-bold">{{ data.opening_hours }}</span>
         </div>
         
         <div 
@@ -47,19 +47,19 @@
           @click="openGoogleMaps"
         >
           <MapPin class="w-4 h-4 mr-2 text-white" :stroke-width="2.5" />
-          <span class="text-white text-sm font-medium">{{ data.address }}</span>
+          <span class="text-white text-sm font-bold">{{ data.address }}</span>
         </div>
       </div>
     </div>
 
     <!-- Logo in top right -->
     <div class="absolute top-4 right-4">
-      <div class="bg-white backdrop-blur-xl rounded-xl p-1 border border-white">
+      <div class="bg-white backdrop-blur-xl rounded-[21px] p-1 border border-white">
         <img
           v-if="data.image_url"
           :src="data.image_url"
           alt="Restaurant logo"
-          class="w-10 h-10 rounded-xl object-cover"
+          class="w-10 h-10 rounded-[21px] object-cover"
           @error="handleLogoError"
         />
         <div v-else class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center fallback-icon">

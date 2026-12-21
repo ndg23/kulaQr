@@ -45,7 +45,7 @@
         </div>
         
         <div class="flex items-center">
-          <span class="font-medium text-gray-800">{{ formatPrice(totalPrice) }}</span>
+          <span class="font-bold text-gray-800">{{ formatPrice(totalPrice) }}</span>
         </div>
       </div>
 
@@ -98,7 +98,7 @@
             </button>
 
             <div class="flex flex-col pr-8">
-              <span class="font-medium">{{ item.name }}</span>
+              <span class="font-bold">{{ item.name }}</span>
               <span class="text-sm text-gray-500">{{ formatPrice(item.price) }}</span>
               <div v-if="item.note" class="text-sm text-gray-500 mt-1">
                 Note: {{ item.note }}
@@ -107,15 +107,15 @@
                 <div class="flex items-center space-x-2">
                   <button 
                     @click="$emit('remove', item.id)" 
-                    class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center"
+                    class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
                   >
                     <Minus class="w-5 h-5" />
                   </button>
-                  <span class="mx-3 font-medium w-5 text-center">{{ item.quantity }}</span>
+                  <span class="mx-3 font-bold w-5 text-center">{{ item.quantity }}</span>
                   <button
                     @click="$emit('increment', item.id)"
                     v-if="item.quantity<5"
-                    class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center"
+                    class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
                     :disabled="item.quantity>=5"
                   >
                     <Plus class="w-5 h-5" />
@@ -137,16 +137,16 @@
       <div v-if="isExpanded" class="px-4 py-4 bg-white border-t border-gray-100 mt-auto space-y-3">
         <div class="flex justify-between py-2">
           <span class="text-gray-600">Sous-total</span>
-          <span class="font-medium">{{ formatPrice(totalPrice) }}</span>
+          <span class="font-bold">{{ formatPrice(totalPrice) }}</span>
         </div>
         
         <button
           @click="handleOrder"
-          class="w-full py-3 bg-red-500 rounded-full hover:bg-red-800 text-white font-medium rounded-full transition-all transform active:scale-95 flex items-center justify-center"
+          class="w-full py-3 bg-red-500 rounded-full hover:bg-red-800 text-white font-bold rounded-full transition-all transform active:scale-95 flex items-center justify-center"
           :disabled="cart.length === 0"
           :class="{ 'opacity-50 cursor-not-allowed': cart.length === 0 }"
         >
-          <span class="relative text-white text-lg font-medium  ">
+          <span class="relative text-white text-lg font-bold  ">
             Commander maintenant
           </span>
           <ArrowRight class="ml-2 w-5 h-5 " />
@@ -154,7 +154,7 @@
 
         <button 
           @click="$emit('toggle')"
-          class="w-full py-3 border border-gray-200 text-gray-600 font-medium rounded-full hover:bg-gray-50 transition-colors"
+          class="w-full py-3 border border-gray-200 text-gray-600 font-bold rounded-full hover:bg-gray-50 transition-colors"
         >
 <span class="text-red-500">          Fermer
 </span>

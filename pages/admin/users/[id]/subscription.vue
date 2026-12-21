@@ -15,7 +15,7 @@
     @submit="handleSubmit"
   >
     <!-- Abonnement actuel -->
-    <div class="rounded-3xl bg-gray-100 p-4 space-y-2">
+    <div class="rounded-[34px] bg-gray-100 p-4 space-y-2">
       <p class="text-xs font-bold uppercase tracking-wide text-gray-500">Abonnement actuel</p>
       <div class="flex flex-wrap items-center gap-2">
         <span :class="['inline-flex items-center h-8 px-4 rounded-full text-sm font-bold', tierBadgeClass(user?.subscription_tier)]">
@@ -77,7 +77,7 @@
         v-model="adminNote"
         rows="3"
         placeholder="Raison du changement d'abonnement..."
-        class="w-full px-5 py-4 border border-gray-200 rounded-3xl focus:outline-none focus:border-gray-900 resize-none"
+        class="w-full px-5 py-4 border border-gray-200 rounded-[21px] focus:outline-none focus:border-gray-900 resize-none"
       />
     </div>
   </PageForm>

@@ -22,8 +22,8 @@
     <section class="space-y-4">
       <h2 class="text-sm font-extrabold text-gray-900 px-1">Produits</h2>
 
-      <div v-if="!categories.length" class="rounded-3xl bg-gray-100 px-5 py-6 text-center">
-        <p class="text-sm font-semibold text-gray-700">Aucun produit disponible</p>
+      <div v-if="!categories.length" class="rounded-[34px] bg-gray-100 px-5 py-6 text-center">
+        <p class="text-sm font-extrabold text-gray-700">Aucun produit disponible</p>
         <NuxtLink :to="`/manager/${slug}/menu/new`" class="inline-block mt-2 text-sm font-bold text-gray-900 underline">Ajouter un produit</NuxtLink>
       </div>
 
@@ -77,7 +77,7 @@
         v-model="notes"
         rows="3"
         placeholder="Notes spéciales..."
-        class="w-full px-5 py-4 border border-gray-200 rounded-3xl focus:outline-none focus:border-gray-900 resize-none"
+        class="w-full px-5 py-4 border border-gray-200 rounded-[21px] focus:outline-none focus:border-gray-900 resize-none"
       />
     </div>
 

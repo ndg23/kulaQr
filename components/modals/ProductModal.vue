@@ -2,7 +2,7 @@
   <div>
     <div class="bg-white px-6 pb-6 pt-5">
       <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
-        <h3 class="text-lg font-semibold text-gray-900">
+        <h3 class="text-lg font-extrabold text-gray-900">
           {{ product ? 'Modifier le produit' : 'Ajouter un produit' }}
         </h3>
         <button
@@ -41,7 +41,7 @@
           <textarea
             v-model="form.description"
             rows="3"
-            class="peer w-full px-5 pt-6 rounded-xl bg-gray-50 border-2 border-gray-100 focus:border-blue-500 focus:ring-0 transition-colors"
+            class="peer w-full px-5 pt-6 rounded-[21px] bg-gray-50 border-2 border-gray-100 focus:border-blue-500 focus:ring-0 transition-colors"
             placeholder=" "
           />
           <label class="absolute left-5 top-4 text-gray-400 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:top-4 peer-focus:text-sm peer-focus:top-2 peer-focus:text-blue-500">
@@ -53,7 +53,7 @@
         <div class="relative group">
           <Listbox v-model="form.category_id">
             <div class="relative">
-              <ListboxButton class="relative w-full h-16 px-5 pt-4 text-left rounded-xl bg-gray-50 border-2 border-gray-100 focus:border-blue-500 focus:ring-0 transition-colors">
+              <ListboxButton class="relative w-full h-16 px-5 pt-4 text-left rounded-[21px] bg-gray-50 border-2 border-gray-100 focus:border-blue-500 focus:ring-0 transition-colors">
                 <span class="block truncate mt-2">
                   {{ categories.find(c => c.id === form.category_id)?.name || 'Sélectionner' }}
                 </span>
@@ -69,7 +69,7 @@
                 leave-from-class="opacity-100"
                 leave-to-class="opacity-0"
               >
-                <ListboxOptions class="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-xl bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                <ListboxOptions class="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-[21px] bg-white py-1 text-base ring-1 ring-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                   <ListboxOption
                     v-for="category in categories"
                     :key="category.id"
@@ -82,7 +82,7 @@
                         'relative cursor-pointer select-none py-3 px-5'
                       ]"
                     >
-                      <span :class="[selected ? 'font-semibold' : 'font-normal', 'block truncate']">
+                      <span :class="[selected ? 'font-extrabold' : 'font-normal', 'block truncate']">
                         {{ category.name }}
                       </span>
                       <span
@@ -104,11 +104,11 @@
 
         <!-- Image Upload -->
         <div class="relative">
-          <label class="block text-sm font-medium text-gray-400 mb-2">
+          <label class="block text-sm font-bold text-gray-400 mb-2">
             Image
           </label>
           <div class="flex items-center space-x-4">
-            <div class="relative h-24 w-24 rounded-xl bg-gray-50 border-2 border-gray-100 overflow-hidden">
+            <div class="relative h-24 w-24 rounded-[21px] bg-gray-50 border-2 border-gray-100 overflow-hidden">
               <img
                 v-if="imagePreview || form.image_url"
                 :src="imagePreview || form.image_url"
@@ -132,7 +132,7 @@
               <button
                 type="button"
                 @click="fileInput?.click()"
-                class="inline-flex items-center rounded-full border-2 border-gray-100 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                class="inline-flex items-center rounded-full border-2 border-gray-100 bg-gray-50 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-100 transition-colors"
               >
                 <Upload class="h-4 w-4 mr-2" />
                 Choisir une image
@@ -142,8 +142,8 @@
         </div>
 
         <!-- Availability -->
-        <div class="flex items-center justify-between p-4 rounded-xl bg-gray-50 border-2 border-gray-100">
-          <span class="text-sm font-medium text-gray-700">Disponible</span>
+        <div class="flex items-center justify-between p-4 rounded-[21px] bg-gray-50 border-2 border-gray-100">
+          <span class="text-sm font-bold text-gray-700">Disponible</span>
           <Switch
             v-model="form.is_available"
             :class="[form.is_available ? 'bg-blue-500' : 'bg-gray-200']"
@@ -152,7 +152,7 @@
             <span class="sr-only">Disponibilité</span>
             <span
               :class="[form.is_available ? 'translate-x-5' : 'translate-x-0']"
-              class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ease-in-out"
+              class="inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out"
             />
           </Switch>
         </div>
@@ -163,14 +163,14 @@
       <button
         type="button"
         @click="$emit('close')"
-        class="rounded-full px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+        class="rounded-full px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-100"
       >
         Annuler
       </button>
       <button
         type="submit"
         @click="handleSubmit"
-        class="rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        class="rounded-full bg-blue-500 px-4 py-2 text-sm font-bold text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         :disabled="loading"
       >
         <span v-if="loading" class="flex items-center">

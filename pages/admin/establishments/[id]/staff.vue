@@ -22,9 +22,9 @@
         <span class="inline-flex items-center h-7 px-3 rounded-full bg-gray-100 text-xs font-bold text-gray-700">{{ staffList.length }} membre(s)</span>
       </div>
 
-      <div v-if="staffList.length === 0" class="rounded-3xl bg-gray-100 py-8 text-center text-gray-500">
+      <div v-if="staffList.length === 0" class="rounded-[34px] bg-gray-100 py-8 text-center text-gray-500">
         <Users class="w-10 h-10 mx-auto mb-2 text-gray-300" />
-        <p class="text-sm font-semibold">Aucun personnel assigné</p>
+        <p class="text-sm font-extrabold">Aucun personnel assigné</p>
       </div>
 
       <ul v-else class="space-y-2">

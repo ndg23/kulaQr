@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center h-16">
         <div class="flex items-center">
-          <h1 class="text-xl font-medium">{{ establishment?.name }}</h1>
+          <h1 class="text-xl font-bold">{{ establishment?.name }}</h1>
         </div>
         <nav class="flex items-center space-x-8">
           <NuxtLink 

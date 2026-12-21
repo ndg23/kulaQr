@@ -19,7 +19,7 @@
         v-for="status in orderStatuses"
         :key="status.value"
         @click="activeStatus = status.value"
-        class="p-6 rounded-2xl border transition-colors"
+        class="p-6 rounded-full border transition-colors"
         :class="[
           activeStatus === status.value
             ? 'border-black bg-black text-white'
@@ -30,7 +30,7 @@
           <component :is="status.icon" class="w-6 h-6" :class="activeStatus === status.value ? 'text-white' : 'text-gray-700'" />
         </div>
         <div>
-          <p class="text-sm font-medium mb-1" :class="activeStatus === status.value ? 'text-white/80' : 'text-gray-500'">
+          <p class="text-sm font-bold mb-1" :class="activeStatus === status.value ? 'text-white/80' : 'text-gray-500'">
             {{ status.label }}
           </p>
           <p class="text-3xl font-black" :class="activeStatus === status.value ? 'text-white' : 'text-gray-900'">
@@ -41,7 +41,7 @@
     </div>
 
     <!-- Search and Filters -->
-    <div class="bg-white rounded-2xl border border-gray-200 p-4 mb-6">
+    <div class="bg-white rounded-[34px] border border-gray-200 p-4 mb-6">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div class="md:col-span-2">
           <div class="relative">
@@ -50,7 +50,7 @@
               v-model="searchQuery"
               type="text"
               placeholder="Rechercher par ID, table, établissement..."
-              class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+              class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-full focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
             />
           </div>
         </div>
@@ -58,7 +58,7 @@
         <div>
           <select
             v-model="filterEstablishment"
-            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+            class="w-full px-4 py-3 border border-gray-200 rounded-full focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
           >
             <option value="">Tous les établissements</option>
             <option v-for="est in establishments" :key="est.id" :value="est.id">
@@ -70,7 +70,7 @@
         <div>
           <select
             v-model="filterPaymentStatus"
-            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+            class="w-full px-4 py-3 border border-gray-200 rounded-full focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
           >
             <option value="">Tous les paiements</option>
             <option value="unpaid">Non payé</option>
@@ -87,33 +87,33 @@
     </div>
 
     <!-- Orders Table -->
-    <div v-else-if="filteredOrders.length > 0" class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+    <div v-else-if="filteredOrders.length > 0" class="bg-white rounded-[34px] border border-gray-200 overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead class="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 ID
               </th>
-              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 Établissement
               </th>
-              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 Table
               </th>
-              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 Statut
               </th>
-              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 Montant
               </th>
-              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 Paiement
               </th>
-              <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 Date
               </th>
-              <th class="px-6 py-4 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <th class="px-6 py-4 text-right text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
@@ -140,20 +140,20 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span
-                  class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold"
+                  class="inline-flex items-center px-2.5 py-1 rounded-[21px] text-xs font-extrabold"
                   :class="getStatusBadgeClass(order.status)"
                 >
                   {{ getStatusLabel(order.status) }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="text-sm font-semibold text-gray-900">
+                <span class="text-sm font-extrabold text-gray-900">
                   {{ formatPrice(order.total_amount) }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span
-                  class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium"
+                  class="inline-flex items-center px-2.5 py-1 rounded-[21px] text-xs font-bold"
                   :class="{
                     'bg-green-50 text-green-700 border border-green-200': order.payment_status === 'paid',
                     'bg-red-50 text-red-700 border border-red-200': order.payment_status === 'unpaid'
@@ -169,7 +169,7 @@
               <td class="px-6 py-4 whitespace-nowrap text-right">
                 <NuxtLink
                   :to="`/admin/orders/${order.id}`"
-                  class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+                  class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-[21px] transition-colors"
                 >
                   <Eye class="w-4 h-4" />
                   Voir
@@ -192,17 +192,17 @@
             <button
               @click="currentPage--"
               :disabled="currentPage === 1"
-              class="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              class="p-2 rounded-full hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft class="w-5 h-5" />
             </button>
-            <span class="text-sm font-medium text-gray-700">
+            <span class="text-sm font-bold text-gray-700">
               Page {{ currentPage }} sur {{ totalPages }}
             </span>
             <button
               @click="currentPage++"
               :disabled="currentPage === totalPages"
-              class="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              class="p-2 rounded-full hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight class="w-5 h-5" />
             </button>
@@ -212,9 +212,9 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else class="bg-white rounded-2xl border border-gray-200 p-12 text-center">
+    <div v-else class="bg-white rounded-[34px] border border-gray-200 p-12 text-center">
       <ShoppingBag class="w-16 h-16 text-gray-300 mx-auto mb-4" />
-      <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucune commande trouvée</h3>
+      <h3 class="text-lg font-extrabold text-gray-900 mb-2">Aucune commande trouvée</h3>
       <p class="text-gray-600">
         {{ searchQuery || filterEstablishment || filterPaymentStatus 
           ? 'Essayez de modifier vos filtres de recherche.' 

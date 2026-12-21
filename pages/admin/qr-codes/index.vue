@@ -4,11 +4,11 @@
 
     <!-- Establishment Selector -->
     <div class="mb-8">
-      <div class="bg-white rounded-2xl border border-gray-200 p-6">
-        <h2 class="text-xl font-semibold mb-4">Sélectionner un établissement</h2>
+      <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+        <h2 class="text-xl font-extrabold mb-4">Sélectionner un établissement</h2>
             <select 
           v-model="selectedEstablishment" 
-          class="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring focus:ring-blue-200 text-lg"
+          class="w-full h-12 px-4 rounded-full border border-gray-200 focus:border-blue-500 focus:ring focus:ring-blue-200 text-lg"
           @change="loadEstablishmentData"
             >
               <option value="">Sélectionnez un établissement</option>
@@ -25,7 +25,7 @@
           
     <!-- QR Code Preview -->
     <div v-if="selectedEstablishment && establishmentData" class="flex flex-col items-center">
-      <div class="bg-white rounded-3xl border border-gray-200 p-8 shadow-lg mb-6">
+      <div class="bg-white rounded-[34px] border border-gray-200 p-8 ring-1 ring-gray-200 mb-6">
         <QrCodeCard
           ref="qrCodeCardRef"
           :restaurant-name="establishmentData.name"
@@ -38,7 +38,7 @@
                 <button 
         @click="downloadQrCode"
         :disabled="!qrCodeCardRef?.qrCodeImage"
-        class="flex items-center gap-3 px-6 py-3 bg-black text-white rounded-full hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-semibold text-base shadow-sm hover:shadow-md active:scale-95"
+        class="flex items-center gap-3 px-6 py-3 bg-black text-white rounded-full hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-extrabold text-base active:scale-95"
       >
         <Download class="w-5 h-5" />
         <span>Télécharger le QR code</span>
@@ -50,7 +50,7 @@
       <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
         <QrCode class="w-12 h-12 text-gray-400" />
       </div>
-      <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucun établissement sélectionné</h3>
+      <h3 class="text-xl font-extrabold text-gray-900 mb-2">Aucun établissement sélectionné</h3>
       <p class="text-gray-600">Sélectionnez un établissement pour voir son QR code</p>
     </div>
   </div>

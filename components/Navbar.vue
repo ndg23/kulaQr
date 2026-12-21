@@ -5,7 +5,7 @@
         <!-- Logo -->
         <div class="flex items-center">
           <NuxtLink to="/" class="flex items-center space-x-2 group">
-            <div class="w-8 h-8 bg-black rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <div class="w-8 h-8 bg-black rounded-[21px] flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
               <img src="~/assets/icon/logo.png" alt="Logo" class="w-full h-full object-contain" />
             </div>
             <span class="text-xl font-bold  group-hover:text-gray-700 transition-colors">
@@ -16,16 +16,16 @@
 
         <!-- Desktop Navigation -->
         <div class="hidden md:flex items-center space-x-8">
-          <a href="#features" class="text-gray-600 hover:text-gray-900 transition-colors font-medium">
+          <a href="#features" class="text-gray-600 hover:text-gray-900 transition-colors font-bold">
             Fonctionnalités
           </a>
-          <a href="#pricing" class="text-gray-600 hover:text-gray-900 transition-colors font-medium">
+          <a href="#pricing" class="text-gray-600 hover:text-gray-900 transition-colors font-bold">
             Tarifs
           </a>
-          <a href="#testimonials" class="text-gray-600 hover:text-gray-900 transition-colors font-medium">
+          <a href="#testimonials" class="text-gray-600 hover:text-gray-900 transition-colors font-bold">
             Témoignages
           </a>
-          <a href="#contact" class="text-gray-600 hover:text-gray-900 transition-colors font-medium">
+          <a href="#contact" class="text-gray-600 hover:text-gray-900 transition-colors font-bold">
             Contact
           </a>
         </div>
@@ -52,12 +52,12 @@
                 class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors user-menu"
               >
                 <!-- Avatar -->
-                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-medium text-sm"
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm"
                      :class="userRole === 'admin' ? 'bg-red-500' : 'bg-blue-500'">
                   {{ userInitials }}
                 </div>
                 <!-- Nom utilisateur -->
-                  <span class="font-medium">{{ user.full_name || '' }}</span>
+                  <span class="font-bold">{{ user.full_name || '' }}</span>
                 <!-- Chevron -->
                 <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': userMenuOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -65,11 +65,11 @@
               </button>
               
               <!-- Dropdown Menu -->
-              <div v-if="userMenuOpen" class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[100] transform transition-all duration-200 ease-in-out">
+              <div v-if="userMenuOpen" class="absolute right-0 mt-2 w-56 bg-white rounded-[21px] ring-1 ring-gray-200 border border-gray-200 py-2 z-[100] transform transition-all duration-200 ease-in-out">
                 <!-- User Info -->
                 <div class="px-4 py-3 border-b border-gray-100">
-                  <p class="text-sm font-medium text-gray-900">{{ user.full_name || 'Utilisateur' }}</p>
-                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium mt-1"
+                  <p class="text-sm font-bold text-gray-900">{{ user.full_name || 'Utilisateur' }}</p>
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold mt-1"
                         :class="userRole === 'admin' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'">
                     {{ userRole === 'admin' ? 'Administrateur' : 'Propriétaire' }}
                   </span>
@@ -140,13 +140,13 @@
           <template v-else>
             <NuxtLink 
               to="/auth/login" 
-              class="text-gray-600 hover:text-gray-900 transition-colors font-medium"
+              class="text-gray-600 hover:text-gray-900 transition-colors font-bold"
             >
               Se connecter
             </NuxtLink>
             <NuxtLink 
               to="/auth/register"
-              class="bg-black text-white px-6 py-2 rounded-full font-medium hover:bg-gray-800 transition-colors shadow-sm hover:shadow-md"
+              class="bg-black text-white px-6 py-2 rounded-full font-bold hover:bg-gray-800 transition-colors"
             >
               Commencer
             </NuxtLink>
@@ -172,30 +172,30 @@
       <!-- Mobile Navigation Menu -->
       <div v-if="mobileMenuOpen" class="border-t border-gray-100 bg-white/95 backdrop-blur-xl">
         <div class="px-2 pt-2 pb-3 space-y-1">
-          <a href="#features" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors">
+          <a href="#features" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-[21px] transition-colors">
             Fonctionnalités
           </a>
-          <a href="#pricing" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors">
+          <a href="#pricing" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-[21px] transition-colors">
             Tarifs
           </a>
-          <a href="#testimonials" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors">
+          <a href="#testimonials" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-[21px] transition-colors">
             Témoignages
           </a>
-          <a href="#contact" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors">
+          <a href="#contact" @click="mobileMenuOpen = false" class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-[21px] transition-colors">
             Contact
           </a>
           <div class="border-t border-gray-100 pt-4 mt-4">
             <!-- Si utilisateur connecté (mobile) -->
             <div v-if="user" class="space-y-2">
               <!-- User Info -->
-              <div class="px-3 py-2 bg-gray-50 rounded-md">
+              <div class="px-3 py-2 bg-gray-50 rounded-[21px]">
                 <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-medium text-sm"
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm"
                        :class="userRole === 'admin' ? 'bg-red-500' : 'bg-blue-500'">
                     {{ userInitials }}
                   </div>
                   <div>
-                    <p class="text-sm font-medium text-gray-900">{{ user.full_name || 'Utilisateur' }}</p>
+                    <p class="text-sm font-bold text-gray-900">{{ user.full_name || 'Utilisateur' }}</p>
                   </div>
                 </div>
               </div>
@@ -204,7 +204,7 @@
               <NuxtLink 
                 :to="userRole === 'admin' ? '/admin' : '/manager/'+user.establishment_id"
                 @click="mobileMenuOpen = false"
-                class="flex items-center px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                class="flex items-center px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-[21px] transition-colors"
               >
                 <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
@@ -215,7 +215,7 @@
               <NuxtLink 
                 :to="userRole === 'admin' ? '/admin/users/' + user.id : '/manager/'+user.establishment_id+'/settings'"
                 @click="mobileMenuOpen = false"
-                class="flex items-center px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                class="flex items-center px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-[21px] transition-colors"
               >
                 <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
@@ -226,7 +226,7 @@
               <button 
                 @click="handleLogout"
                 :disabled="isLoggingOut"
-                class="flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                class="flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg v-if="!isLoggingOut" class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
@@ -243,14 +243,14 @@
               <NuxtLink 
                 to="/auth/login" 
                 @click="mobileMenuOpen = false"
-                class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                class="block px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-[21px] transition-colors"
               >
                 Se connecter
               </NuxtLink>
               <NuxtLink 
                 to="/auth/register"
                 @click="mobileMenuOpen = false"
-                class="block mx-3 mt-2 bg-black text-white px-4 py-2 rounded-full font-medium hover:bg-gray-800 transition-colors text-center"
+                class="block mx-3 mt-2 bg-black text-white px-4 py-2 rounded-full font-bold hover:bg-gray-800 transition-colors text-center"
               >
                 Commencer
               </NuxtLink>
@@ -268,7 +268,7 @@
       <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="cancelLogout"></div>
 
       <!-- Modal panel -->
-      <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+      <div class="inline-block align-bottom bg-white rounded-[21px] text-left overflow-hidden ring-1 ring-gray-200 transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
         <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
           <div class="sm:flex sm:items-start">
             <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -277,7 +277,7 @@
               </svg>
             </div>
             <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-              <h3 class="text-lg leading-6 font-medium text-gray-900">
+              <h3 class="text-lg leading-6 font-bold text-gray-900">
                 Confirmer la déconnexion
               </h3>
               <div class="mt-2">
@@ -292,14 +292,14 @@
           <button
             @click="confirmLogout"
             :disabled="isLoggingOut"
-            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full inline-flex justify-center rounded-full border border-transparent px-4 py-2 bg-red-600 text-base font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{ isLoggingOut ? 'Déconnexion...' : 'Se déconnecter' }}
           </button>
           <button
             @click="cancelLogout"
             :disabled="isLoggingOut"
-            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            class="mt-3 w-full inline-flex justify-center rounded-full border border-gray-300 px-4 py-2 bg-white text-base font-bold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Annuler
           </button>

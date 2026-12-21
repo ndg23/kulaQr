@@ -3,7 +3,7 @@
     <div class="space-y-6">
       <!-- En-tête -->
       <div class="space-y-3">
-        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-xl font-extrabold text-gray-900 dark:text-white">
           {{ title }}
         </h3>
         <p class="text-gray-500 dark:text-gray-400">
@@ -12,7 +12,7 @@
       </div>
 
       <!-- Détails -->
-      <div v-if="details?.length" class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 space-y-3">
+      <div v-if="details?.length" class="bg-gray-50 dark:bg-gray-800/50 rounded-[21px] p-4 space-y-3">
         <div 
           v-for="(detail, index) in details" 
           :key="index"
@@ -23,7 +23,7 @@
           </span>
           <span 
             :class="[
-              'text-sm font-medium',
+              'text-sm font-bold',
               detail.type === 'badge' && getBadgeClasses(detail.variant),
               detail.type === 'money' && 'font-mono'
             ]"

@@ -1,10 +1,10 @@
 <template>
   <div class="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50">
-    <div class="bg-white rounded-2xl w-full max-w-xl mx-4 overflow-hidden">
+    <div class="bg-white rounded-[34px] w-full max-w-xl mx-4 overflow-hidden">
       <!-- Header -->
       <div class="px-6 py-4 border-b">
         <div class="flex justify-between items-center">
-          <h2 class="text-xl font-semibold">
+          <h2 class="text-xl font-extrabold">
             {{ product ? 'Modifier le produit' : 'Nouveau produit' }}
           </h2>
           <button @click="$emit('close')" class="text-gray-400 hover:text-gray-600">
@@ -18,7 +18,7 @@
         <!-- Image Upload -->
         <div class="relative">
           <div 
-            class="aspect-w-16 aspect-h-9 rounded-lg bg-gray-100 overflow-hidden group"
+            class="aspect-w-16 aspect-h-9 rounded-[21px] bg-gray-100 overflow-hidden group"
             :class="{ 'border-2 border-dashed border-gray-300': !imagePreview }"
           >
             <img
@@ -45,25 +45,25 @@
         <!-- Basic Info -->
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2">
-            <label class="block text-sm font-medium text-gray-700 mb-1">
+            <label class="block text-sm font-bold text-gray-700 mb-1">
               Nom du produit
             </label>
             <input
               v-model="form.name"
               type="text"
               required
-              class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full px-3 py-2 rounded-full border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
+            <label class="block text-sm font-bold text-gray-700 mb-1">
               Catégorie
             </label>
             <select
               v-model="form.category_id"
               required
-              class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full px-3 py-2 rounded-full border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option v-for="cat in categories" :key="cat.id" :value="cat.id">
                 {{ cat.name }}
@@ -72,7 +72,7 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
+            <label class="block text-sm font-bold text-gray-700 mb-1">
               Prix
             </label>
             <div class="relative">
@@ -82,7 +82,7 @@
                 type="number"
                 step="0.01"
                 required
-                class="w-full pl-8 pr-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                class="w-full pl-8 pr-3 py-2 rounded-full border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
           </div>
@@ -90,13 +90,13 @@
 
         <!-- Description -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">
+          <label class="block text-sm font-bold text-gray-700 mb-1">
             Description
           </label>
           <textarea
             v-model="form.description"
             rows="3"
-            class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="w-full px-3 py-2 rounded-[21px] border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
 
@@ -105,13 +105,13 @@
           <button
             type="button"
             @click="$emit('close')"
-            class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
+            class="px-4 py-2 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
             Annuler
           </button>
           <button
             type="submit"
-            class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+            class="px-4 py-2 rounded-full bg-blue-600 text-white hover:bg-blue-700"
           >
             {{ product ? 'Enregistrer' : 'Ajouter' }}
           </button>

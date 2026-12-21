@@ -37,7 +37,7 @@
             />
           </div>
           <div>
-            <h3 class="text-lg font-medium text-gray-900">
+            <h3 class="text-lg font-bold text-gray-900">
               {{ user?.user_metadata?.full_name || user?.email }}
             </h3>
             <p class="text-sm text-gray-500">{{ user?.email }}</p>
@@ -46,7 +46,7 @@
 
         <!-- Personal Information -->
         <div class="space-y-4">
-          <h3 class="text-lg font-medium text-gray-900">Informations personnelles</h3>
+          <h3 class="text-lg font-bold text-gray-900">Informations personnelles</h3>
           
           <FormInput
             v-model="form.fullName"
@@ -72,7 +72,7 @@
 
         <!-- Security -->
         <div class="space-y-4">
-          <h3 class="text-lg font-medium text-gray-900">Sécurité</h3>
+          <h3 class="text-lg font-bold text-gray-900">Sécurité</h3>
           
           <FormInput
             v-model="form.currentPassword"

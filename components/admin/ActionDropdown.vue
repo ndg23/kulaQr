@@ -1,7 +1,7 @@
 <template>
   <Menu as="div" class="relative inline-block text-left">
     <div>
-      <MenuButton class="inline-flex w-full justify-center items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-700 border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200">
+      <MenuButton class="inline-flex w-full justify-center items-center gap-2 rounded-[21px] bg-white px-3 py-2 text-sm font-bold text-gray-700 border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200">
         <component :is="triggerIcon" class="w-4 h-4" />
         {{ triggerText }}
         <ChevronDown class="w-3 h-3 text-gray-400" aria-hidden="true" />
@@ -16,7 +16,7 @@
       leave-from-class="transform opacity-100 scale-100 translate-y-0"
       leave-to-class="transform opacity-0 scale-95 translate-y-1"
     >
-      <MenuItems class="absolute right-0 z-50 mt-1 w-48 origin-top-right rounded-lg bg-white shadow-xl border border-gray-100 focus:outline-none backdrop-blur-sm">
+      <MenuItems class="absolute right-0 z-50 mt-1 w-48 origin-top-right rounded-[21px] bg-white ring-1 ring-gray-200 border border-gray-100 focus:outline-none backdrop-blur-sm">
         <!-- Primary Actions -->
         <div v-if="primaryActions.length > 0" class="py-1">
           <MenuItem
@@ -38,9 +38,9 @@
                 class="mr-3 h-4 w-4 text-gray-500"
                 aria-hidden="true"
               />
-              <span class="font-medium">{{ action.label }}</span>
+              <span class="font-bold">{{ action.label }}</span>
               <span v-if="action.badge" class="ml-auto">
-                <span :class="getBadgeClass(action.badge.variant)" class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium">
+                <span :class="getBadgeClass(action.badge.variant)" class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold">
                   {{ action.badge.text }}
                 </span>
               </span>
@@ -71,7 +71,7 @@
               />
               <span>{{ action.label }}</span>
               <span v-if="action.badge" class="ml-auto">
-                <span :class="getBadgeClass(action.badge.variant)" class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium">
+                <span :class="getBadgeClass(action.badge.variant)" class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold">
                   {{ action.badge.text }}
                 </span>
               </span>
@@ -102,7 +102,7 @@
               />
               <span>{{ action.label }}</span>
               <span v-if="action.badge" class="ml-auto">
-                <span :class="getBadgeClass(action.badge.variant)" class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium">
+                <span :class="getBadgeClass(action.badge.variant)" class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold">
                   {{ action.badge.text }}
                 </span>
               </span>

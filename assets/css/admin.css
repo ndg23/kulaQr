@@ -36,7 +36,7 @@
 .adm main input.pl-9,
 .adm main input.pl-10,
 .adm main input.pl-11 {
-  padding-left: 2.6rem;
+  padding-left: 2.6rem !important;
 }
 .adm main textarea {
   border-radius: var(--adm-radius-item);

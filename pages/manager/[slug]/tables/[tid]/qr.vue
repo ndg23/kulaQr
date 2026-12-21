@@ -9,8 +9,8 @@
     not-found-text="Emplacement introuvable"
     hide-actions
   >
-    <div v-if="table && !table.qr_code_url" class="rounded-3xl bg-[#FFF9C2] p-5 text-center space-y-3">
-      <p class="text-sm font-semibold text-gray-800">Aucun QR code n'a encore été généré pour cet emplacement.</p>
+    <div v-if="table && !table.qr_code_url" class="rounded-[34px] bg-[#FFF9C2] p-5 text-center space-y-3">
+      <p class="text-sm font-extrabold text-gray-800">Aucun QR code n'a encore été généré pour cet emplacement.</p>
       <button
         type="button"
         :disabled="generating"

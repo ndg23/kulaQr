@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-gray-100 py-6 flex flex-col justify-center sm:py-12">
     <div class="relative py-3 sm:max-w-xl sm:mx-auto">
-      <div class="relative px-4 py-10 bg-white shadow-lg sm:rounded-3xl sm:p-20">
+      <div class="relative px-4 py-10 bg-white ring-1 ring-gray-200 sm:rounded-[34px] sm:p-20">
         <div class="max-w-md mx-auto">
           <div class="divide-y divide-gray-200">
             <div class="py-8 text-base leading-6 space-y-4 text-gray-700 sm:text-lg sm:leading-7">
@@ -9,58 +9,58 @@
               
               <form @submit.prevent="handleSubmit" class="space-y-6">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700">Nom du restaurant</label>
+                  <label class="block text-sm font-bold text-gray-700">Nom du restaurant</label>
                   <input 
                     v-model="form.name"
                     type="text"
                     required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    class="mt-1 block w-full rounded-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700">Email</label>
+                  <label class="block text-sm font-bold text-gray-700">Email</label>
                   <input 
                     v-model="form.email"
                     type="email"
                     required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    class="mt-1 block w-full rounded-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700">Mot de passe</label>
+                  <label class="block text-sm font-bold text-gray-700">Mot de passe</label>
                   <input 
                     v-model="form.password"
                     type="password"
                     required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    class="mt-1 block w-full rounded-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700">Adresse</label>
+                  <label class="block text-sm font-bold text-gray-700">Adresse</label>
                   <input 
                     v-model="form.address"
                     type="text"
                     required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    class="mt-1 block w-full rounded-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700">Téléphone</label>
+                  <label class="block text-sm font-bold text-gray-700">Téléphone</label>
                   <input 
                     v-model="form.phone"
                     type="tel"
                     required
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    class="mt-1 block w-full rounded-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
 
                 <button 
                   type="submit"
-                  class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  class="w-full flex justify-center py-2 px-4 border border-transparent rounded-full text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   S'inscrire
                 </button>

@@ -23,7 +23,7 @@
           v-model="search"
                 type="text"
                 placeholder="Rechercher un produit..."
-          class="w-full pl-12 pr-6 py-4 bg-white border border-gray-200 rounded-2xl text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-sm"
+          class="w-full pl-12 pr-6 py-4 bg-white border border-gray-200 rounded-full text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
         />
       </div>
     </div> -->
@@ -44,7 +44,7 @@
       </div>
 
       <p v-if="loading" class="py-[89px] text-center text-gray-500">Chargement...</p>
-      <p v-else-if="!filteredProducts.length" class="py-[89px] text-center text-gray-500 font-semibold">Aucun produit</p>
+      <p v-else-if="!filteredProducts.length" class="py-[89px] text-center text-gray-500 font-extrabold">Aucun produit</p>
 
       <ul v-else class="divide-y divide-gray-100 rounded-[34px] border border-gray-200">
         <li v-for="product in filteredProducts" :key="product.id" class="flex items-center gap-[13px] p-[13px]">
@@ -73,7 +73,7 @@
             @click="updateAvailability(product, !product.is_available)"
           >
             <span
-              class="inline-block h-[27px] w-[27px] rounded-full bg-white shadow transition-transform"
+              class="inline-block h-[27px] w-[27px] rounded-full bg-white transition-transform"
               :class="product.is_available ? 'translate-x-[22px]' : 'translate-x-[2px]'"
             />
           </button>

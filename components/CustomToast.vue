@@ -8,7 +8,7 @@
         <div
           v-for="toast in toasts"
           :key="toast.id"
-          class="pointer-events-auto max-w-md rounded-full shadow-xl overflow-hidden transform transition-all duration-300 flex items-center px-6 py-3"
+          class="pointer-events-auto max-w-md rounded-full ring-1 ring-gray-200 overflow-hidden transform transition-all duration-300 flex items-center px-6 py-3"
           :class="[
             toast.variant === 'dark' ? 'bg-black dark:bg-gray-800 text-white' : 'bg-white dark:bg-gray-900 text-gray-900 dark:text-white',
             getBorderClass(toast.type)
@@ -27,7 +27,7 @@
           
           <!-- Content -->
           <div class="flex-1 min-w-0">
-            <p class="font-semibold">
+            <p class="font-extrabold">
               {{ toast.title }}
             </p>
             <p 

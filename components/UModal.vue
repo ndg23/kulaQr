@@ -25,14 +25,14 @@
               leave-to="opacity-0 scale-95"
             >
               <DialogPanel 
-                class="w-full transform overflow-hidden rounded-3xl bg-white dark:bg-gray-900 p-8 border border-gray-100 dark:border-gray-800 shadow-xl transition-all"
+                class="w-full transform overflow-hidden rounded-[34px] bg-white dark:bg-gray-900 p-8 border border-gray-100 dark:border-gray-800 ring-1 ring-gray-200 transition-all"
                 :class="size === 'lg' ? 'max-w-2xl' : size === 'xl' ? 'max-w-4xl' : 'max-w-md'"
               >
                 <!-- Header -->
                 <slot name="header">
                   <DialogTitle 
                     as="h3" 
-                    class="text-xl font-semibold text-gray-900 dark:text-white flex justify-between items-center"
+                    class="text-xl font-extrabold text-gray-900 dark:text-white flex justify-between items-center"
                   >
                     {{ title }}
                     <button 
@@ -54,13 +54,13 @@
                 <slot name="footer" v-if="showButtons">
                   <div class="mt-8 flex justify-end space-x-4">
                     <button
-                      class="px-6 py-4 text-base font-semibold border border-gray-300 bg-white text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-2xl focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 transition-all"
+                      class="px-6 py-4 text-base font-extrabold border border-gray-300 bg-white text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 transition-all"
                       @click="closeModal"
                     >
                       Annuler
                     </button>
                     <button
-                      class="px-6 py-4 text-base font-semibold border border-gray-300 bg-sky-600 text-white hover:bg-sky-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 transition-all"
+                      class="px-6 py-4 text-base font-extrabold border border-gray-300 bg-sky-600 text-white hover:bg-sky-700 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 transition-all"
                       @click="handleAction"
                     >
                       {{ actionButtonText }}

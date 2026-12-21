@@ -12,7 +12,7 @@
     <div
       v-for="toast in toasts"
       :key="toast.id"
-      class="bg-white rounded-lg shadow-lg p-4 flex items-center max-w-md"
+      class="bg-white rounded-[21px] ring-1 ring-gray-200 p-4 flex items-center max-w-md"
       :class="{
         'border-l-4 border-green-500': toast.type === 'success',
         'border-l-4 border-red-500': toast.type === 'error',
@@ -25,7 +25,7 @@
         :class="getIconColor(toast.type)"
       />
       <div class="flex-1">
-        <div class="font-medium">{{ toast.title }}</div>
+        <div class="font-bold">{{ toast.title }}</div>
         <div class="text-sm text-gray-600">{{ toast.message }}</div>
       </div>
       <button 

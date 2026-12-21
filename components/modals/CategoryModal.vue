@@ -1,7 +1,7 @@
 <template>
-  <div class="bg-white rounded-2xl overflow-hidden">
+  <div class="bg-white rounded-[34px] overflow-hidden">
     <div class="p-6 border-b border-gray-100">
-      <h2 class="text-lg font-semibold text-gray-900">
+      <h2 class="text-lg font-extrabold text-gray-900">
         {{ category ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}
       </h2>
     </div>
@@ -9,9 +9,9 @@
     <form @submit.prevent="handleSubmit" class="p-6 space-y-6">
       <!-- Category Image -->
       <div class="space-y-2">
-        <label class="block text-sm font-medium text-gray-700">Image</label>
+        <label class="block text-sm font-bold text-gray-700">Image</label>
         <div class="flex items-center space-x-4">
-          <div class="relative h-24 w-24 rounded-xl bg-gray-50 border-2 border-gray-100 overflow-hidden">
+          <div class="relative h-24 w-24 rounded-[21px] bg-gray-50 border-2 border-gray-100 overflow-hidden">
             <img
               v-if="imagePreview || form.image_url"
               :src="imagePreview || form.image_url"
@@ -27,7 +27,7 @@
               v-if="imagePreview || form.image_url"
               type="button"
               @click="removeImage"
-              class="absolute top-1 right-1 p-1 bg-white rounded-full shadow-sm hover:bg-gray-100"
+              class="absolute top-1 right-1 p-1 bg-white rounded-full hover:bg-gray-100"
             >
               <X class="w-3.5 h-3.5 text-gray-500" />
             </button>
@@ -37,7 +37,7 @@
             <button
               type="button"
               @click="triggerFileInput"
-              class="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700"
+              class="inline-flex items-center px-3 py-1.5 text-sm font-bold rounded-full border border-gray-300 bg-white hover:bg-gray-50 text-gray-700"
             >
               <Upload class="w-4 h-4 mr-1.5" />
               Choisir une image
@@ -82,13 +82,13 @@
         <button
           type="button"
           @click="$emit('close')"
-          class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+          class="px-4 py-2 border border-gray-300 rounded-full text-gray-700 hover:bg-gray-50 transition-colors"
         >
           Annuler
         </button>
         <button
           type="submit"
-          class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
+          class="px-4 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors disabled:opacity-50"
           :disabled="loading"
         >
           <span v-if="loading" class="flex items-center">

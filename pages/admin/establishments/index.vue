@@ -30,11 +30,11 @@
           :to="`/admin/establishments/${item.id}`"
           class="flex items-center gap-2 sm:gap-3 max-w-[240px] sm:max-w-[280px] group"
         >
-          <div class="h-9 w-9 sm:h-11 sm:w-11 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+          <div class="h-9 w-9 sm:h-11 sm:w-11 rounded-[21px] bg-orange-400 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
             <Store class="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-semibold text-gray-900 text-sm sm:text-base truncate group-hover:text-orange-600 transition-colors">{{ item.name }}</div>
+            <div class="font-extrabold text-gray-900 text-sm sm:text-base truncate group-hover:text-orange-600 transition-colors">{{ item.name }}</div>
             <div class="text-xs sm:text-sm text-gray-500 truncate hidden sm:block">{{ item.address || 'Adresse non définie' }}</div>
           </div>
         </NuxtLink>
@@ -44,7 +44,7 @@
       <template #cell-type_name="{ item }">
         <div class="max-w-[100px] sm:max-w-[120px]">
           <span
-            class="px-2 sm:px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap"
+            class="px-2 sm:px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap"
             :class="getTypeBadgeClass(item.type_name)"
           >
             {{ formatType(item.type_name) }}
@@ -69,7 +69,7 @@
           title="Changer de marchand"
         >
           <span class="h-8 w-8 rounded-full bg-[#7050FF] text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">{{ getInitials(item.owner_name) }}</span>
-          <span class="text-sm font-medium text-gray-700 truncate group-hover:underline">{{ item.owner_name }}</span>
+          <span class="text-sm font-bold text-gray-700 truncate group-hover:underline">{{ item.owner_name }}</span>
         </NuxtLink>
       </template>
 
@@ -77,7 +77,7 @@
       <!-- <template #cell-subscription_type="{ item }">
         <div class="max-w-[100px]">
           <span
-            class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap"
+            class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap"
             :class="getSubscriptionBadgeClass(item.subscription_type)"
           >
             {{ getSubscriptionLabel(item.subscription_type) }}
@@ -89,7 +89,7 @@
       <template #cell-is_active="{ item }">
         <div class="max-w-[80px] sm:max-w-[100px]">
           <span
-            class="px-2 sm:px-3 py-1 rounded-full text-xs font-medium inline-flex items-center whitespace-nowrap"
+            class="px-2 sm:px-3 py-1 rounded-full text-xs font-bold inline-flex items-center whitespace-nowrap"
             :class="item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
           >
             <div 
@@ -105,14 +105,14 @@
       <!-- Currency Column -->
       <template #cell-currency="{ item }">
         <div class="max-w-[80px]">
-          <span class="text-sm font-medium text-gray-700">{{ item.currency || 'XOF' }}</span>
+          <span class="text-sm font-bold text-gray-700">{{ item.currency || 'XOF' }}</span>
         </div>
       </template>
 
       <!-- Max Categories Column -->
       <!-- <template #cell-max_categories="{ item }">
         <div class="text-center max-w-[80px]">
-          <span class="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium whitespace-nowrap">
+          <span class="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-bold whitespace-nowrap">
             {{ item.max_categories }}
           </span>
         </div>
@@ -121,7 +121,7 @@
       <!-- Max Products Column -->
       <!-- <template #cell-max_products="{ item }">
         <div class="text-center max-w-[80px]">
-          <span class="px-2 py-1 bg-purple-50 text-purple-700 rounded text-xs font-medium whitespace-nowrap">
+          <span class="px-2 py-1 bg-purple-50 text-purple-700 rounded text-xs font-bold whitespace-nowrap">
             {{ item.max_products }}
           </span>
         </div>

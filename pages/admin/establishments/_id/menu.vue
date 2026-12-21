@@ -36,11 +36,11 @@
       <ULoader size="lg" />
     </div>
     
-    <div v-else-if="!categories.length" class="bg-white rounded-3xl border border-gray-100 p-12 text-center">
+    <div v-else-if="!categories.length" class="bg-white rounded-[34px] border border-gray-100 p-12 text-center">
       <div class="mx-auto w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-6">
         <UIcon name="i-heroicons-clipboard-document-list" class="w-12 h-12 text-gray-400" />
       </div>
-      <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune catégorie</h3>
+      <h3 class="text-xl font-extrabold text-gray-900 mb-2">Aucune catégorie</h3>
       <p class="text-gray-500 mb-6 max-w-md mx-auto">
         Ce restaurant n'a pas encore de catégories dans son menu. Commencez par ajouter une catégorie.
       </p>
@@ -54,11 +54,11 @@
     
     <div v-else class="space-y-8">
       <!-- Catégories et produits -->
-      <div v-for="category in categories" :key="category.id" class="bg-white rounded-3xl border border-gray-100 overflow-hidden">
+      <div v-for="category in categories" :key="category.id" class="bg-white rounded-[34px] border border-gray-100 overflow-hidden">
         <!-- En-tête de catégorie -->
         <div class="p-6 border-b border-gray-100 flex items-center justify-between">
           <div>
-            <h2 class="text-xl font-semibold text-gray-900">{{ category.name }}</h2>
+            <h2 class="text-xl font-extrabold text-gray-900">{{ category.name }}</h2>
             <p v-if="category.description" class="text-gray-500 mt-1">{{ category.description }}</p>
           </div>
           
@@ -107,17 +107,17 @@
           <div v-for="product in category.products" :key="product.id" class="p-6 hover:bg-gray-50 transition-colors">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-4">
-                <div v-if="product.image_url" class="w-16 h-16 rounded-xl overflow-hidden bg-gray-100">
+                <div v-if="product.image_url" class="w-16 h-16 rounded-[21px] overflow-hidden bg-gray-100">
                   <img :src="product.image_url" :alt="product.name" class="w-full h-full object-cover" />
                 </div>
-                <div v-else class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center">
+                <div v-else class="w-16 h-16 rounded-[21px] bg-gray-100 flex items-center justify-center">
                   <UIcon name="i-heroicons-photo" class="w-8 h-8 text-gray-300" />
                 </div>
                 
                 <div>
-                  <h3 class="font-medium text-gray-900">{{ product.name }}</h3>
+                  <h3 class="font-bold text-gray-900">{{ product.name }}</h3>
                   <p v-if="product.description" class="text-sm text-gray-500 mt-1">{{ product.description }}</p>
-                  <p class="text-sm font-semibold text-gray-900 mt-1">{{ formatPrice(product.price) }}</p>
+                  <p class="text-sm font-extrabold text-gray-900 mt-1">{{ formatPrice(product.price) }}</p>
                 </div>
               </div>
               
@@ -184,9 +184,9 @@
               leave-from="opacity-100 scale-100"
               leave-to="opacity-0 scale-95"
             >
-              <DialogPanel class="w-full max-w-lg transform overflow-hidden rounded-3xl bg-white p-8 border border-gray-100 shadow-xl transition-all">
+              <DialogPanel class="w-full max-w-lg transform overflow-hidden rounded-[34px] bg-white p-8 border border-gray-100 ring-1 ring-gray-200 transition-all">
                 <div class="flex items-center justify-between mb-6">
-                  <DialogTitle as="h3" class="text-xl font-semibold text-gray-900">
+                  <DialogTitle as="h3" class="text-xl font-extrabold text-gray-900">
                     {{ selectedCategory ? 'Modifier la catégorie' : 'Ajouter une catégorie' }}
                   </DialogTitle>
                   <button 
@@ -200,39 +200,39 @@
                 <form @submit.prevent="handleCategorySubmit(categoryForm)" class="space-y-6">
                   <!-- Nom -->
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
                       Nom de la catégorie
                     </label>
                     <input
                       v-model="categoryForm.name"
                       type="text"
                       required
-                      class="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
+                      class="w-full h-12 px-4 rounded-full border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
                     />
                   </div>
 
                   <!-- Description -->
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
                       Description (optionnelle)
                     </label>
                     <textarea
                       v-model="categoryForm.description"
                       rows="3"
-                      class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
+                      class="w-full px-4 py-3 rounded-[21px] border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
                     ></textarea>
                   </div>
 
                   <!-- Ordre -->
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
                       Ordre d'affichage
                     </label>
                     <input
                       v-model.number="categoryForm.order"
                       type="number"
                       min="0"
-                      class="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
+                      class="w-full h-12 px-4 rounded-full border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
                     />
                   </div>
 
@@ -285,9 +285,9 @@
               leave-from="opacity-100 scale-100"
               leave-to="opacity-0 scale-95"
             >
-              <DialogPanel class="w-full max-w-xl transform overflow-hidden rounded-3xl bg-white p-8 border border-gray-100 shadow-xl transition-all">
+              <DialogPanel class="w-full max-w-xl transform overflow-hidden rounded-[34px] bg-white p-8 border border-gray-100 ring-1 ring-gray-200 transition-all">
                 <div class="flex items-center justify-between mb-6">
-                  <DialogTitle as="h3" class="text-xl font-semibold text-gray-900">
+                  <DialogTitle as="h3" class="text-xl font-extrabold text-gray-900">
                     {{ selectedProduct ? 'Modifier le produit' : 'Ajouter un produit' }}
                   </DialogTitle>
                   <button 
@@ -301,32 +301,32 @@
                 <form @submit.prevent="handleProductSubmit(productForm)" class="space-y-6">
                   <!-- Nom -->
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
                       Nom du produit
                     </label>
                     <input
                       v-model="productForm.name"
                       type="text"
                       required
-                      class="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
+                      class="w-full h-12 px-4 rounded-full border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
                     />
                   </div>
 
                   <!-- Description -->
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
                       Description (optionnelle)
                     </label>
                     <textarea
                       v-model="productForm.description"
                       rows="3"
-                      class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
+                      class="w-full px-4 py-3 rounded-[21px] border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
                     ></textarea>
                   </div>
 
                   <!-- Prix -->
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
                       Prix
                     </label>
                     <div class="relative">
@@ -339,20 +339,20 @@
                         min="0"
                         step="0.01"
                         required
-                        class="w-full h-12 pl-10 pr-4 rounded-xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
+                        class="w-full h-12 pl-10 pr-4 rounded-full border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
                       />
                     </div>
                   </div>
 
                   <!-- Image URL -->
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
                       URL de l'image (optionnelle)
                     </label>
                     <input
                       v-model="productForm.image_url"
                       type="url"
-                      class="w-full h-12 px-4 rounded-xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
+                      class="w-full h-12 px-4 rounded-full border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
                     />
                   </div>
 
@@ -368,7 +368,7 @@
                         class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
                       />
                     </Switch>
-                    <span class="ml-3 text-sm font-medium text-gray-700">
+                    <span class="ml-3 text-sm font-bold text-gray-700">
                       {{ productForm.is_available ? 'Disponible' : 'Non disponible' }}
                     </span>
                   </div>
@@ -422,11 +422,11 @@
               leave-from="opacity-100 scale-100"
               leave-to="opacity-0 scale-95"
             >
-              <DialogPanel class="w-full max-w-md transform overflow-hidden rounded-3xl bg-white shadow-2xl transition-all">
+              <DialogPanel class="w-full max-w-md transform overflow-hidden rounded-[34px] bg-white ring-1 ring-gray-200 transition-all">
                 <div class="relative">
                   <!-- Header avec le nom du restaurant -->
                   <div class="bg-gray-50 px-6 py-4 text-center">
-                    <DialogTitle as="h3" class="text-xl font-semibold text-gray-900">
+                    <DialogTitle as="h3" class="text-xl font-extrabold text-gray-900">
                       {{ restaurant?.name }}
                     </DialogTitle>
                     <p class="mt-1 text-sm text-gray-500">
@@ -436,14 +436,14 @@
                   
                   <!-- QR Code -->
                   <div class="flex justify-center p-8 bg-white">
-                    <div class="p-4 bg-white rounded-2xl shadow-sm border border-gray-100">
+                    <div class="p-4 bg-white rounded-[34px] border border-gray-100">
                       <QRCodeVue3
                         v-if="qrCodeUrl"
                         :value="qrCodeUrl"
                         :size="240"
                         level="H"
                         :margin="2"
-                        class="rounded-xl overflow-hidden"
+                        class="rounded-[21px] overflow-hidden"
                         :dotsOptions="{ 
                           type: 'square',
                           color: '#000000' 
@@ -465,17 +465,17 @@
                   
                   <!-- URL -->
                   <div class="px-6 pb-4 text-center">
-                    <p class="text-sm font-medium text-gray-700 mb-2">URL du menu</p>
+                    <p class="text-sm font-bold text-gray-700 mb-2">URL du menu</p>
                     <div class="flex items-center justify-center space-x-2">
                       <input
                         type="text"
                         readonly
                         :value="qrCodeUrl"
-                        class="flex-1 px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg"
+                        class="flex-1 px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-full"
                       />
                       <button
                         @click="copyToClipboard(qrCodeUrl)"
-                        class="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100"
+                        class="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100"
                         title="Copier l'URL"
                       >
                         <ClipboardCopy class="w-5 h-5" />
@@ -487,14 +487,14 @@
                   <div class="border-t border-gray-100 px-6 py-4 bg-gray-50 flex justify-between">
                     <button
                       @click="downloadQrCode"
-                      class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                      class="inline-flex items-center px-4 py-2 text-sm font-bold text-gray-700 bg-white border border-gray-300 rounded-full hover:bg-gray-50"
                     >
                       <Download class="w-4 h-4 mr-2" />
                       Télécharger
                     </button>
                     <button
                       @click="printQrCode"
-                      class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800"
+                      class="inline-flex items-center px-4 py-2 text-sm font-bold text-white bg-black rounded-full hover:bg-gray-800"
                     >
                       <Printer class="w-4 h-4 mr-2" />
                       Imprimer

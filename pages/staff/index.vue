@@ -32,7 +32,7 @@
       <button type="button" class="h-[55px] px-[34px] rounded-full bg-gray-900 text-white font-bold" @click="loadOrders">Réessayer</button>
     </div>
 
-    <p v-else-if="!filteredOrders.length" class="text-center py-[89px] text-gray-500 font-semibold">Aucune commande</p>
+    <p v-else-if="!filteredOrders.length" class="text-center py-[89px] text-gray-500 font-extrabold">Aucune commande</p>
 
     <ul v-else class="grid grid-cols-1 md:grid-cols-2 gap-[13px]">
       <li v-for="order in filteredOrders" :key="order.id" class="flex flex-col rounded-[34px] border border-gray-200 p-[21px]">

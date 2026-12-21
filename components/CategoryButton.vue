@@ -6,7 +6,7 @@
     <div class="px-4 py-4 flex items-center gap-3">
       <!-- Category Image/Icon - Apple Style -->
       <div 
-        class="relative w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50 flex-shrink-0 flex items-center justify-center ring-1 ring-gray-200/50"
+        class="relative w-16 h-16 rounded-[34px] overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center ring-1 ring-gray-200/50"
         :class="{ 'ring-2 ring-blue-500/30': isActive }"
       >
         <img 
@@ -37,7 +37,7 @@
           <!-- Item Count Badge -->
           <span 
             v-if="itemCount !== undefined"
-            class="text-lg text-gray-500 font-medium"
+            class="text-lg text-gray-500 font-bold"
             :class="isActive 
               ? ' text-blue-500' 
               : 'b text-gray-600'"
@@ -70,7 +70,7 @@
     <!-- Active Indicator Bar - iOS Style -->
     <div 
       v-if="isActive"
-      class="h-0.3 bg-gradient-to-r from-red-500 to-red-400 transition-all duration-300"
+      class="h-0.3 bg-red-500 transition-all duration-300"
     ></div>
   </button>
 </template>

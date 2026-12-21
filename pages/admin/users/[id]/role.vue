@@ -13,7 +13,7 @@
     @submit="handleSubmit"
   >
     <!-- Rôle actuel -->
-    <div class="rounded-3xl bg-gray-100 p-4">
+    <div class="rounded-[34px] bg-gray-100 p-4">
       <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Rôle actuel</p>
       <span :class="['inline-flex items-center h-8 px-4 rounded-full text-sm font-bold', roleBadgeClass(user?.role)]">
         {{ roleLabel(user?.role) }}
@@ -39,7 +39,7 @@
       </div>
     </fieldset>
 
-    <div v-if="newRole === 'admin'" class="rounded-3xl bg-[#FFF9C2] p-4 flex gap-3">
+    <div v-if="newRole === 'admin'" class="rounded-[34px] bg-[#FFF9C2] p-4 flex gap-3">
       <AlertTriangle class="w-5 h-5 flex-shrink-0 mt-0.5 text-[#6B5B00]" />
       <div>
         <p class="text-sm font-extrabold text-gray-900">Attention</p>

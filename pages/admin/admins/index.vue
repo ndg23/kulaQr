@@ -4,7 +4,7 @@
       <template #actions>
         <NuxtLink
           to="/admin/admins/new"
-          class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition-colors text-sm font-semibold"
+          class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition-colors text-sm font-extrabold"
         >
           Ajouter un admin
         </NuxtLink>
@@ -18,28 +18,28 @@
       </div>
 
       <!-- Error -->
-      <div v-else-if="error" class="bg-red-50 border border-red-200 rounded-lg p-4">
+      <div v-else-if="error" class="bg-red-50 border border-red-200 rounded-[21px] p-4">
         <p class="text-red-800">{{ error }}</p>
       </div>
 
       <!-- Admins List -->
-      <div v-else class="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
+      <div v-else class="bg-white border border-gray-200 rounded-[34px] overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Nom
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Email
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Statut
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Créé le
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
@@ -47,13 +47,13 @@
           <tbody class="bg-white divide-y divide-gray-200">
             <tr v-for="admin in admins" :key="admin.id">
               <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm font-medium text-gray-900">{{ admin.full_name }}</div>
+                <div class="text-sm font-bold text-gray-900">{{ admin.full_name }}</div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="text-sm text-gray-500">{{ admin.email }}</div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                <span class="px-2 inline-flex text-xs leading-5 font-extrabold rounded-full"
                       :class="admin.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
                   {{ admin.status === 'active' ? 'Actif' : 'Inactif' }}
                 </span>
@@ -61,7 +61,7 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {{ formatDate(admin.created_at) }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-bold">
                 <button
                   @click="toggleAdminStatus(admin)"
                   class="text-blue-600 hover:text-blue-900 mr-4"

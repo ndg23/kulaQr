@@ -21,13 +21,13 @@
     <!-- Main Content -->
     <div class="px-4 py-6 max-w-4xl mx-auto">
       <!-- Establishment Selector -->
-      <div class="bg-white border border-gray-200 rounded-3xl p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Sélectionner un établissement</h2>
+      <div class="bg-white border border-gray-200 rounded-[34px] p-6 mb-6">
+        <h2 class="text-lg font-extrabold text-gray-900 mb-4">Sélectionner un établissement</h2>
         <div class="flex gap-4">
           <select 
             v-model="selectedEstablishmentId" 
             @change="loadEstablishmentData"
-            class="flex-1 h-12 px-4 rounded-2xl border border-gray-200 focus:border-black focus:ring-2 focus:ring-black/10 text-base"
+            class="flex-1 h-12 px-4 rounded-full border border-gray-200 focus:border-black focus:ring-2 focus:ring-black/10 text-base"
             :disabled="loading"
           >
             <option value="">Choisir un établissement...</option>
@@ -42,7 +42,7 @@
           <button
             @click="refreshEstablishments"
             :disabled="loading"
-            class="px-4 py-3 bg-gray-100 text-gray-700 rounded-2xl hover:bg-gray-200 transition-colors disabled:opacity-50"
+            class="px-4 py-3 bg-gray-100 text-gray-700 rounded-full hover:bg-gray-200 transition-colors disabled:opacity-50"
           >
             <RefreshCw class="w-5 h-5" :class="{ 'animate-spin': loading }" />
           </button>
@@ -60,46 +60,46 @@
       <!-- Establishment Data -->
       <div v-else-if="establishmentData" class="space-y-6">
         <!-- Basic Info -->
-        <div class="bg-white border border-gray-200 rounded-3xl overflow-hidden">
+        <div class="bg-white border border-gray-200 rounded-[34px] overflow-hidden">
           <div class="p-6 border-b border-gray-100">
             <div class="flex items-center gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+              <div class="w-12 h-12 rounded-[34px] bg-blue-50 flex items-center justify-center">
                 <Store class="w-6 h-6 text-blue-500" />
               </div>
-              <h2 class="text-xl font-semibold text-gray-900">Informations générales</h2>
+              <h2 class="text-xl font-extrabold text-gray-900">Informations générales</h2>
             </div>
           </div>
           <div class="p-6 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Nom</label>
+                <label class="block text-sm font-bold text-gray-700 mb-2">Nom</label>
                 <input 
                   v-model="establishmentData.name"
                   type="text"
-                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-2xl focus:border-black focus:ring-2 focus:ring-black/10"
+                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-full focus:border-black focus:ring-2 focus:ring-black/10"
                 />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Adresse</label>
+                <label class="block text-sm font-bold text-gray-700 mb-2">Adresse</label>
                 <input 
                   v-model="establishmentData.address"
                   type="text"
-                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-2xl focus:border-black focus:ring-2 focus:ring-black/10"
+                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-full focus:border-black focus:ring-2 focus:ring-black/10"
                 />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
+                <label class="block text-sm font-bold text-gray-700 mb-2">Téléphone</label>
                 <input 
                   v-model="establishmentData.phone"
                   type="tel"
-                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-2xl focus:border-black focus:ring-2 focus:ring-black/10"
+                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-full focus:border-black focus:ring-2 focus:ring-black/10"
                 />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Statut</label>
+                <label class="block text-sm font-bold text-gray-700 mb-2">Statut</label>
                 <select
                   v-model="establishmentData.is_active"
-                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-2xl focus:border-black focus:ring-2 focus:ring-black/10"
+                  class="w-full h-12 px-4 text-base border border-gray-200 rounded-full focus:border-black focus:ring-2 focus:ring-black/10"
                 >
                   <option :value="true">Actif</option>
                   <option :value="false">Inactif</option>
@@ -110,18 +110,18 @@
         </div>
 
         <!-- Categories -->
-        <div class="bg-white border border-gray-200 rounded-3xl overflow-hidden">
+        <div class="bg-white border border-gray-200 rounded-[34px] overflow-hidden">
           <div class="p-6 border-b border-gray-100">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center">
+                <div class="w-12 h-12 rounded-[34px] bg-green-50 flex items-center justify-center">
                   <List class="w-6 h-6 text-green-500" />
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900">Catégories ({{ categories.length }})</h2>
+                <h2 class="text-xl font-extrabold text-gray-900">Catégories ({{ categories.length }})</h2>
               </div>
               <button
                 @click="openCategoryModal"
-                class="px-4 py-2 bg-black text-white rounded-2xl text-sm font-semibold hover:bg-gray-800 transition-colors"
+                class="px-4 py-2 bg-black text-white rounded-full text-sm font-extrabold hover:bg-gray-800 transition-colors"
               >
                 <Plus class="w-4 h-4 inline mr-2" />
                 Ajouter
@@ -137,25 +137,25 @@
               <div 
                 v-for="category in categories" 
                 :key="category.id"
-                class="p-4 border border-gray-200 rounded-2xl hover:border-gray-300 transition-colors"
+                class="p-4 border border-gray-200 rounded-[34px] hover:border-gray-300 transition-colors"
               >
                 <div class="flex items-center gap-3 mb-2">
-                  <div class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center">
+                  <div class="w-8 h-8 rounded-[21px] bg-gray-100 flex items-center justify-center">
                     <List class="w-4 h-4 text-gray-500" />
                   </div>
-                  <h3 class="font-semibold text-gray-900">{{ category.name }}</h3>
+                  <h3 class="font-extrabold text-gray-900">{{ category.name }}</h3>
                 </div>
                 <p class="text-sm text-gray-500 mb-3">{{ category.description || 'Aucune description' }}</p>
                 <div class="flex gap-2">
                   <button
                     @click="editCategory(category)"
-                    class="flex-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
+                    class="flex-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-bold hover:bg-gray-200 transition-colors"
                   >
                     Modifier
                   </button>
                   <button
                     @click="deleteCategory(category.id)"
-                    class="px-3 py-2 bg-red-50 text-red-600 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors"
+                    class="px-3 py-2 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-colors"
                   >
                     <Trash2 class="w-4 h-4" />
                   </button>
@@ -166,18 +166,18 @@
         </div>
 
         <!-- Products -->
-        <div class="bg-white border border-gray-200 rounded-3xl overflow-hidden">
+        <div class="bg-white border border-gray-200 rounded-[34px] overflow-hidden">
           <div class="p-6 border-b border-gray-100">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center">
+                <div class="w-12 h-12 rounded-[34px] bg-orange-50 flex items-center justify-center">
                   <UtensilsCrossed class="w-6 h-6 text-orange-500" />
                 </div>
-                <h2 class="text-xl font-semibold text-gray-900">Produits ({{ products.length }})</h2>
+                <h2 class="text-xl font-extrabold text-gray-900">Produits ({{ products.length }})</h2>
               </div>
               <button
                 @click="openProductModal"
-                class="px-4 py-2 bg-black text-white rounded-2xl text-sm font-semibold hover:bg-gray-800 transition-colors"
+                class="px-4 py-2 bg-black text-white rounded-full text-sm font-extrabold hover:bg-gray-800 transition-colors"
               >
                 <Plus class="w-4 h-4 inline mr-2" />
                 Ajouter
@@ -193,26 +193,26 @@
               <div 
                 v-for="product in products" 
                 :key="product.id"
-                class="p-4 border border-gray-200 rounded-2xl hover:border-gray-300 transition-colors"
+                class="p-4 border border-gray-200 rounded-[34px] hover:border-gray-300 transition-colors"
               >
                 <div class="flex items-center gap-3 mb-2">
-                  <div class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center">
+                  <div class="w-8 h-8 rounded-[21px] bg-gray-100 flex items-center justify-center">
                     <UtensilsCrossed class="w-4 h-4 text-gray-500" />
                   </div>
-                  <h3 class="font-semibold text-gray-900">{{ product.name }}</h3>
+                  <h3 class="font-extrabold text-gray-900">{{ product.name }}</h3>
                 </div>
                 <p class="text-sm text-gray-500 mb-2">{{ product.description || 'Aucune description' }}</p>
                 <p class="text-lg font-bold text-gray-900 mb-3">{{ formatPrice(product.price) }}</p>
                 <div class="flex gap-2">
                   <button
                     @click="editProduct(product)"
-                    class="flex-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
+                    class="flex-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-bold hover:bg-gray-200 transition-colors"
                   >
                     Modifier
                   </button>
                   <button
                     @click="deleteProduct(product.id)"
-                    class="px-3 py-2 bg-red-50 text-red-600 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors"
+                    class="px-3 py-2 bg-red-50 text-red-600 rounded-full text-sm font-bold hover:bg-red-100 transition-colors"
                   >
                     <Trash2 class="w-4 h-4" />
                   </button>
@@ -227,7 +227,7 @@
           <button
             @click="saveChanges"
             :disabled="loading"
-            class="flex-1 px-6 py-3 bg-black text-white rounded-2xl font-semibold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+            class="flex-1 px-6 py-3 bg-black text-white rounded-full font-extrabold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
           >
             <span v-if="loading" class="flex items-center justify-center gap-2">
               <Loader2 class="w-4 h-4 animate-spin" />
@@ -238,7 +238,7 @@
           
           <button
             @click="resetForm"
-            class="px-6 py-3 bg-gray-100 text-gray-700 rounded-2xl font-semibold hover:bg-gray-200 transition-all duration-200"
+            class="px-6 py-3 bg-gray-100 text-gray-700 rounded-full font-extrabold hover:bg-gray-200 transition-all duration-200"
           >
             Réinitialiser
           </button>
@@ -250,7 +250,7 @@
         <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <Store class="w-12 h-12 text-gray-400" />
         </div>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucun établissement sélectionné</h3>
+        <h3 class="text-xl font-extrabold text-gray-900 mb-2">Aucun établissement sélectionné</h3>
         <p class="text-gray-600">Sélectionnez un établissement pour voir ses informations</p>
       </div>
     </div>

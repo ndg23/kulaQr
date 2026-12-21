@@ -26,7 +26,7 @@
         </button>
       </div>
 
-      <p v-if="!filteredOrders.length" class="py-[89px] text-center text-gray-500 font-semibold">Aucune commande</p>
+      <p v-if="!filteredOrders.length" class="py-[89px] text-center text-gray-500 font-extrabold">Aucune commande</p>
 
       <!-- Liste des commandes - Design épuré et responsive -->
       <div class="space-y-4">
@@ -34,11 +34,11 @@
         <div
           v-for="order in filteredOrders"
           :key="order.id"
-          class="bg-white border border-gray-200 rounded-3xl p-5 hover:border-blue-300 transition-all cursor-pointer active:scale-[0.98]"
+          class="bg-white border border-gray-200 rounded-[34px] p-5 hover:border-blue-300 transition-all cursor-pointer active:scale-[0.98]"
         >
           <div class="flex items-start gap-4">
             <!-- Order Avatar/Number -->
-            <div class="w-14 h-14 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-lg font-bold flex-shrink-0">
+            <div class="w-14 h-14 bg-blue-500 rounded-full flex items-center justify-center text-white text-lg font-bold flex-shrink-0">
               {{ order.table_number }}
             </div>
 
@@ -51,7 +51,7 @@
                 </h3>
                 <span
                   :class="[
-                    'px-3 py-1 rounded-full text-xs font-semibold',
+                    'px-3 py-1 rounded-full text-xs font-extrabold',
                     getStatusClass(order.status)
                   ]"
                 >
@@ -64,7 +64,7 @@
                 <span>📍 Table {{ order.table_number }}</span>
                 <span>•</span>
                 <span>🕐 {{ formatTime(order.created_at) }}</span>
-                <span v-if="order.staff" class="flex items-center gap-1 text-blue-600 font-semibold">
+                <span v-if="order.staff" class="flex items-center gap-1 text-blue-600 font-extrabold">
                   <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
                   </svg>
@@ -80,16 +80,16 @@
                   class="flex items-center justify-between text-sm"
                 >
                   <div class="flex items-center gap-2 flex-1 min-w-0">
-                    <span class="font-medium text-gray-400 w-6">{{ item.quantity }}×</span>
+                    <span class="font-bold text-gray-400 w-6">{{ item.quantity }}×</span>
                     <span class="text-gray-900 truncate">{{ item.name }}</span>
                   </div>
-                  <span class="font-medium text-gray-900 ml-2">
+                  <span class="font-bold text-gray-900 ml-2">
                     {{ formatPrice(item.unit_price * item.quantity) }}
                   </span>
                 </div>
                 <div
                   v-if="order.items.length > 2"
-                  class="text-xs text-gray-500 font-medium pl-8"
+                  class="text-xs text-gray-500 font-bold pl-8"
                 >
                   +{{ order.items.length - 2 }} autres articles
                 </div>
@@ -155,16 +155,16 @@
         </div>
       <!-- Empty State -->
       <div v-if="filteredOrders.length === 0 && !loading" class="text-center py-12 sm:py-16">
-        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-50 rounded-2xl sm:rounded-3xl flex items-center justify-center mx-auto mb-4">
+        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-50 rounded-[34px] sm:rounded-[34px] flex items-center justify-center mx-auto mb-4">
           <Receipt class="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" />
         </div>
-        <h3 class="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Aucune commande</h3>
+        <h3 class="text-lg sm:text-xl font-extrabold text-gray-900 mb-2">Aucune commande</h3>
         <p class="text-sm sm:text-base text-gray-500 mb-6 px-4">
           {{ orders.length === 0 ? 'Aucune commande n\'a encore été passée.' : 'Aucune commande ne correspond à vos critères.' }}
         </p>
         <button
           @click="openNewOrderModal"
-          class="bg-black hover:bg-gray-800 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl text-sm sm:text-base font-medium transition-colors"
+          class="bg-black hover:bg-gray-800 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-full sm:rounded-full text-sm sm:text-base font-bold transition-colors"
         >
           Créer une commande
         </button>

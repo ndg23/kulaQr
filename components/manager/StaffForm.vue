@@ -10,7 +10,7 @@
         <p class="text-sm text-gray-500 mt-1">Communiquez-lui son identifiant et ce code PIN.</p>
       </div>
 
-      <div class="rounded-3xl bg-gray-100 p-5 space-y-3">
+      <div class="rounded-[34px] bg-gray-100 p-5 space-y-3">
         <div>
           <p class="text-xs font-bold uppercase tracking-wide text-gray-500">Identifiant</p>
           <p class="text-lg font-extrabold text-gray-900 break-words">{{ createdUsername }}</p>
@@ -63,7 +63,7 @@
     </FloatLabelSelect>
 
     <!-- Code PIN : visible à la demande, régénérable -->
-    <div v-if="member" class="rounded-3xl bg-gray-100 p-4 flex items-center gap-3">
+    <div v-if="member" class="rounded-[34px] bg-gray-100 p-4 flex items-center gap-3">
       <div class="flex-1 min-w-0">
         <p class="text-xs font-bold uppercase tracking-wide text-gray-500">Code PIN</p>
         <p class="text-2xl font-black tracking-[0.3em] text-gray-900 tabular-nums">{{ showPin ? currentPin : '••••' }}</p>

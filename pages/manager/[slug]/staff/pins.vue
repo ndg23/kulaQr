@@ -8,7 +8,7 @@
       </div>
       <button
         @click="openStaffModal()"
-        class="inline-flex items-center px-4 py-2 bg-kula-500 text-white rounded-full text-sm font-medium hover:bg-kula-600 transition-colors"
+        class="inline-flex items-center px-4 py-2 bg-kula-500 text-white rounded-full text-sm font-bold hover:bg-kula-600 transition-colors"
       >
         <Plus class="w-4 h-4 mr-1.5" />
         Ajouter un membre
@@ -22,17 +22,17 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="staffMembers.length === 0" class="bg-white rounded-2xl border border-gray-100 p-12 text-center">
+    <div v-else-if="staffMembers.length === 0" class="bg-white rounded-[34px] border border-gray-100 p-12 text-center">
       <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-kula-50 flex items-center justify-center">
         <Users class="w-8 h-8 text-kula-500" />
       </div>
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun membre du personnel</h3>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Aucun membre du personnel</h3>
       <p class="text-gray-500 mb-6 max-w-md mx-auto">
         Vous n'avez pas encore ajouté de membres à votre équipe. Commencez par ajouter votre premier membre.
       </p>
       <button
         @click="openStaffModal()"
-        class="inline-flex items-center px-4 py-2 bg-kula-500 text-white rounded-full text-sm font-medium hover:bg-kula-600 transition-colors"
+        class="inline-flex items-center px-4 py-2 bg-kula-500 text-white rounded-full text-sm font-bold hover:bg-kula-600 transition-colors"
       >
         <Plus class="w-4 h-4 mr-1.5" />
         Ajouter un membre
@@ -40,28 +40,28 @@
     </div>
 
     <!-- Staff List -->
-    <div v-else class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div v-else class="bg-white rounded-[34px] border border-gray-100 overflow-hidden">
       <div class="p-6 border-b border-gray-100">
-        <h2 class="text-lg font-semibold text-gray-900">Personnel</h2>
+        <h2 class="text-lg font-extrabold text-gray-900">Personnel</h2>
       </div>
       
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Nom
               </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Rôle
               </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 PIN
               </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Statut
               </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Créé le
               </th>
               <th scope="col" class="relative px-6 py-3">
@@ -77,14 +77,14 @@
                     <User class="h-5 w-5 text-kula-500" />
                   </div>
                   <div class="ml-4">
-                    <div class="text-sm font-medium text-gray-900">
+                    <div class="text-sm font-bold text-gray-900">
                       {{ staff.username }}
                     </div>
                   </div>
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-medium rounded-full" 
+                <span class="px-2 inline-flex text-xs leading-5 font-bold rounded-full" 
                   :class="{
                     'bg-kula-100 text-kula-800': staff.role === 'staff',
                     'bg-blue-100 text-blue-800': staff.role === 'waiter',
@@ -106,7 +106,7 @@
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-medium rounded-full" 
+                <span class="px-2 inline-flex text-xs leading-5 font-bold rounded-full" 
                   :class="staff.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'">
                   {{ staff.is_active ? 'Actif' : 'Inactif' }}
                 </span>
@@ -114,7 +114,7 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {{ formatDate(staff.created_at) }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-bold">
                 <div class="flex items-center justify-end space-x-2">
                   <button
                     @click="editStaff(staff)"

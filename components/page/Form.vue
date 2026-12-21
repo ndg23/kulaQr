@@ -18,7 +18,7 @@
     <!-- Chargement de l'enregistrement à modifier -->
     <div v-if="loadingData" class="rounded-[2rem] bg-white border border-gray-200 p-10 flex items-center justify-center gap-3">
       <div class="animate-spin rounded-full h-6 w-6 border-2 border-gray-400 border-t-transparent" />
-      <span class="text-sm font-medium text-gray-600">Chargement...</span>
+      <span class="text-sm font-bold text-gray-600">Chargement...</span>
     </div>
 
     <!-- Enregistrement introuvable -->
@@ -36,7 +36,7 @@
     >
       <slot />
 
-      <div v-if="error" class="rounded-3xl bg-red-50 text-red-700 px-5 py-4 text-sm font-semibold flex items-start gap-3" role="alert">
+      <div v-if="error" class="rounded-[34px] bg-red-50 text-red-700 px-5 py-4 text-sm font-extrabold flex items-start gap-3" role="alert">
         <AlertCircle class="w-5 h-5 flex-shrink-0 mt-0.5" />
         <span class="break-words min-w-0">{{ error }}</span>
       </div>

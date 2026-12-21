@@ -17,7 +17,7 @@
         </div>
         <div class="flex items-center gap-3">
           <span 
-            class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium"
+            class="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold"
             :class="{
               'bg-green-100 text-green-700': restaurant.status === 'active',
               'bg-red-100 text-red-700': restaurant.status === 'inactive'
@@ -35,7 +35,7 @@
           <button
             @click="saveChanges"
             :disabled="loading"
-            class="px-6 py-2 bg-black text-white rounded-full font-medium hover:bg-gray-800 transition-all shadow-sm hover:shadow-md disabled:opacity-50"
+            class="px-6 py-2 bg-black text-white rounded-full font-bold hover:bg-gray-800 transition-all disabled:opacity-50"
           >
             <Save class="w-4 h-4 inline mr-2" />
             Enregistrer
@@ -45,46 +45,46 @@
 
       <!-- Stats Grid -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white p-6 rounded-2xl border border-gray-100">
+        <div class="bg-white p-6 rounded-[34px] border border-gray-100">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm text-gray-500">Produits</p>
               <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ stats.totalProducts }}</h3>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-[21px] bg-blue-50 flex items-center justify-center">
               <UtensilsCrossed class="w-6 h-6 text-blue-500" />
             </div>
           </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-100">
+        <div class="bg-white p-6 rounded-[34px] border border-gray-100">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm text-gray-500">Catégories</p>
               <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ stats.totalCategories }}</h3>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-[21px] bg-purple-50 flex items-center justify-center">
               <Layers class="w-6 h-6 text-purple-500" />
             </div>
           </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-100">
+        <div class="bg-white p-6 rounded-[34px] border border-gray-100">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm text-gray-500">Commandes</p>
               <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ stats.totalOrders }}</h3>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-[21px] bg-green-50 flex items-center justify-center">
               <ShoppingBag class="w-6 h-6 text-green-500" />
             </div>
           </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-100">
+        <div class="bg-white p-6 rounded-[34px] border border-gray-100">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm text-gray-500">Revenu</p>
               <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ formatPrice(stats.totalRevenue) }}</h3>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-[21px] bg-orange-50 flex items-center justify-center">
               <DollarSign class="w-6 h-6 text-orange-500" />
             </div>
           </div>
@@ -93,14 +93,14 @@
     </div>
 
     <!-- Tabs -->
-    <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    <div class="bg-white rounded-[34px] border border-gray-100 overflow-hidden">
       <div class="border-b border-gray-100">
         <nav class="flex space-x-8 px-6" aria-label="Tabs">
           <button
             v-for="tab in tabs"
             :key="tab.id"
             @click="activeTab = tab.id"
-            class="py-4 px-1 border-b-2 font-medium text-sm transition-colors"
+            class="py-4 px-1 border-b-2 font-bold text-sm transition-colors"
             :class="[
               activeTab === tab.id
                 ? 'border-black text-black'
@@ -158,8 +158,8 @@
           </div>
 
           <!-- Owner Info -->
-          <div class="mt-8 p-6 bg-gray-50 rounded-2xl">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+          <div class="mt-8 p-6 bg-gray-50 rounded-[34px]">
+            <h3 class="text-lg font-extrabold text-gray-900 mb-4 flex items-center">
               <User class="w-5 h-5 mr-2" />
               Propriétaire
             </h3>
@@ -168,7 +168,7 @@
                 <User class="w-6 h-6 text-gray-400" />
               </div>
               <div>
-                <div class="font-medium text-gray-900">{{ restaurant.owner }}</div>
+                <div class="font-bold text-gray-900">{{ restaurant.owner }}</div>
                 <div class="text-sm text-gray-500">{{ restaurant.ownerEmail }}</div>
               </div>
             </div>
@@ -201,12 +201,12 @@
             <!-- Product Name with Image -->
             <template #cell-name="{ item }">
               <div class="flex items-center space-x-3 max-w-[300px]">
-                <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <div class="w-12 h-12 rounded-[21px] bg-gray-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
                   <img v-if="item.image_url" :src="item.image_url" :alt="item.name" class="w-full h-full object-cover" />
                   <UtensilsCrossed v-else class="w-6 h-6 text-gray-400" />
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="font-medium text-gray-900 truncate">{{ item.name }}</div>
+                  <div class="font-bold text-gray-900 truncate">{{ item.name }}</div>
                   <div class="text-sm text-gray-500 truncate">{{ item.category_name }}</div>
                 </div>
               </div>
@@ -214,13 +214,13 @@
 
             <!-- Price -->
             <template #cell-price="{ item }">
-              <div class="font-semibold text-gray-900">{{ formatPrice(item.price) }}</div>
+              <div class="font-extrabold text-gray-900">{{ formatPrice(item.price) }}</div>
             </template>
 
             <!-- Availability -->
             <template #cell-is_available="{ item }">
               <span
-                class="px-3 py-1 rounded-full text-xs font-medium inline-flex items-center whitespace-nowrap"
+                class="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center whitespace-nowrap"
                 :class="item.is_available ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'"
               >
                 <div 
@@ -236,14 +236,14 @@
               <div class="flex items-center gap-2">
                 <button
                   @click="editProduct(item)"
-                  class="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                  class="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors"
                   title="Modifier"
                 >
                   <Edit2 class="w-4 h-4" />
                 </button>
                 <button
                   @click="toggleProductAvailability(item)"
-                  class="p-2 text-gray-600 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                  class="p-2 text-gray-600 hover:text-orange-600 hover:bg-orange-50 rounded-full transition-colors"
                   :title="item.is_available ? 'Marquer indisponible' : 'Marquer disponible'"
                 >
                   <EyeOff v-if="item.is_available" class="w-4 h-4" />
@@ -251,7 +251,7 @@
                 </button>
                 <button
                   @click="deleteProduct(item.id)"
-                  class="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  class="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
                   title="Supprimer"
                 >
                   <Trash2 class="w-4 h-4" />
@@ -265,9 +265,9 @@
         <div v-if="activeTab === 'settings'" class="max-w-2xl">
           <div class="space-y-6">
             <!-- Status Toggle -->
-            <div class="flex items-center justify-between p-6 bg-gray-50 rounded-2xl">
+            <div class="flex items-center justify-between p-6 bg-gray-50 rounded-[34px]">
               <div>
-                <h3 class="font-semibold text-gray-900">Statut de l'établissement</h3>
+                <h3 class="font-extrabold text-gray-900">Statut de l'établissement</h3>
                 <p class="text-sm text-gray-500 mt-1">Activer ou désactiver cet établissement</p>
               </div>
               <button
@@ -279,7 +279,7 @@
               >
                 <span
                   :class="[
-                    'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+                    'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white ring-0 transition duration-200 ease-in-out',
                     restaurant.is_active ? 'translate-x-5' : 'translate-x-0'
                   ]"
                 />
@@ -287,14 +287,14 @@
             </div>
 
             <!-- Danger Zone -->
-            <div class="border-2 border-red-200 rounded-2xl p-6">
-              <h3 class="font-semibold text-red-900 mb-2">Zone de danger</h3>
+            <div class="border-2 border-red-200 rounded-[34px] p-6">
+              <h3 class="font-extrabold text-red-900 mb-2">Zone de danger</h3>
               <p class="text-sm text-gray-600 mb-4">
                 La suppression de cet établissement est irréversible. Toutes les données associées seront perdues.
               </p>
               <button
                 @click="deleteRestaurant"
-                class="px-6 py-2 bg-red-500 text-white rounded-full font-medium hover:bg-red-600 transition-all shadow-sm hover:shadow-md"
+                class="px-6 py-2 bg-red-500 text-white rounded-full font-bold hover:bg-red-600 transition-all"
               >
                 <Trash2 class="w-4 h-4 inline mr-2" />
                 Supprimer l'établissement

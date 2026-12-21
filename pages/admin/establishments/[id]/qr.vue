@@ -19,7 +19,7 @@
           :size="240"
           level="H"
           :margin="2"
-          class="rounded-2xl overflow-hidden"
+          class="rounded-[34px] overflow-hidden"
           :dotsOptions="{ type: 'square', color: '#000000' }"
           :cornersSquareOptions="{ type: 'square', color: '#000000' }"
           :cornersDotOptions="{ type: 'square', color: '#000000' }"

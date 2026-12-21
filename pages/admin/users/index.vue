@@ -34,13 +34,13 @@
         <template #cell-full_name="{ item }">
           <div class="flex items-center space-x-3 min-w-[200px]">
             <div 
-              class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0"
+              class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
               :class="`bg-${getUserColor(item.id)}-500`"
             >
               {{ getUserInitials(item.full_name) }}
             </div>
             <div class="min-w-0 flex-1">
-              <div class="font-medium text-gray-900 truncate">{{ item.full_name }}</div>
+              <div class="font-bold text-gray-900 truncate">{{ item.full_name }}</div>
               <div class="text-xs text-gray-500 truncate">{{ item.email }}</div>
             </div>
           </div>
@@ -49,7 +49,7 @@
         <!-- Role Column -->
         <template #cell-role="{ item }">
           <span
-            class="px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap"
+            class="px-2 py-1 rounded-[21px] text-xs font-bold whitespace-nowrap"
             :class="getRoleBadgeClass(item.role)"
           >
             {{ formatRole(item.role) }}
@@ -59,7 +59,7 @@
         <!-- Subscription Column -->
         <template #cell-subscription_tier="{ item }">
           <span
-            class="px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap"
+            class="px-2 py-1 rounded-[21px] text-xs font-bold whitespace-nowrap"
             :class="getSubscriptionBadgeClass(item.subscription_tier)"
           >
             {{ formatSubscriptionTier(item.subscription_tier) }}
@@ -69,7 +69,7 @@
         <!-- Status Column -->
         <template #cell-is_active="{ item }">
           <span
-            class="px-2 py-1 rounded-md text-xs font-medium inline-flex items-center whitespace-nowrap"
+            class="px-2 py-1 rounded-[21px] text-xs font-bold inline-flex items-center whitespace-nowrap"
             :class="item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
           >
             <div 

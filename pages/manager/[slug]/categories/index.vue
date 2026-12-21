@@ -16,11 +16,11 @@
 
     <main>
       <!-- Filters -->
-      <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+      <div class="bg-white rounded-[21px] p-6 border border-gray-100 mb-6">
         <div class="flex flex-wrap gap-4 items-center">
           <div class="flex items-center gap-2">
             <Search class="w-5 h-5 text-gray-400" />
-            <span class="text-sm font-medium text-gray-700">Rechercher:</span>
+            <span class="text-sm font-bold text-gray-700">Rechercher:</span>
           </div>
 
           <div class="relative flex-1 max-w-sm">
@@ -29,7 +29,7 @@
               v-model="searchQuery"
               type="text"
               placeholder="Rechercher une catégorie..."
-              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
         </div>
@@ -48,10 +48,10 @@
 
         <!-- Empty State -->
         <div v-else-if="filteredCategories.length === 0" class="col-span-full text-center py-16">
-          <div class="w-16 h-16 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
+          <div class="w-16 h-16 bg-gray-50 rounded-[34px] flex items-center justify-center mx-auto mb-4">
             <UtensilsCrossed class="w-8 h-8 text-gray-400" />
           </div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-2">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-2">
             {{ categories.length === 0 ? 'Commencez votre menu' : 'Aucune catégorie trouvée' }}
           </h3>
           <p class="text-gray-500 mb-6">
@@ -63,7 +63,7 @@
           <button
             v-if="categories.length === 0"
             @click="openCategoryModal"
-            class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-medium transition-colors"
+            class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-bold transition-colors"
           >
             Créer votre première catégorie
           </button>
@@ -74,7 +74,7 @@
   <div
     v-for="category in filteredCategories"
     :key="category.id"
-    class="bg-white rounded-2xl shadow-sm- border border-gray-100 overflow-hidden hover:shadow-xs transition-all duration-300 group relative"
+    class="bg-white rounded-[34px] shadow-sm- border border-gray-100 overflow-hidden hover:shadow-xs transition-all duration-300 group relative"
   >
     <!-- Category Image -->
     <div class="relative aspect-[4/3] overflow-hidden bg-white">
@@ -93,7 +93,7 @@
         v-else
         class="absolute inset-0 flex items-center justify-center"
       >
-        <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl flex items-center justify-center shadow-sm">
+        <div class="w-16 h-16 bg-blue-100 rounded-[34px] flex items-center justify-center">
           <component
             :is="getCategoryIcon(category)"
             class="w-8 h-8 text-blue-600"
@@ -113,7 +113,7 @@
       <div class="absolute top-3 right-3">
         <button
           @click="editCategory(category)"
-          class="w-10 h-10 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center border border-gray-200 hover:shadow-xl transition-all duration-200 hover:scale-105 z-10"
+          class="w-10 h-10 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center border border-gray-200 hover:ring-1 ring-gray-200 transition-all duration-200 hover:scale-105 z-10"
         >
           <Edit2 class="w-5 h-5 text-gray-700" />
         </button>
@@ -124,7 +124,7 @@
     <div class="p-4">
       <div class="flex items-start justify-between mb-2">
         <div class="flex-1">
-          <h3 class="font-semibold text-gray-900 text-lg leading-tight mb-1">
+          <h3 class="font-extrabold text-gray-900 text-lg leading-tight mb-1">
             {{ category.name }}
           </h3>
           <p class="text-sm text-gray-500">
