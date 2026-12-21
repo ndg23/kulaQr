@@ -343,7 +343,6 @@ const currentOrderId = ref<string | null>(null)
 const showOrderSummary = ref(false)
 const tableInfo = ref<any>(null)
 
-let orderSubscription: any = null
 const cameraInput = ref<HTMLInputElement | null>(null)
 
 // Computed - Décodage du numéro de table (ID de la table)
@@ -668,19 +667,16 @@ const handleOrderUpdate = (payload: any) => {
   }
 }
 
-const stopOrderUpdates = () => {
-  if (orderSubscription) clearInterval(orderSubscription)
-  orderSubscription = null
-}
+const live = useLiveOrders()
+const stopOrderUpdates = () => live.stop()
 
 const subscribeToOrderUpdates = (orderId: string) => {
-  stopOrderUpdates()
-  orderSubscription = setInterval(async () => {
+  live.listen(`order:${orderId}`, async () => {
     const { data: status } = await (supabase as any).rpc('client_order_status', { p_order_id: orderId })
     if (!status || status === orderStatus.value || currentOrderId.value !== orderId) return
     if (status === 'completed' || status === 'cancelled') stopOrderUpdates()
     handleOrderUpdate({ new: { status } })
-  }, 5000)
+  })
 }
 
 const placeOrder = async () => {

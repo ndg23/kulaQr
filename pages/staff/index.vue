@@ -369,15 +369,12 @@ const formatRelativeTime = (dateString: string) => {
   return `il y a ${Math.floor(diffInDays / 365)} an`
 }
 
-// Le personnel n'a pas de compte Supabase : on recharge à intervalle régulier
-let poll: ReturnType<typeof setInterval> | null = null
+const live = useLiveOrders()
 
-const setupPolling = () => {
-  poll = setInterval(async () => {
-    const known = new Set(orders.value.map(order => order.id))
-    await loadOrders()
-    if (orders.value.some(order => !known.has(order.id))) playNotificationSound()
-  }, 10000)
+const reloadOnChange = async () => {
+  const known = new Set(orders.value.map(order => order.id))
+  await loadOrders()
+  if (orders.value.some(order => !known.has(order.id))) playNotificationSound()
 }
 
 const playNotificationSound = () => {
@@ -396,12 +393,9 @@ onMounted(async () => {
   role.value = currentStaff.role
   await loadEstablishment()
   await loadOrders()
-  setupPolling()
+  live.listen(`orders:${establishment.value!.id}`, reloadOnChange)
 })
 
-onUnmounted(() => {
-  if (poll) clearInterval(poll)
-})
 
 definePageMeta({
   layout: 'staff',

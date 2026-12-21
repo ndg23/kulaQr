@@ -71,4 +71,32 @@ REVOKE EXECUTE ON FUNCTION public.order_accepts_items(UUID), public.client_order
 GRANT EXECUTE ON FUNCTION public.order_accepts_items(UUID), public.client_order_status(UUID),
     public.client_cancel_order(UUID), public.staff_orders(UUID, UUID) TO anon, authenticated;
 
+-- Temps réel : la base signale qu'une commande a changé, sans diffuser son contenu.
+-- L'application relit ensuite les données avec ses propres droits.
+CREATE OR REPLACE FUNCTION public.broadcast_order_change()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+    v_order_id UUID;
+    v_est_id UUID;
+BEGIN
+    IF TG_TABLE_NAME = 'orders' THEN
+        v_order_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.id ELSE NEW.id END;
+        v_est_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.establishment_id ELSE NEW.establishment_id END;
+    ELSE
+        SELECT id, establishment_id INTO v_order_id, v_est_id FROM orders WHERE id = NEW.order_id;
+    END IF;
+
+    PERFORM realtime.send('{}'::jsonb, 'change', 'orders:' || v_est_id, FALSE);
+    PERFORM realtime.send('{}'::jsonb, 'change', 'order:' || v_order_id, FALSE);
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS orders_broadcast ON orders;
+CREATE TRIGGER orders_broadcast AFTER INSERT OR UPDATE OR DELETE ON orders
+    FOR EACH ROW EXECUTE FUNCTION public.broadcast_order_change();
+DROP TRIGGER IF EXISTS order_items_broadcast ON order_items;
+CREATE TRIGGER order_items_broadcast AFTER INSERT ON order_items
+    FOR EACH ROW EXECUTE FUNCTION public.broadcast_order_change();
+
 COMMIT;

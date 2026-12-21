@@ -22,7 +22,8 @@
 ### [Non publié]
 
 #### ✨ Tableau de bord
-- Entrée « Tableau » dans le menu gérant : chiffres du jour et dernières commandes
+- Entrée « Tableau » dans le menu gérant : accueil conservé, avec la liste détaillée des dernières commandes
+- Commandes en temps réel (broadcast) pour le gérant, le personnel et le client
 
 #### 🔒 Sécurité
 - Les commandes ne sont plus lisibles ni annulables par tous avec la clé publique (exécuter `bdd/migration_securite_commandes.sql`)
