@@ -29,176 +29,55 @@
     </div> -->
 
     <main>
-      <!-- Stats Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-        <div
-          v-for="stat in quickStats"
-          :key="stat.name"
-          class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
-        >
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center">
-              <component :is="stat.icon" class="w-6 h-6 text-gray-600" />
-            </div>
-            <div>
-              <p class="text-2xl font-bold text-gray-900">{{ stat.value }}</p>
-              <p class="text-sm text-gray-500 mt-1">{{ stat.name }}</p>
-            </div>
-          </div>
-        </div>
+      <div class="flex flex-col sm:flex-row gap-[13px] mb-[21px]">
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Rechercher un produit"
+          class="flex-1 min-w-0 h-[55px] px-[21px] rounded-full border border-gray-200 focus:border-gray-900 focus:outline-none"
+          @input="handleSearch"
+        />
+        <select v-model="activeCategory" aria-label="Catégorie" class="h-[55px] px-[21px] rounded-full border border-gray-200 bg-white">
+          <option value="all">Toutes les catégories</option>
+          <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
+        </select>
       </div>
 
-      <!-- Filters -->
-      <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
-        <div class="flex flex-wrap gap-4 items-center">
-          <div class="flex items-center gap-2">
-            <List class="w-5 h-5 text-gray-400" />
-            <span class="text-sm font-medium text-gray-700">Filtrer par:</span>
-          </div>
+      <p v-if="loading" class="py-[89px] text-center text-gray-500">Chargement...</p>
+      <p v-else-if="!filteredProducts.length" class="py-[89px] text-center text-gray-500 font-semibold">Aucun produit</p>
 
-          <select
-            v-model="activeCategory"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="all">Toutes les catégories</option>
-            <option
-              v-for="category in categories"
-              :key="category.id"
-              :value="category.id"
-            >
-              {{ category.name }}
-            </option>
-          </select>
-
-          <div class="relative flex-1 max-w-sm">
-            <Search class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              v-model="search"
-              type="text"
-              placeholder="Rechercher un produit..."
-              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              @input="handleSearch"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Products Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <!-- Loading State -->
-        <div v-if="loading" class="col-span-full flex flex-col items-center justify-center py-20">
-          <div class="w-16 h-16 relative">
-            <div class="w-16 h-16 bg-gray-100 rounded-full animate-pulse"></div>
-            <div class="w-8 h-8 text-gray-400 animate-spin absolute inset-0 m-auto" />
-          </div>
-          <p class="text-sm text-gray-500 mt-4">Chargement...</p>
-        </div>
-
-        <!-- Empty State -->
-        <div v-else-if="filteredProducts.length === 0" class="col-span-full text-center py-16">
-          <div class="w-16 h-16 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
-            <Search class="w-8 h-8 text-gray-400" />
-          </div>
-          <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucun produit trouvé</h3>
-          <p class="text-gray-500 mb-6">
-            {{ search ? "Aucun produit ne correspond à votre recherche." : "Aucun produit dans cette catégorie." }}
-          </p>
-          <button
-            @click="openAddProduct"
-            class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-colors shadow-sm hover:shadow-md"
-          >
-            Ajouter un produit
+      <ul v-else class="divide-y divide-gray-100 rounded-[34px] border border-gray-200">
+        <li v-for="product in filteredProducts" :key="product.id" class="flex items-center gap-[13px] p-[13px]">
+          <button type="button" class="flex-1 min-w-0 text-left" @click="editProduct(product)">
+            <span class="block font-extrabold truncate" :class="product.is_available ? 'text-gray-900' : 'text-gray-400'">{{ product.name }}</span>
+            <span class="block text-sm text-gray-500 truncate">
+              {{ formatPrice(product.price) }} · {{ product.is_available ? getCategoryName(product.category_id) : 'Épuisé' }}
+            </span>
           </button>
-        </div>
-
-        <!-- Product Cards -->
-        <div
-          v-for="product in filteredProducts"
-          :key="product.id"
-          class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 group"
-        >
-          <!-- Product Image -->
-          <div class="relative aspect-[4/3] overflow-hidden">
-            <img
-              :src="product.image_url || '/images/product-empty.png'"
-              :alt="product.name"
-              class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="product.is_available"
+            :aria-label="`Disponibilité de ${product.name}`"
+            class="relative inline-flex h-[31px] w-[51px] flex-shrink-0 items-center rounded-full transition-colors"
+            :class="product.is_available ? 'bg-green-500' : 'bg-gray-300'"
+            @click="updateAvailability(product, !product.is_available)"
+          >
+            <span
+              class="inline-block h-[27px] w-[27px] rounded-full bg-white shadow transition-transform"
+              :class="product.is_available ? 'translate-x-[22px]' : 'translate-x-[2px]'"
             />
-  <!-- Availability Toggle -->
-  <div class="absolute top-3 right-3">
-    <button
-      :class="[
-        'relative inline-flex h-[31px] w-[51px] items-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2',
-        product.is_available ? 'bg-green-500' : 'bg-gray-300'
-      ]"
-      role="switch"
-      :aria-checked="product.is_available"
-      @click="updateAvailability(product, !product.is_available)"
-    >
-      <span
-        :class="[
-          'inline-block h-[27px] w-[27px] transform rounded-full bg-white shadow-lg transition-transform duration-200 ease-in-out',
-          product.is_available ? 'translate-x-[22px]' : 'translate-x-[2px]'
-        ]"
-      />
-    </button>
-  </div>
-            <!-- Status Badge -->
-            <div class="absolute top-3 left-3">
-              <span
-                class="px-2 py-1 text-xs font-medium rounded-full"
-                :class="product.is_available
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-gray-100 text-gray-600'"
-              >
-                {{ product.is_available ? 'Disponible' : 'Indisponible' }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Product Info -->
-          <div class="p-4">
-            <div class="flex items-start justify-between mb-2">
-              <div class="flex-1">
-                <h3 class="font-semibold text-gray-900 text-lg leading-tight mb-1">
-                  {{ product.name }}
-                </h3>
-                <p class="text-sm text-gray-500">
-                  {{ getCategoryName(product.category_id) }}
-                </p>
-              </div>
-              <div class="text-right ml-2">
-                <p class="font-bold text-lg text-gray-900">
-                  {{ formatPrice(product.price) }}
-                </p>
-              </div>
-            </div>
-
-            <!-- Product Description -->
-            <p v-if="product.description" class="text-sm text-gray-600 mb-4 line-clamp-2">
-              {{ product.description }}
-            </p>
-
-            <!-- Action Buttons -->
-            <div class="flex gap-2">
-              <button
-                @click="editProduct(product)"
-                class="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-sm font-medium transition-colors duration-200"
-              >
-                <Pencil class="w-4 h-4" />
-                Modifier
-              </button>
-              <button
-                @click="confirmDeleteProduct(product)"
-                class="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-sm font-medium transition-colors duration-200"
-              >
-                <Trash2 class="w-4 h-4" />
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+          </button>
+          <button
+            type="button"
+            :aria-label="`Supprimer ${product.name}`"
+            class="w-11 h-11 flex-shrink-0 rounded-full flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-gray-100"
+            @click="confirmDeleteProduct(product)"
+          >
+            <Trash2 class="w-5 h-5" />
+          </button>
+        </li>
+      </ul>
     </main>
 
       </div>
@@ -206,13 +85,10 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import {
-  Plus, UtensilsCrossed, Store, TrendingUp, Search, Pencil, List, Menu as MenuIcon, Trash2
-} from 'lucide-vue-next'
+import { Plus, Menu as MenuIcon, Trash2 } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { useEstablishment } from '~/composables/useEstablishment'
-import Switch from '~/components/ui/Switch.vue'
 
 const route = useRoute()
 const slug = route.params.slug
@@ -247,36 +123,6 @@ const filteredProducts = computed(() => {
   }
 
   return filtered
-})
-
-// Quick stats
-const quickStats = computed(() => {
-  const avgPrice = products.value.length
-    ? products.value.reduce((sum: any, p: any) => sum + p.price, 0) / products.value.length
-    : 0
-
-  return [
-    {
-      name: 'Produits',
-      value: products.value.length,
-      icon: UtensilsCrossed
-    },
-    {
-      name: 'Catégories',
-      value: categories.value.length,
-      icon: List
-    },
-    {
-      name: 'Actifs',
-      value: products.value.filter((p: any) => p.is_available).length,
-      icon: Store
-    },
-    {
-      name: 'Prix moyen',
-      value: avgPrice > 0 ? formatPrice(avgPrice) : '0 F CFA',
-      icon: TrendingUp
-    }
-  ]
 })
 
 // Methods

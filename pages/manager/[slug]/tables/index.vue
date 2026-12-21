@@ -33,6 +33,15 @@
           </button>
           
           <button
+            v-if="tables.length"
+            @click="printAll"
+            :disabled="printing"
+            class="px-6 py-3 bg-gray-100 text-gray-900 rounded-full font-semibold hover:bg-gray-200 disabled:opacity-50"
+          >
+            {{ printing ? 'Préparation...' : 'Imprimer tous les QR' }}
+          </button>
+
+          <button
             @click="openTableModal"
             class="px-6 py-3 bg-black text-white rounded-2xl font-semibold hover:bg-gray-800 transition-colors flex items-center gap-2"
           >
@@ -103,12 +112,6 @@
           </div>
         </div>
 
-        <!-- Table Info -->
-                       <QrCode v-if="table.qr_code_url" 
-
-                class="block w-[200px] h-[200px] object-contain mx-auto mb-4 text-[#f919000]"
-              />
-              <QrCode v-else class="w-16 h-16 text-gray-300 mx-auto mb-4" />
         <p class="text-gray-500 text-sm mb-6 leading-relaxed h-16 overflow-hidden">
           <strong v-if="table.location_description || table.section_name || table.floor_level">📍 Localisation:</strong>
           <span v-if="table.location_description">{{ table.location_description }}</span>
@@ -241,7 +244,7 @@ const openTableModal = () => navigateTo(`/manager/${establishment.value?.id}/tab
 
 const editTable = (table: any) => navigateTo(`/manager/${establishment.value?.id}/tables/${table.id}/edit`)
 
-const generateQrCode = async (table: any) => {
+const generateQrCode = async (table: any, silent = false) => {
   if (!establishment.value) return
 
   try {
@@ -271,7 +274,7 @@ const generateQrCode = async (table: any) => {
       tables.value[index].qr_code_generated = true
     }
     
-    showToast.success('QR Code généré', `QR code généré pour la table ${table.table_number ?? table.number}`)
+    if (!silent) showToast.success('QR Code généré', `QR code généré pour la table ${table.table_number ?? table.number}`)
   } catch (err) {
     console.error('Error generating QR code:', err)
     showToast.error('Erreur', 'Impossible de générer le QR code')
@@ -303,6 +306,39 @@ const deleteTable = async (tableId: string) => {
 const downloadQrCodes = (table: any) => navigateTo(`/manager/${establishment.value?.id}/tables/${table.id}/qr`)
 
 const showQrCodeCard = (table: any) => navigateTo(`/manager/${establishment.value?.id}/tables/${table.id}/qr`)
+
+const printing = ref(false)
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+
+const printAll = async () => {
+  const win = window.open('', '_blank')
+  if (!win) return showToast.error('Impression', 'Veuillez autoriser les popups')
+  printing.value = true
+  try {
+    const QRCode = (await import('qrcode')).default
+    const sorted = [...tables.value].sort((a, b) => Number(a.table_number) - Number(b.table_number))
+    const cards: string[] = []
+    for (const table of sorted) {
+      if (!table.qr_code_url) await generateQrCode(table, true)
+      const url = tables.value.find(t => t.id === table.id)?.qr_code_url
+      if (!url) throw new Error('QR manquant')
+      const image = await QRCode.toDataURL(url, { width: 600, margin: 1 })
+      cards.push(`<section><h1>Table ${escapeHtml(String(table.table_number))}</h1><img src="${image}"><p>Scannez pour commander</p></section>`)
+    }
+    const name = escapeHtml(establishment.value?.name || '')
+    win.document.write(`<!doctype html><title>QR ${name}</title><style>body{margin:0;font-family:sans-serif;display:grid;grid-template-columns:1fr 1fr}section{text-align:center;padding:13px;break-inside:avoid}img{width:6cm;height:6cm}h1{margin:0}</style><body>${cards.join('')}</body>`)
+    win.document.close()
+    win.onafterprint = () => win.close()
+    setTimeout(() => win.print(), 300)
+  } catch (err) {
+    console.error(err)
+    win.close()
+    showToast.error('Erreur', 'Impossible de préparer les QR codes')
+  } finally {
+    printing.value = false
+  }
+}
 
 // Initialize
 onMounted(async () => {

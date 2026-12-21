@@ -317,7 +317,7 @@ const handleRegister = async () => {
           full_name: form.fullName,
           role: 'owner',
           subscription_tier: 'demo', // Demo par défaut (7 jours)
-          is_active: false, // Compte inactif par défaut (activé par admin)
+          is_active: true,
           phone: getFullPhoneNumber() || null,
           subscription_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 jours de démo
         })
@@ -345,7 +345,7 @@ const handleRegister = async () => {
         type_id: form.type,
         user_id: userId,
         created_by: userId,
-        is_active: false, // Établissement inactif par défaut
+        is_active: true,
         subscription_type: 'basic',
         address: form.address || null,
         phone: getFullPhoneNumber() || null,
@@ -373,12 +373,8 @@ const handleRegister = async () => {
       }
     }
 
-    // Déconnexion immédiate pour empêcher l'accès
-    await supabase.auth.signOut()
-
-    // Afficher le message de succès et rediriger vers la page de confirmation
-    showToast.success('Compte créé !', 'Votre compte a été créé avec succès')
-    navigateTo('/auth/pending-activation?name=' + encodeURIComponent(form.fullName) + '&email=' + encodeURIComponent(form.email))
+    showToast.success('Compte créé !', 'Votre essai de 7 jours commence')
+    await navigateTo(`/manager/${(establishment as any)[0].id}`)
     return
   } catch (err) {
     console.error('❌ Erreur inscription:', err)
