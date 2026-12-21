@@ -25,7 +25,7 @@
             <textarea
               v-model="form.description"
               rows="3"
-              class="peer w-full px-5 pt-6 rounded-3xl bg-gray-50 border-2 border-gray-100 focus:border-gray-900 focus:ring-0 transition-colors"
+              class="peer w-full px-5 pt-6 rounded-[21px] bg-gray-50 border-2 border-gray-100 focus:border-gray-900 focus:ring-0 transition-colors"
               placeholder=" "
             />
             <label class="absolute left-5 top-4 text-gray-400 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:top-4 peer-focus:text-sm peer-focus:top-2 peer-focus:text-gray-900">
@@ -35,9 +35,9 @@
 
           <!-- Logo Upload -->
           <div class="space-y-2">
-            <label class="block text-sm font-medium text-gray-700">Logo</label>
+            <label class="block text-sm font-bold text-gray-700">Logo</label>
             <div class="flex items-center space-x-4">
-              <div class="relative h-24 w-24 rounded-3xl bg-gray-50 border-2 border-gray-100 overflow-hidden">
+              <div class="relative h-24 w-24 rounded-[34px] bg-gray-50 border-2 border-gray-100 overflow-hidden">
                 <img
                   v-if="imagePreview || form.image_url"
                   :src="imagePreview || form.image_url"
@@ -105,7 +105,7 @@
           <!-- Sound Notifications -->
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-medium text-gray-900">Notifications sonores</h3>
+              <h3 class="text-sm font-bold text-gray-900">Notifications sonores</h3>
               <p class="text-sm text-gray-500">Jouer un son lors de nouvelles commandes</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">

@@ -25,7 +25,7 @@
         <div class="w-12 h-12 mx-auto">
         <div class="animate-spin rounded-full h-12 w-12 border-2 border-gray-200 border-t-gray-900"></div>
         </div>
-        <p class="text-sm text-gray-500 font-medium">Chargement...</p>
+        <p class="text-sm text-gray-500 font-bold">Chargement...</p>
       </div>
     </div>
     
@@ -33,7 +33,7 @@
     <div v-else-if="!establishment" class="min-h-screen flex items-center justify-center px-4">
       <div class="max-w-sm w-full text-center space-y-6">
         <!-- Icon -->
-        <div class="w-20 h-20 mx-auto bg-gray-100 rounded-3xl flex items-center justify-center">
+        <div class="w-20 h-20 mx-auto bg-gray-100 rounded-[34px] flex items-center justify-center">
           <Store class="w-10 h-10 text-gray-400" :stroke-width="2" />
         </div>
         
@@ -50,7 +50,7 @@
         <!-- Action Button -->
         <button
           @click="navigateTo('/')"
-          class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3.5 px-6 rounded-full transition-all duration-200 active:scale-95"
+          class="w-full bg-blue-500 hover:bg-blue-600 text-white font-extrabold py-3.5 px-6 rounded-full transition-all duration-200 active:scale-95"
         >
           Retour à l'accueil
         </button>
@@ -58,7 +58,7 @@
         <!-- Help Text -->
         <p class="text-sm text-gray-500">
           Besoin d'aide ? 
-          <button class="text-blue-500 hover:text-blue-600 font-medium transition-colors">
+          <button class="text-blue-500 hover:text-blue-600 font-bold transition-colors">
             Contactez-nous
           </button>
         </p>
@@ -92,7 +92,7 @@
             class="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors active:scale-95"
           >
             <Phone class="w-4 h-4 text-gray-600" :stroke-width="2" />
-            <span class="text-sm font-medium text-gray-700">{{ formatPhone(establishment.phone) }}</span>
+            <span class="text-sm font-bold text-gray-700">{{ formatPhone(establishment.phone) }}</span>
           </a>
         </div>
       </div>
@@ -122,10 +122,10 @@
       
       <!-- Empty State -->
       <div v-else class="flex flex-col items-center justify-center py-24 px-4">
-        <div class="w-20 h-20 bg-gray-100 rounded-3xl flex items-center justify-center mb-6">
+        <div class="w-20 h-20 bg-gray-100 rounded-[34px] flex items-center justify-center mb-6">
           <UtensilsCrossed class="w-10 h-10 text-gray-400" :stroke-width="2" />
         </div>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">Pas de contenu</h3>
+        <h3 class="text-xl font-extrabold text-gray-900 mb-2">Pas de contenu</h3>
         <p class="text-base text-gray-500 text-center max-w-xs leading-relaxed">
           Cet établissement n'a pas encore ajouté de contenu.
         </p>
@@ -185,7 +185,7 @@
         @click="showStatusToast = false"
         class="fixed bottom-24 left-4 right-4 sm:left-auto sm:right-4 sm:w-auto z-50"
       >
-        <div class="bg-gray-900/95 backdrop-blur-xl text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 cursor-pointer hover:bg-gray-800 transition-colors">
+        <div class="bg-gray-900/95 backdrop-blur-xl text-white px-4 py-3 rounded-[34px] ring-1 ring-gray-200 flex items-center gap-3 cursor-pointer hover:bg-gray-800 transition-colors">
           <div 
             class="w-2 h-2 rounded-full flex-shrink-0"
             :class="{
@@ -195,7 +195,7 @@
               'bg-green-400': orderStatus === 'completed'
             }"
           ></div>
-          <span class="text-sm font-medium">{{ statusMessage }}</span>
+          <span class="text-sm font-bold">{{ statusMessage }}</span>
         </div>
       </div>
     </transition> -->
@@ -213,7 +213,7 @@
         v-if="showInvalidQrAlert"
         class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
       >
-        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden">
+        <div class="bg-white rounded-[34px] ring-1 ring-gray-200 max-w-sm w-full overflow-hidden">
           <!-- Header -->
           <div class="pt-8 pb-4 px-6 text-center">
             <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -233,7 +233,7 @@
           <div class="px-6 pb-6 space-y-3">
            <button
       @click="openCamera"
-      class="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors"
+      class="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full font-bold hover:bg-gray-800 transition-colors"
     >
       <Camera class="w-5 h-5" />
       Ouvrir Scanner
@@ -250,7 +250,7 @@
 
             <button
               @click="goHome"
-              class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-2xl transition-all duration-200 active:scale-95"
+              class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-4 rounded-full transition-all duration-200 active:scale-95"
             >
               Retour à l'accueil
             </button>
@@ -406,7 +406,7 @@ const showInvalidQrAlert = computed(() => {
   // 1. Le QR est invalide
   // 2. L'établissement est chargé
   // 3. Le chargement est terminé
-  return !isQrValid.value && !loading.value && establishment.value !== null
+  return !!route.query.q && !isQrValid.value && !loading.value && establishment.value !== null
 })
 
 const showTableBanner = computed(() => tableNumber.value !== null)

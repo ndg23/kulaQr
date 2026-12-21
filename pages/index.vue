@@ -22,7 +22,7 @@
           <div class="flex flex-col sm:flex-row items-center justify-center gap-6 mb-20">
             <NuxtLink 
               to="/auth/register"
-              class="group px-12 py-4 md:py-4 bg-gray-900 text-white rounded-full text-xl font-semibold transition-all duration-200 hover:bg-gray-800 flex items-center justify-center"
+              class="group px-12 py-4 md:py-4 bg-gray-900 text-white rounded-full text-xl font-extrabold transition-all duration-200 hover:bg-gray-800 flex items-center justify-center"
             >
               <span>Démarrer gratuitement</span>
               <ArrowRight class="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
@@ -64,7 +64,7 @@
           <div class="grid md:grid-cols-2 gap-16 lg:gap-24 items-center mb-32">
             <!-- Image -->
             <div class="relative order-2 md:order-1">
-              <div class="relative rounded-2xl overflow-hidden border border-gray-200 --shadow-lg">
+              <div class="relative rounded-[34px] overflow-hidden border border-gray-200 --shadow-lg">
                 <img 
                   src="~/assets/images/scan.png"
                   alt="Menu QR Code Demo"
@@ -101,8 +101,8 @@
           <!-- Feature cards - 3 columns minimal -->
           <div class="grid md:grid-cols-3 gap-8 bg-white">
             <!-- Feature 1 -->
-            <div class="bg-white border border-gray-200 rounded-2xl p-12 text-center hover:border-gray-900 transition-all duration-200">
-              <div class=" -bg-gray-900 rounded-xl flex items-center justify-center mb-8">
+            <div class="bg-white border border-gray-200 rounded-[34px] p-12 text-center hover:border-gray-900 transition-all duration-200">
+              <div class=" -bg-gray-900 rounded-[21px] flex items-center justify-center mb-8">
                 <QrCode class="w-14 h-14 text-gray-900 md:text-3xl  " />
               </div>
               <h3 class="text-2xl font-bold text-gray-900 mb-4">QR Code</h3>
@@ -112,8 +112,8 @@
             </div>
             
             <!-- Feature 2 -->
-            <div class="bg-white border border-gray-200 rounded-2xl p-12 text-center hover:border-gray-900 transition-all duration-200">
-              <div class=" -bg-gray-900 rounded-xl flex items-center justify-center mb-8">
+            <div class="bg-white border border-gray-200 rounded-[34px] p-12 text-center hover:border-gray-900 transition-all duration-200">
+              <div class=" -bg-gray-900 rounded-[21px] flex items-center justify-center mb-8">
                 <TrendingUp class="w-14 h-14 text-gray-900 md:text-3xl  " />
               </div>
               <h3 class="text-2xl font-bold text-gray-900 mb-4">Temps réel</h3>
@@ -123,8 +123,8 @@
             </div>
             
             <!-- Feature 3 -->
-            <div class="bg-white border border-gray-200 rounded-2xl p-12 text-center hover:border-gray-900 transition-all duration-200">
-              <div class=" rounded-xl flex items-center justify-center mb-8">
+            <div class="bg-white border border-gray-200 rounded-[34px] p-12 text-center hover:border-gray-900 transition-all duration-200">
+              <div class=" rounded-[21px] flex items-center justify-center mb-8">
                 <Shield class="w-14 h-14 text-gray-900 md:text-3xl  " />
               </div>
               <h3 class="text-2xl font-black text-gray-900 mb-4">Analytics</h3>
@@ -153,7 +153,7 @@
             <!-- Step 1 -->
             <div class="grid md:grid-cols-2 gap-16 items-center">
               <div class="order-2 md:order-1">
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-xl mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-[21px] mb-8">
                   <span class="text-3xl font-bold text-white">1</span>
                 </div>
                 <h3 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
@@ -164,7 +164,7 @@
                 </p>
               </div>
               <div class="order-1 md:order-2">
-                <div class="relative rounded-2xl overflow-hidden border border-gray-200 --shadow-lg">
+                <div class="relative rounded-[34px] overflow-hidden border border-gray-200 --shadow-lg">
                   <img 
                     src="~/assets/images/flyer1.png"
                     alt="Créer votre menu"
@@ -177,7 +177,7 @@
             <!-- Step 2 -->
             <div class="grid md:grid-cols-2 gap-16 items-center">
               <div>
-                <div class="relative rounded-2xl overflow-hidden border border-gray-200 --shadow-lg">
+                <div class="relative rounded-[34px] overflow-hidden border border-gray-200 --shadow-lg">
                   <img 
                     src="~/assets/images/scan.png"
                     alt="Générer QR codes"
@@ -186,7 +186,7 @@
                 </div>
               </div>
               <div>
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-xl mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-[21px] mb-8">
                   <span class="text-3xl font-bold text-white">2</span>
                 </div>
                 <h3 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
@@ -201,7 +201,7 @@
             <!-- Step 3 -->
             <div class="grid md:grid-cols-2 gap-16 items-center">
               <div class="order-2 md:order-1">
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-xl mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-[21px] mb-8">
                   <span class="text-3xl font-bold text-white">3</span>
                 </div>
                 <h3 class="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
@@ -212,7 +212,7 @@
                 </p>
               </div>
               <div class="order-1 md:order-2">
-                <div class="relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50 p-16">
+                <div class="relative rounded-[34px] overflow-hidden border border-gray-200 bg-gray-50 p-16">
                   <div class="aspect-square flex items-center justify-center">
                     <div class="text-center">
                       <div class="w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -240,7 +240,7 @@
           <div class="flex items-center justify-center gap-5">
             <div class="w-16 h-16 rounded-full bg-orange-500"></div>
             <div class="text-left">
-              <div class="text-xl font-semibold">Aminata Diallo</div>
+              <div class="text-xl font-extrabold">Aminata Diallo</div>
               <div class="text-gray-400">Le Teranga, Dakar</div>
             </div>
           </div>
@@ -282,7 +282,7 @@
               </p>
               <a 
                 href="mailto:ndgallogho@gmail.com" 
-                class="inline-flex items-center text-gray-900 hover:text-orange-500 transition-colors font-medium"
+                class="inline-flex items-center text-gray-900 hover:text-orange-500 transition-colors font-bold"
               >
                 ndgallogho@gmail.com
                 <ArrowRight class="w-4 h-4 ml-2" />
@@ -293,7 +293,7 @@
             <div class="md:col-span-7 grid grid-cols-3 gap-8">
               <!-- Product -->
               <div>
-                <h3 class="font-semibold mb-4 text-sm text-gray-900">Produit</h3>
+                <h3 class="font-extrabold mb-4 text-sm text-gray-900">Produit</h3>
                 <ul class="space-y-2.5 text-sm">
                   <li><a href="#features" class="text-gray-600 hover:text-gray-900 hover:underline decoration-red-500 transition-colors">Fonctionnalités</a></li>
                   <li><a href="#pricing" class="text-gray-600 hover:text-gray-900 hover:underline decoration-red-500 transition-colors">Tarifs</a></li>
@@ -302,7 +302,7 @@
 
               <!-- Company -->
               <div>
-                <h3 class="font-semibold mb-4 text-sm text-gray-900">Entreprise</h3>
+                <h3 class="font-extrabold mb-4 text-sm text-gray-900">Entreprise</h3>
                 <ul class="space-y-2.5 text-sm">
                   <li><a href="/contact" class="text-gray-600 hover:text-gray-900 hover:underline decoration-red-500 transition-colors">Contact</a></li>
                 </ul>
@@ -310,7 +310,7 @@
 
               <!-- Legal -->
               <div>
-                <h3 class="font-semibold mb-4 text-sm text-gray-900">Légal</h3>
+                <h3 class="font-extrabold mb-4 text-sm text-gray-900">Légal</h3>
                 <ul class="space-y-2.5 text-sm">
                   <!-- <li><a href="/legal/mentions-legales" class="text-gray-600 hover:text-gray-900 hover:underline decoration-red-500 transition-colors">Mentions légales</a></li> -->
                   <li><a href="/legal/privacy" class="text-gray-600 hover:text-gray-900 hover:underline decoration-red-500 transition-colors">Confidentialité</a></li>

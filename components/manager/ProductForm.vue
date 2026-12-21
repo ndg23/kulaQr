@@ -10,7 +10,7 @@
     :error="error"
     @submit="handleSubmit"
   >
-    <div v-if="!categories.length" class="rounded-3xl bg-[#FFF9C2] p-4 flex gap-3">
+    <div v-if="!categories.length" class="rounded-[34px] bg-[#FFF9C2] p-4 flex gap-3">
       <AlertTriangle class="w-5 h-5 flex-shrink-0 mt-0.5 text-[#6B5B00]" />
       <div class="text-sm text-gray-700">
         Créez d'abord une catégorie pour pouvoir ajouter un produit.
@@ -37,7 +37,7 @@
         v-model="form.description"
         rows="3"
         placeholder="Ingrédients, taille, particularités..."
-        class="w-full px-5 py-4 border border-gray-200 rounded-3xl focus:outline-none focus:border-gray-900 resize-none"
+        class="w-full px-5 py-4 border border-gray-200 rounded-[21px] focus:outline-none focus:border-gray-900 resize-none"
       />
     </div>
 

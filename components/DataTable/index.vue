@@ -27,7 +27,7 @@
             :key="index"
             type="button"
             :class="getButtonClass(btn.variant)"
-            class="h-10 px-3 sm:px-4 rounded-full transition-colors font-semibold text-sm flex items-center gap-2"
+            class="h-10 px-3 sm:px-4 rounded-full transition-colors font-extrabold text-sm flex items-center gap-2"
             @click="emit('button-click', btn.action)"
           >
             <component :is="getButtonIcon(btn)" class="w-4 h-4 flex-shrink-0" />
@@ -37,7 +37,7 @@
           <button
             type="button"
             aria-label="Exporter"
-            class="h-10 px-3 sm:px-4 bg-white border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 transition-colors font-medium text-sm flex items-center gap-2"
+            class="h-10 px-3 sm:px-4 bg-white border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 transition-colors font-bold text-sm flex items-center gap-2"
             @click="exportData"
           >
             <Download class="w-4 h-4 flex-shrink-0" />
@@ -47,7 +47,7 @@
           <button
             v-if="showAddButton"
             type="button"
-            class="h-10 px-4 bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-semibold text-sm flex items-center gap-2"
+            class="h-10 px-4 bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-extrabold text-sm flex items-center gap-2"
             @click="handleAdd"
           >
             <Plus class="w-4 h-4 flex-shrink-0" />
@@ -61,12 +61,12 @@
     <div v-if="isMobile" class="p-3 space-y-3">
       <div v-if="loading" class="px-4 py-10 flex items-center justify-center gap-3">
         <div class="animate-spin rounded-full h-6 w-6 border-2 border-gray-400 border-t-transparent" />
-        <span class="text-sm font-medium text-gray-600">{{ loadingText }}</span>
+        <span class="text-sm font-bold text-gray-600">{{ loadingText }}</span>
       </div>
 
       <div v-else-if="sortedItems.length === 0" class="px-4 py-10 text-center">
         <Inbox class="w-10 h-10 mx-auto text-gray-300 mb-3" />
-        <h3 class="text-base font-medium text-gray-900 mb-1">{{ emptyTitle }}</h3>
+        <h3 class="text-base font-bold text-gray-900 mb-1">{{ emptyTitle }}</h3>
         <p class="text-sm text-gray-500">{{ emptyDescription }}</p>
       </div>
 
@@ -74,7 +74,7 @@
         v-for="(item, index) in pagedItems"
         v-else
         :key="getItemKey(item, index)"
-        class="p-4 space-y-3 rounded-3xl border border-gray-200 bg-white"
+        class="p-4 space-y-3 rounded-[34px] border border-gray-200 bg-white"
       >
         <header class="flex items-start gap-3">
           <div class="flex-1 min-w-0">
@@ -85,7 +85,7 @@
               :value="getColumnValue(item, primaryColumn.key)"
               :format="primaryColumn.formatter"
             >
-              <p class="font-medium text-gray-900 break-words">{{ displayValue(item, primaryColumn) }}</p>
+              <p class="font-bold text-gray-900 break-words">{{ displayValue(item, primaryColumn) }}</p>
             </slot>
           </div>
           <div v-if="actionsColumn" class="flex-shrink-0">
@@ -135,7 +135,7 @@
               v-for="column in columns"
               :key="column.key"
               scope="col"
-              class="px-4 lg:px-6 py-3 text-left text-xs font-semibold text-slate-900 tracking-wide uppercase whitespace-nowrap"
+              class="px-4 lg:px-6 py-3 text-left text-xs font-extrabold text-slate-900 tracking-wide uppercase whitespace-nowrap"
               :class="column.sortable !== false ? 'cursor-pointer select-none hover:bg-gray-100 transition-colors' : ''"
               :aria-sort="sortKey === column.key ? (sortOrder === 'asc' ? 'ascending' : 'descending') : undefined"
               @click="column.sortable !== false && sort(column.key)"
@@ -157,7 +157,7 @@
             <td :colspan="columns.length + 1" class="px-6 py-10 text-center">
               <div class="flex items-center justify-center gap-3">
                 <div class="animate-spin rounded-full h-6 w-6 border-2 border-gray-400 border-t-transparent" />
-                <span class="text-sm font-medium text-gray-600">{{ loadingText }}</span>
+                <span class="text-sm font-bold text-gray-600">{{ loadingText }}</span>
               </div>
             </td>
           </tr>
@@ -165,7 +165,7 @@
           <tr v-else-if="sortedItems.length === 0">
             <td :colspan="columns.length + 1" class="px-6 py-12 text-center">
               <Inbox class="w-10 h-10 mx-auto text-gray-300 mb-3" />
-              <h3 class="text-lg font-medium text-gray-900 mb-1">{{ emptyTitle }}</h3>
+              <h3 class="text-lg font-bold text-gray-900 mb-1">{{ emptyTitle }}</h3>
               <p class="text-gray-500">{{ emptyDescription }}</p>
             </td>
           </tr>
@@ -203,7 +203,7 @@
                     <span
                       v-for="seatRes in getColumnValue(item, column.key)"
                       :key="seatRes.id"
-                      class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
+                      class="px-2 py-0.5 rounded text-xs font-bold bg-gray-100 text-gray-800"
                     >
                       {{ seatRes.seat.seatNumber }}
                     </span>
@@ -211,7 +211,7 @@
                 </template>
                 <template v-else-if="column.type === 'schedule'">
                   <div class="space-y-1">
-                    <div class="text-sm font-medium text-gray-900">
+                    <div class="text-sm font-bold text-gray-900">
                       {{ getColumnValue(item, 'schedule.departureStation.stationName') }} →
                       {{ getColumnValue(item, 'schedule.arrivalStation.stationName') }}
                     </div>
@@ -254,7 +254,7 @@
         </button>
 
         <!-- Mobile : page courante seulement -->
-        <span class="sm:hidden px-3 text-sm font-medium text-gray-700">
+        <span class="sm:hidden px-3 text-sm font-bold text-gray-700">
           {{ props.currentPage }} / {{ totalPages }}
         </span>
 
@@ -265,7 +265,7 @@
             <button
               v-else
               type="button"
-              class="h-9 min-w-[2.25rem] px-2 rounded-full text-sm font-medium transition-colors"
+              class="h-9 min-w-[2.25rem] px-2 rounded-full text-sm font-bold transition-colors"
               :class="props.currentPage === page ? 'bg-black text-white font-bold' : 'hover:bg-gray-100 text-gray-700'"
               :aria-current="props.currentPage === page ? 'page' : undefined"
               @click="changePage(page as number)"

@@ -3,7 +3,7 @@
     <PageHeader title="Demandes QR" description="Gérez les demandes de support pour les codes QR">
       <template #actions>
         <button
-          class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-full text-sm font-bold text-gray-700 bg-white hover:bg-gray-50"
           @click="refreshData"
         >
           <RefreshCw class="w-4 h-4 mr-2" />
@@ -18,10 +18,10 @@
         <div
           v-for="stat in stats"
           :key="stat.name"
-          class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+          class="bg-white rounded-[21px] p-6 border border-gray-100"
         >
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center">
+            <div class="w-12 h-12 bg-gray-50 rounded-[21px] flex items-center justify-center">
               <component :is="stat.icon" class="w-6 h-6 text-gray-600" />
             </div>
             <div>
@@ -33,17 +33,17 @@
       </div>
 
       <!-- Filters -->
-      <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+      <div class="bg-white rounded-[21px] p-6 border border-gray-100 mb-6">
         <div class="flex flex-wrap gap-4 items-center">
           <div class="flex items-center gap-2">
             <Filter class="w-5 h-5 text-gray-400" />
-            <span class="text-sm font-medium text-gray-700">Filtres:</span>
+            <span class="text-sm font-bold text-gray-700">Filtres:</span>
           </div>
 
           <select
             v-model="selectedEstablishment"
             @change="filterRequests"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Tous les établissements</option>
             <option v-for="establishment in establishments" :key="establishment.id" :value="establishment.id">
@@ -54,7 +54,7 @@
           <select
             v-model="selectedStatus"
             @change="filterRequests"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Tous les statuts</option>
             <option value="pending">En attente</option>
@@ -67,7 +67,7 @@
           <select
             v-model="filters.priority"
             @change="applyFilters"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Toutes les priorités</option>
             <option value="low">Faible</option>
@@ -79,7 +79,7 @@
           <select
             v-model="filters.type"
             @change="applyFilters"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Tous les types</option>
             <option value="new_qr">Nouveau QR</option>
@@ -98,14 +98,14 @@
               @input="applyFilters"
               type="text"
               placeholder="Rechercher par titre ou établissement..."
-              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
         </div>
       </div>
 
       <!-- Requests Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="bg-white rounded-[21px] border border-gray-100 overflow-hidden">
         <!-- Loading State -->
         <div v-if="loading" class="flex flex-col items-center justify-center py-20">
           <div class="w-16 h-16 relative">
@@ -117,10 +117,10 @@
 
         <!-- Empty State -->
         <div v-else-if="filteredRequests.length === 0" class="text-center py-16">
-          <div class="w-16 h-16 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
+          <div class="w-16 h-16 bg-gray-50 rounded-[34px] flex items-center justify-center mx-auto mb-4">
             <Inbox class="w-8 h-8 text-gray-400" />
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune demande trouvée</h3>
+          <h3 class="text-xl font-extrabold text-gray-900 mb-2">Aucune demande trouvée</h3>
           <p class="text-gray-500">
             {{ searchQuery || filters.priority || filters.type ? "Aucune demande ne correspond à vos critères." : "Il n'y a pas encore de demandes de support QR." }}
           </p>
@@ -131,25 +131,25 @@
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Demande
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Établissement
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Type
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Priorité
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Statut
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Date
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -168,7 +168,7 @@
                       </div>
                     </div>
                     <div class="ml-4">
-                      <div class="text-sm font-medium text-gray-900">{{ request.title }}</div>
+                      <div class="text-sm font-bold text-gray-900">{{ request.title }}</div>
                       <div class="text-sm text-gray-500">
                         Table {{ request.table_number || 'N/A' }}
                       </div>
@@ -179,19 +179,19 @@
                   <div class="text-sm text-gray-900">{{ getEstablishmentName(request.establishment_id) }}</div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full"
+                  <span class="inline-flex px-2 py-1 text-xs font-bold rounded-full"
                         :class="getTypeBadgeClass(request.request_type)">
                     {{ getRequestTypeLabel(request.request_type) }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full"
+                  <span class="inline-flex px-2 py-1 text-xs font-bold rounded-full"
                         :class="getPriorityBadgeClass(request.priority)">
                     {{ getPriorityLabel(request.priority) }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full"
+                  <span class="inline-flex px-2 py-1 text-xs font-bold rounded-full"
                         :class="getStatusBadgeClass(request.status)">
                     {{ getStatusLabel(request.status) }}
                   </span>
@@ -199,7 +199,7 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                   {{ formatDate(request.created_at) }}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold">
                   <div class="flex items-center space-x-2">
                     <button
                       @click="viewRequest(request)"
@@ -248,7 +248,7 @@
               leave-from="opacity-100 scale-100"
               leave-to="opacity-0 scale-95"
             >
-              <DialogPanel class="w-full max-w-2xl transform overflow-hidden rounded-3xl bg-white shadow-2xl transition-all">
+              <DialogPanel class="w-full max-w-2xl transform overflow-hidden rounded-[34px] bg-white ring-1 ring-gray-200 transition-all">
                 <div v-if="selectedRequest" class="p-8">
                   <!-- Header -->
                   <div class="flex items-start justify-between mb-6">
@@ -257,18 +257,18 @@
                         <component :is="getRequestIcon(selectedRequest.request_type)" class="w-6 h-6 text-gray-600" />
                       </div>
                       <div>
-                        <h3 class="text-xl font-semibold text-gray-900">{{ selectedRequest.title }}</h3>
+                        <h3 class="text-xl font-extrabold text-gray-900">{{ selectedRequest.title }}</h3>
                         <p class="text-sm text-gray-500">
                           Table {{ selectedRequest.table_number || 'N/A' }} • {{ getEstablishmentName(selectedRequest.establishment_id) }}
                         </p>
                       </div>
                     </div>
                     <div class="flex items-center space-x-2">
-                      <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full"
+                      <span class="inline-flex px-3 py-1 text-sm font-bold rounded-full"
                             :class="getPriorityBadgeClass(selectedRequest.priority)">
                         {{ getPriorityLabel(selectedRequest.priority) }}
                       </span>
-                      <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full"
+                      <span class="inline-flex px-3 py-1 text-sm font-bold rounded-full"
                             :class="getStatusBadgeClass(selectedRequest.status)">
                         {{ getStatusLabel(selectedRequest.status) }}
                       </span>
@@ -278,33 +278,33 @@
                   <!-- Content -->
                   <div class="space-y-6">
                     <div>
-                      <h4 class="text-sm font-medium text-gray-900 mb-2">Description</h4>
+                      <h4 class="text-sm font-bold text-gray-900 mb-2">Description</h4>
                       <p class="text-sm text-gray-600">{{ selectedRequest.description || 'Aucune description' }}</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                       <div>
-                        <h4 class="text-sm font-medium text-gray-900 mb-2">Type de demande</h4>
-                        <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full"
+                        <h4 class="text-sm font-bold text-gray-900 mb-2">Type de demande</h4>
+                        <span class="inline-flex px-2 py-1 text-xs font-bold rounded-full"
                               :class="getTypeBadgeClass(selectedRequest.request_type)">
                           {{ getRequestTypeLabel(selectedRequest.request_type) }}
                         </span>
                       </div>
                       <div>
-                        <h4 class="text-sm font-medium text-gray-900 mb-2">Date de création</h4>
+                        <h4 class="text-sm font-bold text-gray-900 mb-2">Date de création</h4>
                         <p class="text-sm text-gray-600">{{ formatDate(selectedRequest.created_at) }}</p>
                       </div>
                     </div>
 
                     <!-- Status Update -->
                     <div v-if="!viewOnly" class="border-t pt-6">
-                      <h4 class="text-sm font-medium text-gray-900 mb-4">Mettre à jour le statut</h4>
+                      <h4 class="text-sm font-bold text-gray-900 mb-4">Mettre à jour le statut</h4>
                       <div class="space-y-4">
                         <div>
-                          <label class="block text-sm font-medium text-gray-700 mb-2">Nouveau statut</label>
+                          <label class="block text-sm font-bold text-gray-700 mb-2">Nouveau statut</label>
                           <select
                             v-model="newStatus"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           >
                             <option value="pending">En attente</option>
                             <option value="in_progress">En cours</option>
@@ -314,11 +314,11 @@
                           </select>
                         </div>
                         <div>
-                          <label class="block text-sm font-medium text-gray-700 mb-2">Notes de résolution (optionnel)</label>
+                          <label class="block text-sm font-bold text-gray-700 mb-2">Notes de résolution (optionnel)</label>
                           <textarea
                             v-model="resolutionNotes"
                             rows="3"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-[21px] focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             placeholder="Ajouter des notes sur la résolution..."
                           ></textarea>
                         </div>
@@ -330,7 +330,7 @@
                   <div class="flex justify-end space-x-3 mt-8 pt-6 border-t">
                     <button
                       @click="closeRequestModal"
-                      class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                      class="px-4 py-2 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
                     >
                       {{ viewOnly ? 'Fermer' : 'Annuler' }}
                     </button>
@@ -338,7 +338,7 @@
                       v-if="!viewOnly"
                       @click="updateRequestStatus"
                       :disabled="updating"
-                      class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors"
+                      class="px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-full transition-colors"
                     >
                       <span v-if="updating">Mise à jour...</span>
                       <span v-else>Mettre à jour</span>

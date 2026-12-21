@@ -3,7 +3,7 @@
     <label 
       v-if="label" 
       :for="id" 
-      class="block text-sm font-medium text-gray-900"
+      class="block text-sm font-bold text-gray-900"
     >
       {{ label }}
       <span v-if="required" class="text-red-500 ml-0.5">*</span>
@@ -15,7 +15,7 @@
       :required="required"
       :disabled="disabled"
       :class="[
-        'block w-full px-3 py-2.5 text-sm border rounded-lg transition-all duration-150',
+        'block w-full px-3 py-2.5 text-sm border rounded-full transition-all duration-150',
         'focus:outline-none focus:ring-1',
         error 
           ? 'border-red-300 focus:border-red-300 focus:ring-red-200' 

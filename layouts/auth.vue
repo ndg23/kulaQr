@@ -8,7 +8,7 @@
         class="inline-flex items-center text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-full p-2 transition-colors"
       >
         <ArrowLeft class="w-5 h-5 mr-2" />
-        <!-- <span class="text-lg font-medium">Retour</span> -->
+        <!-- <span class="text-lg font-bold">Retour</span> -->
       </NuxtLink>
      
         <NuxtLink to="/" class="flex items-center space-x-2">
@@ -22,7 +22,7 @@
         <!-- Logo -->
         <!-- <div class="mb-16 text-center">
           <NuxtLink to="/" class="inline-flex items-center space-x-3">
-            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center">
+            <div class="w-12 h-12 bg-blue-500 rounded-[34px] flex items-center justify-center">
               <QrCode class="w-7 h-7 text-white" />
             </div>
           </NuxtLink>

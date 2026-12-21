@@ -11,7 +11,7 @@
             <div class="absolute inset-0 w-20 h-20 bg-green-500 rounded-full opacity-10 animate-ping-slower"></div>
             
             <!-- Main checkmark -->
-            <div class="relative w-20 h-20 bg-green-500 rounded-full flex items-center justify-center animate-scale-in shadow-lg shadow-green-500/20">
+            <div class="relative w-20 h-20 bg-green-500 rounded-full flex items-center justify-center animate-scale-in ring-1 ring-gray-200">
               <svg class="w-11 h-11 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                 <path 
                   stroke-linecap="round" 
@@ -46,11 +46,11 @@
           <!-- Main Message -->
           <div class="max-w-md mx-auto">
             <p v-if="userName || userEmail" class="text-lg text-gray-600 leading-relaxed font-light mb-4">
-              <span v-if="userName" class="block font-medium text-gray-900 mb-2">Bonjour {{ userName }},</span>
+              <span v-if="userName" class="block font-bold text-gray-900 mb-2">Bonjour {{ userName }},</span>
               <span v-if="userEmail" class="block text-base text-gray-500 mb-3">{{ userEmail }}</span>
             </p>
             <p class="text-lg text-gray-600 leading-relaxed font-light">
-              Notre équipe examine votre demande. Vous recevrez une  confirmation dans les <span class="font-medium text-gray-900">24 heures</span>.
+              Notre équipe examine votre demande. Vous recevrez une  confirmation dans les <span class="font-bold text-gray-900">24 heures</span>.
             </p>
           </div>
 
@@ -58,14 +58,14 @@
           <div class="max-w-sm mx-auto space-y-3 pt-4">
             <a
               href="tel:+221783835597"
-              class="block w-full px-6 py-4 bg-black text-white rounded-full font-medium hover:bg-gray-900 transition-all duration-200 hover:shadow-lg hover:shadow-gray-900/10 hover:scale-[1.02] active:scale-[0.98]"
+              class="block w-full px-6 py-4 bg-black text-white rounded-full font-bold hover:bg-gray-900 transition-all duration-200 hover:ring-1 ring-gray-200 hover:scale-[1.02] active:scale-[0.98]"
             >
               Nous contacter
             </a>
             
             <NuxtLink
               to="/auth/login"
-              class="block w-full px-6 py-4 bg-white text-gray-700 rounded-full font-medium border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all duration-200"
+              class="block w-full px-6 py-4 bg-white text-gray-700 rounded-full font-bold border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all duration-200"
             >
               Retour à la connexion
             </NuxtLink>

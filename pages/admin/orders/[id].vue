@@ -34,8 +34,8 @@
       <!-- Left Column - Order Details -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Order Info Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Informations de la commande</h3>
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4">Informations de la commande</h3>
           
           <div class="grid grid-cols-2 gap-4">
             <div>
@@ -45,52 +45,52 @@
             
             <div>
               <p class="text-sm text-gray-600 mb-1">Numéro de l'emplacement</p>
-              <p class="font-semibold text-gray-900">N° {{ order.table_number }}</p>
+              <p class="font-extrabold text-gray-900">N° {{ order.table_number }}</p>
             </div>
             
             <div>
               <p class="text-sm text-gray-600 mb-1">Date de création</p>
-              <p class="font-semibold text-gray-900">{{ formatDateTime(order.created_at) }}</p>
+              <p class="font-extrabold text-gray-900">{{ formatDateTime(order.created_at) }}</p>
             </div>
             
             <div>
               <p class="text-sm text-gray-600 mb-1">Dernière mise à jour</p>
-              <p class="font-semibold text-gray-900">{{ formatDateTime(order.updated_at) }}</p>
+              <p class="font-extrabold text-gray-900">{{ formatDateTime(order.updated_at) }}</p>
             </div>
             
             <div v-if="order.staff_id" class="col-span-2">
               <p class="text-sm text-gray-600 mb-1">Serveur assigné</p>
               <div class="flex items-center gap-2">
                 <UserCheck class="w-4 h-4 text-gray-400" />
-                <p class="font-semibold text-gray-900">{{ order.staff_name || 'Staff inconnu' }}</p>
+                <p class="font-extrabold text-gray-900">{{ order.staff_name || 'Staff inconnu' }}</p>
               </div>
             </div>
             
             <div v-if="order.notes" class="col-span-2">
               <p class="text-sm text-gray-600 mb-1">Notes</p>
-              <p class="text-gray-900 bg-gray-50 rounded-lg p-3">{{ order.notes }}</p>
+              <p class="text-gray-900 bg-gray-50 rounded-[21px] p-3">{{ order.notes }}</p>
             </div>
           </div>
         </div>
 
         <!-- Establishment Info -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4 flex items-center gap-2">
             <Store class="w-5 h-5" />
             Établissement
           </h3>
           
           <div v-if="establishment">
             <div class="flex items-start gap-4 mb-4">
-              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center flex-shrink-0">
+              <div class="w-16 h-16 rounded-[21px] bg-orange-400 flex items-center justify-center flex-shrink-0">
                 <Store class="w-8 h-8 text-white" />
               </div>
               <div class="flex-1">
-                <h4 class="font-semibold text-gray-900 mb-1">{{ establishment.name }}</h4>
+                <h4 class="font-extrabold text-gray-900 mb-1">{{ establishment.name }}</h4>
                 <p v-if="establishment.address" class="text-sm text-gray-600 mb-2">{{ establishment.address }}</p>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span
-                    class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold"
+                    class="inline-flex items-center px-2.5 py-1 rounded-[21px] text-xs font-extrabold"
                     :class="{
                       'bg-green-50 text-green-700 border border-green-200': establishment.is_active,
                       'bg-gray-50 text-gray-600 border border-gray-200': !establishment.is_active
@@ -100,7 +100,7 @@
                   </span>
                   <NuxtLink
                     :to="`/admin/establishments/${establishment.id}`"
-                    class="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                    class="text-sm text-blue-600 hover:text-blue-700 font-bold"
                   >
                     Voir l'établissement →
                   </NuxtLink>
@@ -116,9 +116,9 @@
                 </div>
                 <div class="flex-1">
                   <div class="flex items-center justify-between mb-1">
-                    <p class="text-sm font-medium text-gray-700">Propriétaire</p>
+                    <p class="text-sm font-bold text-gray-700">Propriétaire</p>
                     <span
-                      class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold"
                       :class="{
                         'bg-green-50 text-green-700 border border-green-200': owner.is_active,
                         'bg-red-50 text-red-700 border border-red-200': !owner.is_active
@@ -135,11 +135,11 @@
                   <p class="text-xs text-gray-500">{{ owner.email }}</p>
                   
                   <!-- Warning if owner is blocked -->
-                  <div v-if="!owner.is_active" class="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <div v-if="!owner.is_active" class="mt-3 p-3 bg-red-50 border border-red-200 rounded-[21px]">
                     <div class="flex items-start gap-2">
                       <AlertCircle class="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
                       <div>
-                        <p class="text-xs font-semibold text-red-900">Propriétaire bloqué</p>
+                        <p class="text-xs font-extrabold text-red-900">Propriétaire bloqué</p>
                         <p class="text-xs text-red-700 mt-1">
                           Cet établissement ne peut plus recevoir de nouvelles commandes. 
                           Les commandes en attente ont été automatiquement annulées.
@@ -149,7 +149,7 @@
                   </div>
 
                   <!-- Info if both are active -->
-                  <div v-else-if="owner.is_active && establishment.is_active" class="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div v-else-if="owner.is_active && establishment.is_active" class="mt-3 p-3 bg-green-50 border border-green-200 rounded-[21px]">
                     <div class="flex items-start gap-2">
                       <CheckCircle class="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
                       <p class="text-xs text-green-700">
@@ -168,28 +168,28 @@
         </div>
 
         <!-- Order Items -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Articles commandés</h3>
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4">Articles commandés</h3>
           
           <div v-if="orderItems.length > 0" class="space-y-3">
             <div
               v-for="item in orderItems"
               :key="item.id"
-              class="flex items-center justify-between p-4 bg-gray-50 rounded-xl"
+              class="flex items-center justify-between p-4 bg-gray-50 rounded-[21px]"
             >
               <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center flex-shrink-0">
+                <div class="w-12 h-12 rounded-[21px] bg-white flex items-center justify-center flex-shrink-0">
                   <Package class="w-6 h-6 text-gray-400" />
                 </div>
                 <div>
-                  <h4 class="font-semibold text-gray-900">{{ item.product_name }}</h4>
+                  <h4 class="font-extrabold text-gray-900">{{ item.product_name }}</h4>
                   <p class="text-sm text-gray-600">Quantité: {{ item.quantity }}</p>
                   <p v-if="item.notes" class="text-xs text-gray-500 mt-1">Note: {{ item.notes }}</p>
                 </div>
               </div>
               <div class="text-right">
                 <p class="text-sm text-gray-600">{{ formatPrice(item.unit_price) }} × {{ item.quantity }}</p>
-                <p class="font-semibold text-gray-900">{{ formatPrice(item.subtotal) }}</p>
+                <p class="font-extrabold text-gray-900">{{ formatPrice(item.subtotal) }}</p>
               </div>
             </div>
           </div>
@@ -201,8 +201,8 @@
         </div>
 
         <!-- Rating -->
-        <div v-if="order.rating" class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <div v-if="order.rating" class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4 flex items-center gap-2">
             <Star class="w-5 h-5" />
             Évaluation client
           </h3>
@@ -217,7 +217,7 @@
             <span class="text-sm text-gray-600 ml-2">{{ order.rating }}/5</span>
           </div>
           
-          <p v-if="order.rating_comment" class="text-gray-900 bg-gray-50 rounded-lg p-3">
+          <p v-if="order.rating_comment" class="text-gray-900 bg-gray-50 rounded-[21px] p-3">
             {{ order.rating_comment }}
           </p>
         </div>
@@ -226,17 +226,17 @@
       <!-- Right Column - Status & Actions -->
       <div class="space-y-6">
         <!-- Status Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Statut</h3>
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4">Statut</h3>
           
           <div class="space-y-3">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Statut de la commande</label>
+              <label class="block text-sm font-bold text-gray-700 mb-2">Statut de la commande</label>
               <select 
                 v-model="order.status"
                 @change="updateOrderStatus"
                 :disabled="updating"
-                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+                class="w-full px-4 py-3 border border-gray-200 rounded-full focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
               >
                 <option value="pending">En attente</option>
                 <option value="processing">En cours</option>
@@ -247,12 +247,12 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Statut du paiement</label>
+              <label class="block text-sm font-bold text-gray-700 mb-2">Statut du paiement</label>
               <select 
                 v-model="order.payment_status"
                 @change="updatePaymentStatus"
                 :disabled="updating"
-                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+                class="w-full px-4 py-3 border border-gray-200 rounded-full focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
               >
                 <option value="unpaid">Non payé</option>
                 <option value="paid">Payé</option>
@@ -260,15 +260,15 @@
             </div>
 
             <div v-if="order.payment_status === 'paid' && order.payment_method">
-              <label class="block text-sm font-medium text-gray-700 mb-2">Méthode de paiement</label>
-              <p class="text-gray-900 font-semibold">{{ order.payment_method }}</p>
+              <label class="block text-sm font-bold text-gray-700 mb-2">Méthode de paiement</label>
+              <p class="text-gray-900 font-extrabold">{{ order.payment_method }}</p>
             </div>
           </div>
         </div>
 
         <!-- Total Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Total</h3>
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4">Total</h3>
           
           <div class="space-y-2">
             <div class="flex justify-between text-gray-600">
@@ -285,13 +285,13 @@
         </div>
 
         <!-- Actions Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Actions</h3>
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4">Actions</h3>
           
           <div class="space-y-3">
             <button 
               @click="printOrder"
-              class="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-full font-extrabold hover:bg-gray-200 transition-all flex items-center justify-center gap-2"
             >
               <Printer class="w-4 h-4" />
               Imprimer
@@ -301,7 +301,7 @@
               v-if="order.status === 'pending'"
               @click="cancelOrder"
               :disabled="updating"
-              class="w-full px-4 py-3 bg-red-50 text-red-600 rounded-xl font-semibold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-red-50 text-red-600 rounded-full font-extrabold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               <XCircle class="w-4 h-4" />
               Annuler la commande
@@ -310,7 +310,7 @@
             <button 
               @click="deleteOrder"
               :disabled="updating"
-              class="w-full px-4 py-3 bg-red-50 text-red-600 rounded-xl font-semibold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-red-50 text-red-600 rounded-full font-extrabold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               <Trash2 class="w-4 h-4" />
               Supprimer

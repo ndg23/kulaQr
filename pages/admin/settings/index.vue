@@ -5,13 +5,13 @@
     <!-- Settings Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl">
       <!-- Profile Card -->
-      <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-sm">
+      <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden">
         <div class="p-6 border-b border-gray-100">
           <div class="flex items-center space-x-3">
-            <div class="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-[34px] bg-gray-50 flex items-center justify-center">
               <User class="w-6 h-6 text-gray-500" />
             </div>
-            <h2 class="text-xl font-semibold text-gray-900">Mon Profil</h2>
+            <h2 class="text-xl font-extrabold text-gray-900">Mon Profil</h2>
           </div>
         </div>
 
@@ -52,13 +52,13 @@
       </div>
 
       <!-- System Settings Card -->
-      <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-sm">
+      <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden">
         <div class="p-6 border-b border-gray-100">
           <div class="flex items-center space-x-3">
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-[34px] bg-blue-50 flex items-center justify-center">
               <Settings class="w-6 h-6 text-blue-500" />
             </div>
-            <h2 class="text-xl font-semibold text-gray-900">Système</h2>
+            <h2 class="text-xl font-extrabold text-gray-900">Système</h2>
           </div>
         </div>
 

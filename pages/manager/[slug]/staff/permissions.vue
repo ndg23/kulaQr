@@ -17,7 +17,7 @@
       <div class="p-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <!-- Manager Permissions -->
-          <div class="border border-gray-200 rounded-3xl p-5">
+          <div class="border border-gray-200 rounded-[34px] p-5">
             <h3 class="font-extrabold text-gray-900 mb-4">Manager</h3>
             <ul class="space-y-2">
               <li v-for="perm in allPermissions" :key="perm.id" class="flex items-center">
@@ -28,7 +28,7 @@
           </div>
           
           <!-- Staff Permissions -->
-          <div class="border border-gray-200 rounded-3xl p-5">
+          <div class="border border-gray-200 rounded-[34px] p-5">
             <h3 class="font-extrabold text-gray-900 mb-4">Staff</h3>
             <ul class="space-y-2">
               <li v-for="perm in staffPermissions" :key="perm.id" class="flex items-center">
@@ -39,7 +39,7 @@
           </div>
           
           <!-- Kitchen Permissions -->
-          <div class="border border-gray-200 rounded-3xl p-5">
+          <div class="border border-gray-200 rounded-[34px] p-5">
             <h3 class="font-extrabold text-gray-900 mb-4">Cuisine</h3>
             <ul class="space-y-2">
               <li v-for="perm in kitchenPermissions" :key="perm.id" class="flex items-center">
@@ -52,7 +52,7 @@
       </div>
       
       <div class="p-6 border-t border-gray-100">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Permissions personnalisées</h2>
+        <h2 class="text-lg font-extrabold text-gray-900 mb-4">Permissions personnalisées</h2>
         
         <div class="mt-4">
           <p class="text-sm text-gray-500 mb-4">
@@ -79,7 +79,7 @@
                   type="checkbox"
                   :checked="hasPermission(perm.id)"
                   @change="togglePermission(perm.id)"
-                  class="h-5 w-5 text-gray-900 focus:ring-gray-900 border-gray-300 rounded-md"
+                  class="h-5 w-5 text-gray-900 focus:ring-gray-900 border-gray-300 rounded-[21px]"
                 />
                 <label :for="`perm-${perm.id}`" class="ml-3 text-sm text-gray-700">
                   {{ perm.label }}

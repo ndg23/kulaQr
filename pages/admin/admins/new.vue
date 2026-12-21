@@ -14,7 +14,7 @@
     <FloatLabelInput id="email" v-model="form.email" type="email" label="Email" autocomplete="off" :error="errors.email" :show-char-count="false" pill required />
     <FloatLabelInput id="password" v-model="form.password" type="password" label="Mot de passe" help-text="6 caractères minimum." autocomplete="new-password" :error="errors.password" :show-char-count="false" pill required />
 
-    <div class="rounded-3xl bg-[#FFF9C2] p-4 flex gap-3">
+    <div class="rounded-[34px] bg-[#FFF9C2] p-4 flex gap-3">
       <AlertTriangle class="w-5 h-5 flex-shrink-0 mt-0.5 text-[#6B5B00]" />
       <p class="text-sm text-gray-700">Un administrateur peut gérer tous les utilisateurs, établissements et abonnements.</p>
     </div>

@@ -1,6 +1,6 @@
 <template>
   <div v-if="isVisible" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden animate-slideUp">
+    <div class="bg-white rounded-[34px] ring-1 ring-gray-200 max-w-sm w-full overflow-hidden animate-slideUp">
 
       <!-- Header minimaliste -->
       <div class="px-10 pt-10 pb-8">
@@ -20,7 +20,7 @@
           </div>
         </div>
 
-        <h2 class="text-3xl font-semibold text-gray-900 text-center mb-3 tracking-tight">
+        <h2 class="text-3xl font-extrabold text-gray-900 text-center mb-3 tracking-tight">
           {{ getStatusTitle(status) }}
         </h2>
         <p class="text-gray-500 text-center text-base leading-relaxed">
@@ -30,22 +30,22 @@
 
       <!-- Détails de commande -->
       <div v-if="order && status !== 'loading'" class="px-10 pb-8">
-        <div class="bg-gray-50 rounded-2xl p-5 space-y-4">
+        <div class="bg-gray-50 rounded-[34px] p-5 space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-sm text-gray-500">Commande</span>
-            <span class="font-medium text-gray-900">#{{ orderNumber }}</span>
+            <span class="font-bold text-gray-900">#{{ orderNumber }}</span>
           </div>
           <div v-if="tableNumber" class="flex items-center justify-between">
             <span class="text-sm text-gray-500">Emplacement N°</span>
-            <span class="font-medium text-gray-900">{{ tableNumber }}</span>
+            <span class="font-bold text-gray-900">{{ tableNumber }}</span>
           </div>
           <!-- <div v-for="order   in source" class="flex items-center justify-between">
             <span class="text-sm text-gray-500">Établissement</span>
-            <span class="font-medium text-gray-900">{{ establishmentName }}</span>
+            <span class="font-bold text-gray-900">{{ establishmentName }}</span>
           </div> -->
           <div class="flex items-center justify-between pt-3 border-t border-gray-200">
             <span class="text-sm text-gray-500">Total</span>
-            <span class="font-semibold text-gray-900 text-lg">{{ formatPrice(order?.total_amount) }}</span>
+            <span class="font-extrabold text-gray-900 text-lg">{{ formatPrice(order?.total_amount) }}</span>
           </div>
         </div>
       </div>
@@ -57,7 +57,7 @@
             'w-1.5 h-1.5 rounded-full animate-pulse',
             getStatusDotColor(status)
           ]"></div>
-          <span class="text-xs text-gray-500 font-medium">{{ getProgressText(status) }}</span>
+          <span class="text-xs text-gray-500 font-bold">{{ getProgressText(status) }}</span>
         </div>
         <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
           <div 
@@ -75,7 +75,7 @@
         <button
           v-if="['pending'].includes(status) && cancelable"
           @click="$emit('cancel')"
-          class="flex-1 h-12 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-900 rounded-full font-medium text-sm transition-all"
+          class="flex-1 h-12 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-900 rounded-full font-bold text-sm transition-all"
         >
           Annuler
         </button>
@@ -83,7 +83,7 @@
         <button
           v-if="status === 'completed'"
           @click="$emit('close')"
-          class="flex-1 h-12 bg-gray-900 hover:bg-gray-800 active:bg-gray-950 text-white rounded-full font-medium text-sm transition-all"
+          class="flex-1 h-12 bg-gray-900 hover:bg-gray-800 active:bg-gray-950 text-white rounded-full font-bold text-sm transition-all"
         >
           Fermer
         </button>

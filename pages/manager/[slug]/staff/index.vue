@@ -24,7 +24,7 @@
         <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
           <Users class="w-7 h-7 sm:w-8 sm:h-8 text-gray-400" />
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucun membre du personnel</h3>
+        <h3 class="text-lg font-extrabold text-gray-900 mb-2">Aucun membre du personnel</h3>
         <p class="text-sm sm:text-base text-gray-500 mb-6 max-w-md mx-auto">
           Vous n'avez pas encore ajouté de membres à votre équipe. Commencez par ajouter votre premier membre.
         </p>
@@ -40,20 +40,20 @@
       <!-- Staff List - Desktop Table -->
       <ManagerModernCard v-else class="hidden lg:block overflow-hidden">
         <template #header>
-          <h2 class="text-lg font-semibold text-gray-900">Membres de l'équipe</h2>
+          <h2 class="text-lg font-extrabold text-gray-900">Membres de l'équipe</h2>
         </template>
       
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3.5 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                   Membre
                 </th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3.5 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                   PIN
                 </th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3.5 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
                   Statut
                 </th>
                 <th scope="col" class="relative px-6 py-3.5">
@@ -65,11 +65,11 @@
               <tr v-for="member in staffMembers" :key="member.id" class="hover:bg-gray-50 transition-colors">
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="flex items-center">
-                    <div class="h-10 w-10 flex-shrink-0 rounded-full bg-gradient-to-br from-kula-400 to-kula-600 flex items-center justify-center">
+                    <div class="h-10 w-10 flex-shrink-0 rounded-full bg-kula-400 flex items-center justify-center">
                       <User class="h-5 w-5 text-white" />
                     </div>
                     <div class="ml-4">
-                      <div class="text-sm font-medium text-gray-900">
+                      <div class="text-sm font-bold text-gray-900">
                         {{ member.username }}
                       </div>
                       <div class="text-xs text-gray-500">
@@ -80,13 +80,13 @@
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="flex items-center gap-2">
-                    <span class="text-sm text-gray-900 font-mono bg-gray-100 px-2.5 py-1 rounded-md">
+                    <span class="text-sm text-gray-900 font-mono bg-gray-100 px-2.5 py-1 rounded-[21px]">
                       {{ member.pin || '-' }}
                     </span>
                     <button 
                       v-if="member.pin"
                       @click="regeneratePin(member)"
-                      class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                      class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
                       title="Régénérer le PIN"
                     >
                       <RefreshCw class="w-4 h-4" />
@@ -94,7 +94,7 @@
                     <button 
                       v-else
                       @click="generatePin(member)"
-                      class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                      class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
                       title="Générer un PIN"
                     >
                       <Key class="w-4 h-4" />
@@ -136,16 +136,16 @@
         <div 
           v-for="member in staffMembers" 
           :key="member.id"
-          class="bg-white rounded-2xl p-4  border border-gray-100"
+          class="bg-white rounded-[34px] p-4  border border-gray-100"
         >
           <!-- Header -->
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-3">
-              <div class="h-12 w-12 rounded-full bg-gradient-to-br from-kula-400 to-kula-600 flex items-center justify-center">
+              <div class="h-12 w-12 rounded-full bg-kula-400 flex items-center justify-center">
                 <User class="h-6 w-6 text-white" />
               </div>
               <div>
-                <h3 class="text-base font-semibold text-gray-900">{{ member.username }}</h3>
+                <h3 class="text-base font-extrabold text-gray-900">{{ member.username }}</h3>
                 <p class="text-xs text-gray-500">{{ getRoleName(member.role) }}</p>
               </div>
             </div>
@@ -157,26 +157,26 @@
           </div>
 
           <!-- PIN Section -->
-          <div class="flex items-center justify-between py-3 px-3 bg-gray-50 rounded-xl mb-3">
+          <div class="flex items-center justify-between py-3 px-3 bg-gray-50 rounded-[21px] mb-3">
             <div class="flex items-center gap-2">
               <Key class="w-4 h-4 text-gray-400" />
               <span class="text-sm text-gray-600">PIN</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-sm font-mono font-medium text-gray-900">
+              <span class="text-sm font-mono font-bold text-gray-900">
                 {{ member.pin || '----' }}
               </span>
               <button 
                 v-if="member.pin"
                 @click="regeneratePin(member)"
-                class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-lg transition-colors"
+                class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-full transition-colors"
               >
                 <RefreshCw class="w-3.5 h-3.5" />
               </button>
               <button 
                 v-else
                 @click="generatePin(member)"
-                class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-lg transition-colors"
+                class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-full transition-colors"
               >
                 <Plus class="w-3.5 h-3.5" />
               </button>
@@ -187,14 +187,14 @@
           <div class="flex gap-2">
             <button 
               @click="openStaffModal(member)"
-              class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
+              class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
             >
               <Edit class="w-4 h-4" />
               Modifier
             </button>
             <button 
               @click="confirmDeleteStaff(member)"
-              class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
+              class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-full transition-colors"
             >
               <Trash2 class="w-4 h-4" />
               Supprimer

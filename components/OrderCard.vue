@@ -24,7 +24,7 @@ const statusLabels = {
 
 <template>
   <div 
-    class="bg-white rounded-lg border overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+    class="bg-white rounded-[21px] border overflow-hidden transition-shadow"
     :class="statusColors[order.status]"
   >
     <!-- Header -->
@@ -38,7 +38,7 @@ const statusLabels = {
           </div>
         </div>
         <div class="text-right">
-          <span class="text-sm font-medium">{{ formatTime(order.created_at) }}</span>
+          <span class="text-sm font-bold">{{ formatTime(order.created_at) }}</span>
           <div class="text-sm text-gray-500">{{ getTimeAgo(order.created_at) }}</div>
         </div>
       </div>
@@ -52,7 +52,7 @@ const statusLabels = {
         class="flex justify-between text-sm"
       >
         <div>
-          <span class="font-medium">{{ item.quantity }}x</span>
+          <span class="font-bold">{{ item.quantity }}x</span>
           {{ item.name }}
         </div>
         <span class="text-gray-600">{{ formatPrice(item.price * item.quantity) }}</span>
@@ -66,14 +66,14 @@ const statusLabels = {
         <button
           v-if="order.status === 'pending'"
           @click="emit('update-status', order.id, 'preparing')"
-          class="px-3 py-1.5 bg-blue-500 text-white rounded-md text-sm font-medium hover:bg-blue-600"
+          class="px-3 py-1.5 bg-blue-500 text-white rounded-full text-sm font-bold hover:bg-blue-600"
         >
           Préparer
         </button>
         <button
           v-if="order.status === 'preparing'"
           @click="emit('update-status', order.id, 'ready')"
-          class="px-3 py-1.5 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600"
+          class="px-3 py-1.5 bg-green-500 text-white rounded-full text-sm font-bold hover:bg-green-600"
         >
           Terminer
         </button>

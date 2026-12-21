@@ -1,6 +1,6 @@
 <template>
   <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+    <div class="bg-white rounded-[21px] ring-1 ring-gray-200 w-full max-w-md">
       <div class="p-6">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold font-mono text-gray-900">Récapitulatif</h2>
@@ -14,11 +14,11 @@
 
         <div class="space-y-4">
           <div class="border-b pb-4">
-            <div class="flex justify-between text-sm font-medium text-gray-900">
+            <div class="flex justify-between text-sm font-bold text-gray-900">
               <span class="font-mono">Numéro de commande</span>
               <span class="font-mono">{{ order._id }}</span>
             </div>
-            <div class="flex justify-between text-sm font-medium text-gray-900 mt-2">
+            <div class="flex justify-between text-sm font-bold text-gray-900 mt-2">
               <span class="font-mono">Statut</span>
               <span 
                 class="font-mono"
@@ -34,7 +34,7 @@
           </div>
 
           <div class="space-y-2">
-            <h3 class="text-lg font-medium font-mono text-gray-900">Articles</h3>
+            <h3 class="text-lg font-bold font-mono text-gray-900">Articles</h3>
             <div 
               v-for="product in order.products" 
               :key="product.productId"
@@ -46,7 +46,7 @@
           </div>
 
           <div class="border-t pt-4">
-            <div class="flex justify-between text-lg font-medium text-gray-900 font-mono">
+            <div class="flex justify-between text-lg font-bold text-gray-900 font-mono">
               <span>Total</span>
               <span>{{ order.totalAmount.toFixed(2) }}</span>
             </div>

@@ -10,7 +10,7 @@
   >
     <span
       :class="[
-        'inline-block h-[27px] w-[27px] transform rounded-full bg-white shadow-lg transition-transform duration-200 ease-in-out',
+        'inline-block h-[27px] w-[27px] transform rounded-full bg-white ring-1 ring-gray-200 transition-transform duration-200 ease-in-out',
         modelValue ? 'translate-x-[22px]' : 'translate-x-[2px]'
       ]"
     />

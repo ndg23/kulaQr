@@ -37,7 +37,7 @@
         v-model="form.location_description"
         rows="3"
         placeholder="Ex : près de la fenêtre, à côté du bar, vue sur le jardin..."
-        class="w-full px-5 py-4 border border-gray-200 rounded-3xl focus:outline-none focus:border-gray-900 resize-none"
+        class="w-full px-5 py-4 border border-gray-200 rounded-[21px] focus:outline-none focus:border-gray-900 resize-none"
       />
     </div>
   </PageForm>

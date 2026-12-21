@@ -1,6 +1,6 @@
 <template>
   <span 
-    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
     :class="statusClasses"
   >
     <span class="w-1.5 h-1.5 rounded-full mr-1.5" :class="dotColor"></span>

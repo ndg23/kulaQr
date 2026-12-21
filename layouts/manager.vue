@@ -23,7 +23,7 @@
           :key="item.suffix"
           :to="base + item.suffix"
           class="flex flex-col items-center justify-center gap-1 h-[55px] text-xs"
-          :class="isActive(item) ? 'font-black text-black' : 'font-semibold text-gray-500'"
+          :class="isActive(item) ? 'font-black text-black' : 'font-extrabold text-gray-500'"
           :aria-current="isActive(item) ? 'page' : undefined"
         >
           <span class="flex items-center justify-center h-8 w-[52px] rounded-full" :class="isActive(item) && 'bg-gray-900 text-white'">
@@ -77,7 +77,7 @@
             </span>
           </span>
           <span class="flex-1 min-w-0 text-left">
-            <span class="block font-medium text-gray-900 truncate">{{ userName }}</span>
+            <span class="block font-bold text-gray-900 truncate">{{ userName }}</span>
             <span class="block text-sm text-gray-500 truncate">{{ userEmail }}</span>
           </span>
         </button>
@@ -92,10 +92,10 @@
         >
           <div
             v-if="showUserMenu"
-            class="absolute bottom-full left-3 right-3 mb-2 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+            class="absolute bottom-full left-3 right-3 mb-2 bg-white rounded-[34px] ring-1 ring-gray-200 border border-gray-100 overflow-hidden"
           >
             <div class="p-4 border-b border-gray-100">
-              <span class="inline-block px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-700">Gestionnaire</span>
+              <span class="inline-block px-3 py-1 text-sm font-bold rounded-full bg-blue-100 text-blue-700">Gestionnaire</span>
             </div>
             <button
               class="flex items-center w-full gap-3 px-4 py-3 text-red-600 hover:bg-gray-100 transition-colors"
@@ -158,7 +158,7 @@ const navigationItems = MANAGER_TABS
 const isActive = (item: ManagerTab) => isManagerTabActive(item, base.value, route.path)
 
 const navActive = 'font-black text-black bg-gray-100 ring-2 ring-black'
-const navIdle = 'font-semibold text-gray-700 hover:bg-gray-100'
+const navIdle = 'font-extrabold text-gray-700 hover:bg-gray-100'
 
 const handleLogout = async () => {
   showUserMenu.value = false

@@ -1,7 +1,7 @@
 <template>
   <div class="w-full">
     <div 
-      class="border-2 border-dashed rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50 transition-colors"
+      class="border-2 border-dashed rounded-[21px] p-4 text-center cursor-pointer hover:bg-gray-50 transition-colors"
       :class="[
         isDragging ? 'border-kula-500 bg-kula-50' : 'border-gray-300',
         error ? 'border-red-300' : ''

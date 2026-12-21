@@ -5,7 +5,7 @@
       :key="index"
       :to="item.url"
       class="hover:text-gray-700 transition-colors"
-      :class="{ 'text-gray-900 font-medium': index === breadcrumbs.length - 1 }"
+      :class="{ 'text-gray-900 font-bold': index === breadcrumbs.length - 1 }"
     >
       {{ item.name }}
     </NuxtLink>

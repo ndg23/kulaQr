@@ -19,12 +19,12 @@
 
         <!-- Stats Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" v-if="stats">
-            <div v-for="stat in statsDisplay" :key="stat.label" class="bg-white p-6 rounded-2xl border border-gray-100">
+            <div v-for="stat in statsDisplay" :key="stat.label" class="bg-white p-6 rounded-[34px] border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" :class="stat.bgColor">
+                    <div class="w-12 h-12 rounded-[21px] flex items-center justify-center" :class="stat.bgColor">
                         <component :is="stat.icon" :class="stat.iconColor" class="w-6 h-6" />
                     </div>
-                    <span v-if="stat.badge" class="px-2 py-1 text-xs font-medium rounded-full" :class="stat.badgeClass">
+                    <span v-if="stat.badge" class="px-2 py-1 text-xs font-bold rounded-full" :class="stat.badgeClass">
                         {{ stat.badge }}
                     </span>
                 </div>
@@ -35,7 +35,7 @@
 
         <!-- Utilisateurs qui vont expirer -->
         <div v-if="expiring && expiring.length > 0" class="mb-8">
-            <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div class="bg-white rounded-[34px] border border-gray-100 overflow-hidden">
                 <div class="p-6 border-b border-gray-100 bg-amber-50">
                     <div class="flex items-center gap-3">
                         <AlertTriangle class="w-6 h-6 text-amber-600" />
@@ -54,19 +54,19 @@
                     <table class="w-full">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Utilisateur
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Abonnement
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Expire dans
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Date d'expiration
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Actions
                                 </th>
                             </tr>
@@ -75,18 +75,18 @@
                             <tr v-for="user in expiring" :key="user.user_id" class="hover:bg-gray-50">
                                 <td class="px-6 py-4">
                                     <div>
-                                        <div class="font-medium text-gray-900">{{ user.user_name }}</div>
+                                        <div class="font-bold text-gray-900">{{ user.user_name }}</div>
                                         <div class="text-sm text-gray-500">{{ user.email }}</div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="px-3 py-1 rounded-full text-xs font-medium"
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold"
                                         :class="getSubscriptionBadgeClass(user.subscription_tier)">
                                         {{ formatSubscriptionTier(user.subscription_tier) }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="px-3 py-1 rounded-full text-xs font-medium" :class="user.days_remaining <= 1
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold" :class="user.days_remaining <= 1
                                             ? 'bg-red-100 text-red-800'
                                             : user.days_remaining <= 3
                                                 ? 'bg-orange-100 text-orange-800'
@@ -100,7 +100,7 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <button @click="openReactivateModal(user)"
-                                        class="text-blue-600 hover:text-blue-800 font-medium text-sm flex items-center gap-1">
+                                        class="text-blue-600 hover:text-blue-800 font-bold text-sm flex items-center gap-1">
                                         <Zap class="w-4 h-4" />
                                         Prolonger
                                     </button>
@@ -114,7 +114,7 @@
 
         <!-- Logs de blocage récents -->
         <div v-if="recentBlocks && recentBlocks.length > 0" class="mb-8">
-            <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div class="bg-white rounded-[34px] border border-gray-100 overflow-hidden">
                 <div class="p-6 border-b border-gray-100">
                     <h2 class="text-xl font-bold text-gray-900">Historique des blocages</h2>
                     <p class="text-sm text-gray-600 mt-1">
@@ -126,22 +126,22 @@
                     <table class="w-full">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Utilisateur
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Bloqué le
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Abonnement
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Jours expiré
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Statut
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Actions
                                 </th>
                             </tr>
@@ -150,7 +150,7 @@
                             <tr v-for="block in recentBlocks" :key="block.id" class="hover:bg-gray-50">
                                 <td class="px-6 py-4">
                                     <div>
-                                        <div class="font-medium text-gray-900">
+                                        <div class="font-bold text-gray-900">
                                             {{ block.users?.full_name || 'N/A' }}
                                         </div>
                                         <div class="text-sm text-gray-500">{{ block.users?.email || 'N/A' }}</div>
@@ -160,30 +160,30 @@
                                     {{ formatDate(block.blocked_at) }}
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="px-3 py-1 rounded-full text-xs font-medium"
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold"
                                         :class="getSubscriptionBadgeClass(block.subscription_tier)">
                                         {{ formatSubscriptionTier(block.subscription_tier) }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="text-sm text-red-600 font-medium">
+                                    <span class="text-sm text-red-600 font-bold">
                                         {{ block.days_expired }} jour(s)
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
                                     <span v-if="block.reactivated_at"
-                                        class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
                                         Réactivé
                                     </span>
                                     <span v-else
-                                        class="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
                                         Bloqué
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
                                     <button v-if="!block.reactivated_at"
                                         @click="openReactivateModal({ user_id: block.user_id, user_name: block.users?.full_name, email: block.users?.email, subscription_tier: block.subscription_tier })"
-                                        class="text-green-600 hover:text-green-800 font-medium text-sm flex items-center gap-1">
+                                        class="text-green-600 hover:text-green-800 font-bold text-sm flex items-center gap-1">
                                         <CheckCircle class="w-4 h-4" />
                                         Réactiver
                                     </button>
@@ -203,7 +203,7 @@
                         <Zap class="w-6 h-6 text-green-600" />
                     </div>
                     <div>
-                        <h2 class="text-xl font-semibold text-gray-900">Réactiver l'abonnement</h2>
+                        <h2 class="text-xl font-extrabold text-gray-900">Réactiver l'abonnement</h2>
                         <p class="text-sm text-gray-500">{{ selectedUser?.user_name }}</p>
                     </div>
                 </div>
@@ -223,7 +223,7 @@
                             label="Durée (jours)" required min="1" />
                     </div>
 
-                    <div v-if="reactivationError" class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <div v-if="reactivationError" class="p-4 bg-red-50 border border-red-200 rounded-[21px]">
                         <p class="text-sm text-red-900">{{ reactivationError }}</p>
                     </div>
                 </form>

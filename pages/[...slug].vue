@@ -11,7 +11,7 @@
       <!-- Error Message -->
       <div class="mb-8">
         <h1 class="text-6xl font-bold text-gray-900 mb-4">404</h1>
-        <h2 class="text-2xl font-semibold text-gray-700 mb-2">Page non trouvée</h2>
+        <h2 class="text-2xl font-extrabold text-gray-700 mb-2">Page non trouvée</h2>
         <p class="text-gray-500 max-w-md mx-auto">
           Désolé, la page que vous recherchez n'existe pas ou a été déplacée.
         </p>
@@ -21,7 +21,7 @@
       <div class="space-y-4">
         <button
           @click="goBack"
-          class="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-700 rounded-2xl font-semibold hover:bg-gray-200 transition-all duration-200"
+          class="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-700 rounded-full font-extrabold hover:bg-gray-200 transition-all duration-200"
         >
           <ArrowLeft class="w-4 h-4" />
           Retour
@@ -30,7 +30,7 @@
         <div class="text-center">
           <NuxtLink
             to="/"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-2xl font-semibold hover:bg-gray-800 transition-all duration-200"
+            class="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-[34px] font-extrabold hover:bg-gray-800 transition-all duration-200"
           >
             <Home class="w-4 h-4" />
             Accueil

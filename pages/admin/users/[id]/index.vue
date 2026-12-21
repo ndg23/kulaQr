@@ -27,9 +27,9 @@
       <!-- Left Column - Profile Info -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Profile Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
           <div class="flex items-start gap-4 mb-6 pb-6 border-b border-gray-100">
-            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center flex-shrink-0">
+            <div class="w-20 h-20 rounded-[34px] bg-blue-400 flex items-center justify-center flex-shrink-0">
               <span class="text-2xl font-bold text-white">{{ getInitials(user.full_name) }}</span>
             </div>
             <div class="flex-1">
@@ -37,7 +37,7 @@
               <p class="text-gray-600 mb-3">{{ user.email }}</p>
               <div class="flex items-center gap-3 flex-wrap">
                 <span 
-                  class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold"
+                  class="inline-flex items-center px-2.5 py-1 rounded-[21px] text-xs font-extrabold"
                   :class="{
                     'bg-green-50 text-green-700 border border-green-200': user.is_active,
                     'bg-gray-50 text-gray-600 border border-gray-200': !user.is_active
@@ -49,7 +49,7 @@
                   />
                   {{ user.is_active ? 'Actif' : 'Inactif' }}
                 </span>
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-[21px] text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                   <Shield class="w-3.5 h-3.5 mr-1.5" />
                   {{ getRoleLabel(user.role) }}
                 </span>
@@ -81,10 +81,10 @@
             />
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Rôle</label>
+              <label class="block text-sm font-bold text-gray-700 mb-2">Rôle</label>
               <select 
                 v-model="user.role"
-                class="w-full h-12 px-4 text-base border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+                class="w-full h-12 px-4 text-base border border-gray-200 rounded-full focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
               >
                 <option value="user">Utilisateur</option>
                 <option value="manager">Manager</option>
@@ -95,8 +95,8 @@
         </div>
 
         <!-- Establishments Card (if manager) -->
-        <div v-if="user.role === 'manager'" class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <div v-if="user.role === 'manager'" class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4 flex items-center gap-2">
             <Store class="w-5 h-5" />
             Établissements gérés
           </h3>
@@ -104,7 +104,7 @@
             <Loader2 class="w-6 h-6 animate-spin text-gray-400 mx-auto mb-2" />
             <p class="text-gray-500">Chargement...</p>
           </div>
-          <div v-else-if="establishments.length === 0" class="text-center py-8 border border-dashed border-gray-300 rounded-xl">
+          <div v-else-if="establishments.length === 0" class="text-center py-8 border border-dashed border-gray-300 rounded-[21px]">
             <Store class="w-10 h-10 text-gray-300 mx-auto mb-2" />
             <p class="text-gray-500">Aucun établissement associé</p>
           </div>
@@ -113,13 +113,13 @@
               v-for="establishment in establishments"
               :key="establishment.id"
               :to="`/admin/establishments/${establishment.id}`"
-              class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors group"
+              class="flex items-center gap-3 p-3 rounded-[21px] hover:bg-gray-50 transition-colors group"
             >
-              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center flex-shrink-0">
+              <div class="w-10 h-10 rounded-[21px] bg-orange-400 flex items-center justify-center flex-shrink-0">
                 <Store class="w-5 h-5 text-white" />
               </div>
               <div class="flex-1 min-w-0">
-                <p class="font-semibold text-gray-900 truncate group-hover:text-orange-600 transition-colors">{{ establishment.name }}</p>
+                <p class="font-extrabold text-gray-900 truncate group-hover:text-orange-600 transition-colors">{{ establishment.name }}</p>
                 <p class="text-sm text-gray-500 truncate">{{ establishment.address || 'Adresse non définie' }}</p>
               </div>
               <ArrowRight class="w-4 h-4 text-gray-400 group-hover:text-orange-600 transition-colors" />
@@ -131,20 +131,20 @@
       <!-- Right Column - Stats & Actions -->
       <div class="space-y-6">
         <!-- Stats Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Statistiques</h3>
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4">Statistiques</h3>
           <div class="space-y-4">
             <div>
               <p class="text-sm text-gray-600 mb-1">Date d'inscription</p>
-              <p class="font-semibold text-gray-900">{{ formatDate(user.created_at) }}</p>
+              <p class="font-extrabold text-gray-900">{{ formatDate(user.created_at) }}</p>
             </div>
             <div>
               <p class="text-sm text-gray-600 mb-1">Dernière mise à jour</p>
-              <p class="font-semibold text-gray-900">{{ formatDate(user.updated_at) }}</p>
+              <p class="font-extrabold text-gray-900">{{ formatDate(user.updated_at) }}</p>
             </div>
             <div v-if="user.last_sign_in_at">
               <p class="text-sm text-gray-600 mb-1">Dernière connexion</p>
-              <p class="font-semibold text-gray-900">{{ formatDate(user.last_sign_in_at) }}</p>
+              <p class="font-extrabold text-gray-900">{{ formatDate(user.last_sign_in_at) }}</p>
             </div>
             <div>
               <p class="text-sm text-gray-600 mb-1">ID</p>
@@ -154,13 +154,13 @@
         </div>
 
         <!-- Actions Card -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Actions</h3>
+        <div class="bg-white rounded-[34px] border border-gray-200 p-6">
+          <h3 class="text-lg font-extrabold text-gray-900 mb-4">Actions</h3>
           <div class="space-y-3">
             <button 
               @click="saveChanges"
               :disabled="loading"
-              class="w-full px-4 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-blue-600 text-white rounded-full font-extrabold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
               <Save v-else class="w-4 h-4" />
@@ -170,7 +170,7 @@
             <button 
               @click="toggleStatus"
               :disabled="loading"
-              class="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-full font-extrabold hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               <ToggleLeft v-if="user.is_active" class="w-4 h-4" />
               <ToggleRight v-else class="w-4 h-4" />
@@ -180,7 +180,7 @@
             <button 
               @click="resetPassword"
               :disabled="loading"
-              class="w-full px-4 py-3 bg-orange-50 text-orange-700 rounded-xl font-semibold hover:bg-orange-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-orange-50 text-orange-700 rounded-full font-extrabold hover:bg-orange-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               <Key class="w-4 h-4" />
               Réinitialiser le mot de passe
@@ -189,7 +189,7 @@
             <button 
               @click="deleteUser"
               :disabled="loading"
-              class="w-full px-4 py-3 bg-red-50 text-red-600 rounded-xl font-semibold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-red-50 text-red-600 rounded-full font-extrabold hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               <Trash2 class="w-4 h-4" />
               Supprimer le compte

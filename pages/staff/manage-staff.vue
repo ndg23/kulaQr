@@ -15,7 +15,7 @@
           </div>
           <button 
             @click="openAddStaffModal"
-            class="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full font-medium hover:bg-gray-900"
+            class="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full font-bold hover:bg-gray-900"
           >
             <Plus class="w-4 h-4" />
             <span>Ajouter</span>
@@ -54,7 +54,7 @@
               <User2 class="w-6 h-6 text-gray-400" />
             </div>
             <div>
-              <div class="font-medium">{{ staff.name }}</div>
+              <div class="font-bold">{{ staff.name }}</div>
               <div class="text-sm text-gray-500 mt-0.5">PIN: {{ staff.pin }}</div>
             </div>
           </div>

@@ -28,7 +28,7 @@
           </button>
         </div>
         <p class="text-xs text-gray-500 px-1">JPG, PNG ou GIF. {{ maxMb }} Mo max.</p>
-        <p v-if="error" class="text-xs font-semibold text-red-600 px-1">{{ error }}</p>
+        <p v-if="error" class="text-xs font-extrabold text-red-600 px-1">{{ error }}</p>
       </div>
 
       <input ref="input" type="file" accept="image/*" class="hidden" @change="onChange" />

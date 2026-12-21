@@ -2,12 +2,12 @@
   <div class="min-h-screen bg-gray-100">
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
       <div class="px-4 py-6 sm:px-0">
-        <div class="bg-white shadow rounded-lg p-6">
+        <div class="bg-white rounded-[21px] p-6">
           <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold">Gestion du Menu</h1>
             <button 
               @click="generateQRCode"
-              class="bg-blue-500 text-white px-4 py-2 rounded-md"
+              class="bg-blue-500 text-white px-4 py-2 rounded-full"
             >
               Générer QR Code
             </button>
@@ -15,16 +15,16 @@
 
           <!-- Statistiques -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-gray-50 p-4 rounded-lg">
-              <h3 class="text-lg font-medium">Scans aujourd'hui</h3>
+            <div class="bg-gray-50 p-4 rounded-[21px]">
+              <h3 class="text-lg font-bold">Scans aujourd'hui</h3>
               <p class="text-2xl font-bold">{{ stats.todayScans }}</p>
             </div>
-            <div class="bg-gray-50 p-4 rounded-lg">
-              <h3 class="text-lg font-medium">Commandes du jour</h3>
+            <div class="bg-gray-50 p-4 rounded-[21px]">
+              <h3 class="text-lg font-bold">Commandes du jour</h3>
               <p class="text-2xl font-bold">{{ stats.todayOrders }}</p>
             </div>
-            <div class="bg-gray-50 p-4 rounded-lg">
-              <h3 class="text-lg font-medium">Revenu du jour</h3>
+            <div class="bg-gray-50 p-4 rounded-[21px]">
+              <h3 class="text-lg font-bold">Revenu du jour</h3>
               <p class="text-2xl font-bold">{{ formatPrice(stats.todayRevenue) }}</p>
             </div>
           </div>
@@ -32,7 +32,7 @@
           <!-- Gestion des catégories -->
           <div class="mb-8">
             <div class="flex justify-between items-center mb-4">
-              <h2 class="text-xl font-semibold">Catégories</h2>
+              <h2 class="text-xl font-extrabold">Catégories</h2>
               <button 
                 @click="showAddCategory = true"
                 class="text-blue-500"
@@ -49,10 +49,10 @@
               <div 
                 v-for="category in categories" 
                 :key="category.id"
-                class="bg-gray-50 p-4 rounded-lg"
+                class="bg-gray-50 p-4 rounded-[21px]"
               >
                 <div class="flex justify-between items-center">
-                  <h3 class="text-lg font-medium">{{ category.name }}</h3>
+                  <h3 class="text-lg font-bold">{{ category.name }}</h3>
                   <div class="flex space-x-2">
                     <button @click="editCategory(category)">
                       <span class="sr-only">Modifier</span>
@@ -71,7 +71,7 @@
           <!-- Gestion des produits -->
           <div>
             <div class="flex justify-between items-center mb-4">
-              <h2 class="text-xl font-semibold">Produits</h2>
+              <h2 class="text-xl font-extrabold">Produits</h2>
               <button 
                 @click="showAddProduct = true"
                 class="text-blue-500"
@@ -84,12 +84,12 @@
               <div 
                 v-for="product in products" 
                 :key="product.id"
-                class="bg-gray-50 p-4 rounded-lg flex justify-between items-center"
+                class="bg-gray-50 p-4 rounded-[21px] flex justify-between items-center"
               >
                 <div>
-                  <h3 class="font-medium">{{ product.name }}</h3>
+                  <h3 class="font-bold">{{ product.name }}</h3>
                   <p class="text-sm text-gray-500">{{ product.description }}</p>
-                  <p class="text-sm font-medium">{{ formatPrice(product.price) }}</p>
+                  <p class="text-sm font-bold">{{ formatPrice(product.price) }}</p>
                 </div>
                 <div class="flex space-x-2">
                   <button @click="editProduct(product)">

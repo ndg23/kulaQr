@@ -15,9 +15,9 @@
     <main>
       <!-- Stats Cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="bg-white rounded-[21px] p-6 border border-gray-100">
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
+            <div class="w-12 h-12 bg-blue-50 rounded-[21px] flex items-center justify-center">
               <HelpCircle class="w-6 h-6 text-blue-600" />
             </div>
             <div>
@@ -27,9 +27,9 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="bg-white rounded-[21px] p-6 border border-gray-100">
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-yellow-50 rounded-xl flex items-center justify-center">
+            <div class="w-12 h-12 bg-yellow-50 rounded-[21px] flex items-center justify-center">
               <Clock class="w-6 h-6 text-yellow-600" />
             </div>
             <div>
@@ -39,9 +39,9 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="bg-white rounded-[21px] p-6 border border-gray-100">
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center">
+            <div class="w-12 h-12 bg-orange-50 rounded-[21px] flex items-center justify-center">
               <Loader2 class="w-6 h-6 text-orange-600" />
             </div>
             <div>
@@ -51,9 +51,9 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="bg-white rounded-[21px] p-6 border border-gray-100">
           <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center">
+            <div class="w-12 h-12 bg-red-50 rounded-[21px] flex items-center justify-center">
               <AlertTriangle class="w-6 h-6 text-red-600" />
             </div>
             <div>
@@ -65,16 +65,16 @@
       </div>
 
       <!-- Filters -->
-      <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+      <div class="bg-white rounded-[21px] p-6 border border-gray-100 mb-6">
         <div class="flex flex-wrap gap-4 items-center">
           <div class="flex items-center gap-2">
             <Filter class="w-5 h-5 text-gray-400" />
-            <span class="text-sm font-medium text-gray-700">Filtrer par:</span>
+            <span class="text-sm font-bold text-gray-700">Filtrer par:</span>
           </div>
 
           <select
             v-model="statusFilter"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Tous les statuts</option>
             <option value="pending">En attente</option>
@@ -86,7 +86,7 @@
 
           <select
             v-model="priorityFilter"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Toutes les priorités</option>
             <option value="urgent">Urgent</option>
@@ -97,7 +97,7 @@
 
           <select
             v-model="typeFilter"
-            class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Tous les types</option>
             <option value="new_qr">Nouveau QR</option>
@@ -116,21 +116,21 @@
         <div
           v-for="request in filteredRequests"
           :key="request.id"
-          class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+          class="bg-white rounded-[21px] p-6 border border-gray-100 transition-shadow"
         >
           <div class="flex items-start justify-between">
             <div class="flex-1">
               <div class="flex items-center gap-3 mb-2">
-                <h3 class="text-lg font-semibold text-gray-900">{{ request.title }}</h3>
+                <h3 class="text-lg font-extrabold text-gray-900">{{ request.title }}</h3>
                 <span
                   :class="getStatusBadgeClass(request.status)"
-                  class="px-2 py-1 text-xs font-medium rounded-full"
+                  class="px-2 py-1 text-xs font-bold rounded-full"
                 >
                   {{ getStatusText(request.status) }}
                 </span>
                 <span
                   :class="getPriorityBadgeClass(request.priority)"
-                  class="px-2 py-1 text-xs font-medium rounded-full"
+                  class="px-2 py-1 text-xs font-bold rounded-full"
                 >
                   {{ getPriorityText(request.priority) }}
                 </span>
@@ -149,7 +149,7 @@
               <button
                 v-if="request.status === 'pending'"
                 @click="editRequest(request)"
-                class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors"
                 title="Modifier"
               >
                 <Edit class="w-5 h-5" />
@@ -158,7 +158,7 @@
               <button
                 v-if="request.status === 'pending'"
                 @click="cancelRequest(request)"
-                class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
                 title="Annuler"
               >
                 <X class="w-5 h-5" />
@@ -170,16 +170,16 @@
 
       <!-- Empty State -->
       <div v-if="filteredRequests.length === 0 && !loading" class="text-center py-16">
-        <div class="w-16 h-16 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
+        <div class="w-16 h-16 bg-gray-50 rounded-[34px] flex items-center justify-center mx-auto mb-4">
           <HelpCircle class="w-8 h-8 text-gray-400" />
         </div>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune demande de support</h3>
+        <h3 class="text-xl font-extrabold text-gray-900 mb-2">Aucune demande de support</h3>
         <p class="text-gray-500 mb-6">
           {{ requests.length === 0 ? 'Créez votre première demande de support QR.' : 'Aucune demande ne correspond à vos filtres.' }}
         </p>
         <button
           @click="openNewRequestModal"
-          class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-colors shadow-sm hover:shadow-md"
+          class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-full font-bold transition-colors"
         >
           Créer une demande
         </button>
