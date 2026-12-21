@@ -48,10 +48,19 @@
 
       <ul v-else class="divide-y divide-gray-100 rounded-[34px] border border-gray-200">
         <li v-for="product in filteredProducts" :key="product.id" class="flex items-center gap-[13px] p-[13px]">
-          <button type="button" class="flex-1 min-w-0 text-left" @click="editProduct(product)">
+          <button type="button" class="flex-1 min-w-0 flex items-center gap-[13px] text-left" @click="editProduct(product)">
+            <img
+              :src="product.image_url || '/images/product-empty.png'"
+              alt=""
+              loading="lazy"
+              class="w-[55px] h-[55px] flex-shrink-0 rounded-[21px] object-cover bg-gray-100"
+              :class="!product.is_available && 'grayscale opacity-50'"
+            />
+            <span class="min-w-0">
             <span class="block font-extrabold truncate" :class="product.is_available ? 'text-gray-900' : 'text-gray-400'">{{ product.name }}</span>
             <span class="block text-sm text-gray-500 truncate">
               {{ formatPrice(product.price) }} · {{ product.is_available ? getCategoryName(product.category_id) : 'Épuisé' }}
+            </span>
             </span>
           </button>
           <button

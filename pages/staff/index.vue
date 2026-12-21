@@ -45,9 +45,17 @@
         <p class="text-sm text-gray-500 mt-1">{{ formatRelativeTime(order.created_at) }}</p>
 
         <ul class="my-[21px] space-y-2 flex-1">
-          <li v-for="item in order.items" :key="item.id" class="text-[17px] text-gray-900">
-            <span class="font-black">{{ item.quantity }}×</span> {{ item.name }}
-            <span v-if="item.notes" class="block text-sm text-gray-500">{{ item.notes }}</span>
+          <li v-for="item in order.items" :key="item.id" class="flex items-center gap-[13px] text-[17px] text-gray-900">
+            <img
+              :src="item.products?.image_url || '/images/product-empty.png'"
+              alt=""
+              loading="lazy"
+              class="w-[55px] h-[55px] flex-shrink-0 rounded-[21px] object-cover bg-gray-100"
+            />
+            <span class="min-w-0">
+              <span class="font-black">{{ item.quantity }}×</span> {{ item.name }}
+              <span v-if="item.notes" class="block text-sm text-gray-500">{{ item.notes }}</span>
+            </span>
           </li>
         </ul>
         <p v-if="order.notes" class="rounded-[21px] bg-yellow-100 px-[13px] py-2 mb-[13px] text-sm text-yellow-900">{{ order.notes }}</p>
@@ -203,7 +211,8 @@ const loadOrders = async () => {
             id,
             name,
             description,
-            price
+            price,
+            image_url
           )
         )
       `)
