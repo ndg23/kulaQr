@@ -17,7 +17,7 @@
       class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
       aria-label="Navigation principale"
     >
-      <div class="grid grid-cols-4 max-w-md mx-auto">
+      <div class="grid grid-cols-5 max-w-md mx-auto">
         <NuxtLink
           v-for="item in navigationItems"
           :key="item.suffix"

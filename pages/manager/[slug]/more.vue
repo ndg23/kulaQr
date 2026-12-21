@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Home, Users, Share2, Settings, Activity, LifeBuoy, ChevronRight, LogOut } from 'lucide-vue-next'
+import { Users, Share2, Settings, Activity, LifeBuoy, ChevronRight, LogOut } from 'lucide-vue-next'
 import IconBadge from '~/components/ui/IconBadge.vue'
 import { useAuth } from '~/composables/useAuth'
 import type { Tone } from '~/utils/palette'
@@ -46,7 +46,6 @@ const { logout } = useAuth()
 const base = computed(() => `/manager/${route.params.slug}`)
 
 const links: { name: string, hint: string, suffix: string, icon: any, tone: Tone }[] = [
-  { name: "Vue d'ensemble", hint: 'Chiffres du jour et commandes en cours', suffix: '', icon: Home, tone: 'yellow' },
   { name: 'Personnel', hint: 'Serveurs, codes PIN et permissions', suffix: '/staff', icon: Users, tone: 'green' },
   { name: 'Partage', hint: 'Diffuser le lien de votre menu', suffix: '/share', icon: Share2, tone: 'pink' },
   { name: 'Paramètres', hint: 'Établissement et profil', suffix: '/settings', icon: Settings, tone: 'black' },

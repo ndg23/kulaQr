@@ -21,6 +21,9 @@
 
 ### [Non publié]
 
+#### ✨ Tableau de bord
+- Entrée « Tableau » dans le menu gérant : chiffres du jour et dernières commandes
+
 #### 🔒 Sécurité
 - Les commandes ne sont plus lisibles ni annulables par tous avec la clé publique (exécuter `bdd/migration_securite_commandes.sql`)
 - Des articles ne peuvent être ajoutés qu'à une commande en attente de moins de 10 minutes
