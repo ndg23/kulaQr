@@ -200,8 +200,15 @@ const loadOrderDetails = async () => {
     loading.value = true
     error.value = false
     
-    // Récupérer la commande avec ses articles
-    const { data, error: fetchError } = await supabase
+    const token = staffToken()
+    let data: any = null
+    let fetchError: any = null
+    if (token) {
+      const result = await (supabase as any).rpc('staff_orders', { p_token: token, p_order_id: orderId })
+      data = result.data?.[0] || null
+      fetchError = result.error
+    } else {
+      const result = await supabase
       .from('orders')
       .select(`
         id,
@@ -227,7 +234,10 @@ const loadOrderDetails = async () => {
       `)
       .eq('id', orderId)
       .single()
-    
+      data = result.data
+      fetchError = result.error
+    }
+
     if (fetchError) {
       console.error('Error fetching order:', fetchError)
       error.value = true
@@ -267,86 +277,38 @@ const loadOrderDetails = async () => {
   }
 }
 
-// Commencer le traitement de la commande
-const startProcessing = async () => {
+const staffToken = () => JSON.parse(localStorage.getItem('staff_session') || '{}').token
+
+const setStatus = async (status: string, success: string) => {
   try {
-    if (!orderId) {
-      showToast.error('Erreur', 'ID de commande manquant')
-      return
-    }
-    
-    const { error } = await supabase
-      .from('orders')
-      .update({ 
-        status: 'processing',
-        updated_at: new Date().toISOString()
+    const token = staffToken()
+    if (token) {
+      const { data: updated, error } = await (supabase as any).rpc('staff_set_order_status', {
+        p_token: token,
+        p_order_id: orderId,
+        p_status: status
       })
-      .eq('id', orderId)
-
-    if (error) throw error
-
-    showToast.success('Succès', 'Traitement de la commande commencé')
-    order.value.status = 'processing'
-  } catch (error) {
-    console.error('Erreur de mise à jour de la commande:', error)
+      if (error) throw error
+      if (!updated) return loadOrderDetails()
+    } else {
+      const { error } = await (supabase as any)
+        .from('orders')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', orderId)
+      if (error) throw error
+    }
+    order.value.status = status
+    showToast.success('Succès', success)
+  } catch (err) {
+    console.error('Erreur de mise à jour de la commande:', err)
     showToast.error('Erreur', 'Impossible de mettre à jour la commande')
   }
 }
 
-// Marquer comme terminé
-const markAsCompleted = async () => {
-  try {
-    if (!orderId) {
-      showToast.error('Erreur', 'ID de commande manquant')
-      return
-    }
-    
-    const { error } = await supabase
-      .from('orders')
-      .update({ 
-        status: 'completed',
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', orderId)
-
-    if (error) throw error
-
-    showToast.success('Succès', 'Commande terminée')
-    order.value.status = 'completed'
-  } catch (error) {
-    console.error('Erreur de mise à jour de la commande:', error)
-    showToast.error('Erreur', 'Impossible de mettre à jour la commande')
-  }
-}
-
-// Annuler la commande
-const cancelOrder = async () => {
-  if (!confirm('Êtes-vous sûr de vouloir annuler cette commande ?')) {
-    return
-  }
-  
-  try {
-    if (!orderId) {
-      showToast.error('Erreur', 'ID de commande manquant')
-      return
-    }
-    
-    const { error } = await supabase
-      .from('orders')
-      .update({ 
-        status: 'cancelled',
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', orderId)
-
-    if (error) throw error
-
-    showToast.success('Succès', 'Commande annulée avec succès')
-    order.value.status = 'cancelled'
-  } catch (error) {
-    console.error('Erreur lors de l\'annulation de la commande:', error)
-    showToast.error('Erreur', 'Impossible d\'annuler la commande')
-  }
+const startProcessing = () => setStatus('processing', 'Traitement de la commande commencé')
+const markAsCompleted = () => setStatus('completed', 'Commande terminée')
+const cancelOrder = () => {
+  if (confirm('Êtes-vous sûr de vouloir annuler cette commande ?')) setStatus('cancelled', 'Commande annulée avec succès')
 }
 
 // Vérifier si la commande peut être annulée (seulement si en attente, pas après confirmation)

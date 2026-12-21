@@ -668,28 +668,19 @@ const handleOrderUpdate = (payload: any) => {
   }
 }
 
+const stopOrderUpdates = () => {
+  if (orderSubscription) clearInterval(orderSubscription)
+  orderSubscription = null
+}
+
 const subscribeToOrderUpdates = (orderId: string) => {
-  // Nettoyer l'ancienne subscription
-  if (orderSubscription) {
-    supabase.removeChannel(orderSubscription)
-    orderSubscription = null
-  }
-  
-  // console.log('🔔 Subscription aux mises à jour de la commande:', orderId)
-      
-  orderSubscription = supabase
-    .channel(`order-status-${orderId}`)
-    .on('postgres_changes', {
-      event: 'UPDATE',
-      schema: 'public',
-      table: 'orders',
-      filter: `id=eq.${orderId}`
-    }, handleOrderUpdate)
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        // console.log('✅ Subscribed to order updates')
-      }
-    })
+  stopOrderUpdates()
+  orderSubscription = setInterval(async () => {
+    const { data: status } = await (supabase as any).rpc('client_order_status', { p_order_id: orderId })
+    if (!status || status === orderStatus.value || currentOrderId.value !== orderId) return
+    if (status === 'completed' || status === 'cancelled') stopOrderUpdates()
+    handleOrderUpdate({ new: { status } })
+  }, 5000)
 }
 
 const placeOrder = async () => {
@@ -721,37 +712,26 @@ const placeOrder = async () => {
       .map(item => `${item.name}: ${item.note}`)
       .join('\n')
     
-    // Créer la commande avec table_id (foreign key vers tables)
-    const { data: orderData, error: orderError } = await supabase
+    // L'identifiant est créé ici : le client n'a pas le droit de relire les commandes
+    const orderId = crypto.randomUUID()
+    const { error: orderError } = await supabase
       .from('orders')
       .insert({
+        id: orderId,
         establishment_id: establishment.value?.id,
-        table_id: tableInfo.value?.id, // ← ID de la table (foreign key)
+        table_id: tableInfo.value?.id,
         status: 'pending',
         total_amount: totalAmount.value,
         notes: orderNotes || null
-      })
-      .select(`
-        *,
-        tables (
-          id,
-          table_number,
-          section_name,
-          floor_level,
-          capacity,
-          type
-        )
-      `)
-      .single()
-    
+      } as any)
+
     if (orderError) throw new Error(orderError.message)
-    if (!orderData) throw new Error('Aucune donnée de commande retournée')
-    
-    currentOrderId.value = orderData.id
-    
+
+    currentOrderId.value = orderId
+
     // Créer les items de commande
     const orderItems = cart.value.map(item => ({
-      order_id: orderData.id,
+      order_id: orderId,
       product_id: item.id,
       quantity: item.quantity,
       unit_price: item.price,
@@ -771,7 +751,7 @@ const placeOrder = async () => {
     statusMessage.value = 'En attente de confirmation...'
     
     // S'abonner aux mises à jour
-    subscribeToOrderUpdates(orderData.id)
+    subscribeToOrderUpdates(orderId)
     
     showToast('✅ Commande envoyée avec succès !')
     
@@ -798,12 +778,12 @@ const cancelOrder = async () => {
   if (!confirm('Voulez-vous vraiment annuler cette commande ?')) return
   
   try {
-    const { error } = await supabase
-      .from('orders')
-      .update({ status: 'cancelled' })
-      .eq('id', currentOrderId.value)
-    
+    const { data: cancelled, error } = await (supabase as any).rpc('client_cancel_order', {
+      p_order_id: currentOrderId.value
+    })
+
     if (error) throw error
+    if (!cancelled) return showToast('⚠️ Cette commande ne peut plus être annulée')
     
     handleOrderClose()
     showToast('❌ Commande annulée')
@@ -820,10 +800,7 @@ const handleOrderClose = () => {
   currentOrderId.value = null
   orderStatus.value = 'loading'
   
-  if (orderSubscription) {
-    supabase.removeChannel(orderSubscription)
-    orderSubscription = null
-  }
+  stopOrderUpdates()
 }
 
 const clearCart = () => {
@@ -1001,9 +978,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  if (orderSubscription) {
-    supabase.removeChannel(orderSubscription)
-  }
+  stopOrderUpdates()
 })
 
 // Exposer pour usage dans le template

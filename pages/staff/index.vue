@@ -100,12 +100,6 @@ const loadError = ref(false)
 const isRefreshing = ref(false)
 const searchQuery = ref('')
 const filterStatus = ref('active')
-const connectionStatus = ref<'connected' | 'disconnected'>('disconnected')
-
-// Computed
-const connectionStatusText = computed(() => 
-  connectionStatus.value === 'connected' ? 'En ligne' : 'Hors ligne'
-)
 
 const role = ref('')
 const activeStatuses = computed(() =>
@@ -153,6 +147,8 @@ const filteredOrders = computed(() => {
 })
 
 // Methods
+const staffToken = () => JSON.parse(localStorage.getItem('staff_session') || '{}').token
+
 const loadOrders = async () => {
   isLoading.value = true
   loadError.value = false
@@ -176,53 +172,11 @@ const loadOrders = async () => {
       establishment.value = establishmentData
     }
     
-    const { data, error } = await supabase
-      .from('orders')
-      .select(`
-        *,
-        tables (
-          id,
-          table_number,
-          type,
-          section_name,
-          floor_level,
-          capacity,
-          location_description
-        ),
-        id,
-        table_number,
-        status,
-        total_amount,
-        payment_status,
-        notes,
-        created_at,
-        updated_at,
-        staff_id,
-        staff:staff_id (
-          id,
-          username
-        ),
-        items:order_items(
-          id,
-          quantity,
-          unit_price,
-          notes,
-          products(
-            id,
-            name,
-            description,
-            price,
-            image_url
-          )
-        )
-      `)
-      .eq('establishment_id', establishment.value.id)
-      .order('created_at', { ascending: false })
-      .limit(50)
-    
+    const { data, error } = await (supabase as any).rpc('staff_orders', { p_token: staffToken() })
+
     if (error) throw error
-    
-    orders.value = data.map((order, index) => ({
+
+    orders.value = data.map((order: any, index: number) => ({
       ...order,
       orderNumber: String(index + 1).padStart(3, '0'),
       items: order.items.map((item: any) => ({
@@ -231,8 +185,6 @@ const loadOrders = async () => {
         productId: item.products?.id
       }))
     }))
-    
-    connectionStatus.value = 'connected'
     
     console.log('✅ Commandes chargées depuis l\'API:', orders.value.length)
   } catch (error) {
@@ -335,29 +287,7 @@ const updateOrderStatus = async (orderId: string, newStatus: string) => {
         return
       }
     } else {
-      // Session sans jeton : ancienne mise à jour directe
-      const updateData: any = { status: newStatus, updated_at: new Date().toISOString() }
-      if (newStatus === 'confirmed' || newStatus === 'processing') {
-        updateData.staff_id = currentStaff.id
-      }
-      let expected = 'pending'
-      if (newStatus === 'processing') expected = 'confirmed'
-      else if (newStatus === 'completed') expected = 'processing'
-
-      const { data: rows, error } = await (supabase as any)
-        .from('orders')
-        .update(updateData)
-        .eq('id', orderId)
-        .eq('status', expected)
-        .select('id')
-
-      if (error) throw error
-
-      if (!rows || rows.length === 0) {
-        showToast.error('Commande déjà mise à jour', 'Le statut de cette commande a changé')
-        await loadOrders()
-        return
-      }
+      throw new Error('Session expirée')
     }
 
     // Update local state
@@ -439,42 +369,19 @@ const formatRelativeTime = (dateString: string) => {
   return `il y a ${Math.floor(diffInDays / 365)} an`
 }
 
-// Realtime subscription
-let subscription: any = null
+// Le personnel n'a pas de compte Supabase : on recharge à intervalle régulier
+let poll: ReturnType<typeof setInterval> | null = null
 
-const setupRealtimeConnection = () => {
-  if (!establishment.value?.id) return
-  
-  if (subscription) {
-    subscription.unsubscribe()
-  }
-  
-  subscription = supabase
-    .channel(`orders-${establishment.value.id}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'orders',
-        filter: `establishment_id=eq.${establishment.value.id}`
-      },
-      (payload) => {
-        console.log('🔄 Mise à jour en temps réel:', payload)
-        loadOrders()
-        playNotificationSound()
-      }
-    )
-    .subscribe((status) => {
-      connectionStatus.value = status === 'SUBSCRIBED' ? 'connected' : 'disconnected'
-    })
+const setupPolling = () => {
+  poll = setInterval(async () => {
+    const known = new Set(orders.value.map(order => order.id))
+    await loadOrders()
+    if (orders.value.some(order => !known.has(order.id))) playNotificationSound()
+  }, 10000)
 }
 
 const playNotificationSound = () => {
-  const audio = new Audio('/sounds/new-order.mp3')
-  audio.play().catch(() => {
-    // Gérer l'erreur silencieusement (les navigateurs peuvent bloquer l'autoplay)
-  })
+  new Audio('/sounds/new-order.mp3').play().catch(() => {})
 }
 // Lifecycle
 onMounted(async () => {
@@ -489,13 +396,11 @@ onMounted(async () => {
   role.value = currentStaff.role
   await loadEstablishment()
   await loadOrders()
-  setupRealtimeConnection()
+  setupPolling()
 })
 
 onUnmounted(() => {
-  if (subscription) {
-    subscription.unsubscribe()
-  }
+  if (poll) clearInterval(poll)
 })
 
 definePageMeta({
