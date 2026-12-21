@@ -55,9 +55,11 @@ export interface ManagerTab {
   icon: any
   tone: Tone
   covers: string[]
+  exact?: boolean
 }
 
 export const MANAGER_TABS: ManagerTab[] = [
+  { name: 'Tableau', suffix: '', icon: Home, tone: 'yellow', covers: [''], exact: true },
   { name: 'Commandes', suffix: '/orders', icon: Clock, tone: 'orange', covers: ['/orders'] },
   { name: 'Menu', suffix: '/menu', icon: BookOpen, tone: 'blue', covers: ['/menu', '/categories', '/products'] },
   { name: 'QR & tables', suffix: '/tables', icon: QrCode, tone: 'pink', covers: ['/tables', '/qr-codes'] },
@@ -65,4 +67,4 @@ export const MANAGER_TABS: ManagerTab[] = [
 ]
 
 export const isManagerTabActive = (tab: ManagerTab, base: string, path: string) =>
-  tab.covers.some(suffix => path === base + suffix || path.startsWith(base + suffix + '/'))
+  tab.covers.some(suffix => path === base + suffix || (!tab.exact && path.startsWith(base + suffix + '/')))

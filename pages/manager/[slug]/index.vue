@@ -151,6 +151,32 @@
           </article>
         </div>
       </section>
+
+      <section>
+        <h2 class="text-[21px] font-black text-gray-900 mb-[13px]">Dernières commandes</h2>
+        <p v-if="!recentOrders.length" class="py-[55px] text-center font-bold text-gray-500">Aucune commande pour le moment</p>
+        <ul v-else class="space-y-[13px]">
+          <li v-for="order in recentOrders.slice(0, 15)" :key="order.id">
+            <NuxtLink :to="`/staff/order-detail/${order.id}`" class="flex gap-[13px] rounded-[34px] bg-gray-50 hover:bg-gray-100 p-[21px]">
+              <span class="w-[55px] h-[55px] flex-shrink-0 rounded-full bg-gray-900 text-white text-[21px] font-black flex items-center justify-center">
+                {{ order.tables?.table_number || order.table_number || '–' }}
+              </span>
+              <span class="flex-1 min-w-0">
+                <span class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[21px] font-black text-gray-900">{{ formatPrice(order.total_amount) }}</span>
+                  <span class="h-8 px-[13px] inline-flex items-center rounded-full text-xs font-bold" :class="statusColor(order.status)">
+                    {{ statusLabel(order.status) }}
+                  </span>
+                </span>
+                <span class="block text-[17px] font-bold text-gray-700">
+                  {{ order.items.map((item: any) => `${item.quantity}× ${item.products?.name || 'Produit'}`).join(' · ') }}
+                </span>
+                <span class="block text-sm text-gray-500">{{ formatWhen(order.created_at) }}</span>
+              </span>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
     </div>
   </div>
 </template>
@@ -196,8 +222,19 @@ const updatingOrderId = ref<string | null>(null)
 const recentOrders = ref<any[]>([])
 const popularProducts = ref<any[]>([])
 
-// Real-time subscription
-let subscription: any = null
+const live = useLiveOrders()
+
+const STATUS: Record<string, [string, string]> = {
+  pending: ['En attente', 'bg-yellow-100 text-yellow-900'],
+  confirmed: ['Confirmée', 'bg-blue-100 text-blue-900'],
+  processing: ['En préparation', 'bg-orange-100 text-orange-900'],
+  completed: ['Terminée', 'bg-green-100 text-green-900'],
+  cancelled: ['Annulée', 'bg-gray-200 text-gray-700']
+}
+const statusLabel = (status: string) => STATUS[status]?.[0] || status
+const statusColor = (status: string) => STATUS[status]?.[1] || 'bg-gray-200 text-gray-700'
+const formatWhen = (date: string) =>
+  new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(date))
 
 const currentOrders = computed(() => {
   return recentOrders.value
@@ -230,9 +267,9 @@ const nextAction = (status: string) => ({
   processing: { status: 'completed', label: 'Terminer', icon: CheckCircle }
 } as Record<string, { status: string; label: string; icon: any }>)[status]
 
-const loadData = async () => {
+const loadData = async (silent = false) => {
   try {
-    isLoading.value = true
+    isLoading.value = !silent
     
     if (!establishment.value?.id) return
     
@@ -280,7 +317,8 @@ const loadData = async () => {
           floor_level,
           capacity,
           location_description
-        )
+        ),
+        items:order_items(id, quantity, unit_price, products(name, image_url))
       `)
       .eq('establishment_id', establishment.value.id)
       .order('created_at', { ascending: false })
@@ -288,23 +326,13 @@ const loadData = async () => {
     
     if (ordersError) throw ordersError
     
-    // Add items count for each order
-    const ordersWithItemsCount = await Promise.all(
-      (ordersData || []).map(async (order) => {
-        const { count } = await supabase
-          .from('order_items')
-          .select('*', { count: 'exact', head: true })
-          .eq('order_id', order.id) as { count: number | null }
-        
-        return {
-          ...order,
-          items_count: count || 0
-        }
-      })
-    )
-    
-    recentOrders.value = ordersWithItemsCount
-    
+    const known = new Set(recentOrders.value.map(order => order.id))
+    if (silent && known.size && (ordersData || []).some(order => !known.has(order.id))) {
+      playNewOrderSound()
+      showToast.success('Nouvelle commande', 'Elle est en haut de la liste')
+    }
+    recentOrders.value = (ordersData || []).map(order => ({ ...order, items_count: order.items?.length || 0 }))
+
     // Load products
     const { data: productsData, error: productsError } = await supabase
       .from('products')
@@ -315,8 +343,7 @@ const loadData = async () => {
     if (productsError) throw productsError
     popularProducts.value = productsData || []
     
-    // Set up real-time subscription after loading data
-    setupRealtimeSubscription()
+    if (!silent) live.listen(`orders:${establishment.value.id}`, () => loadData(true))
     
   } catch (error: any) {
     console.error('Error loading dashboard data:', error)
@@ -327,59 +354,9 @@ const loadData = async () => {
   }
 }
 
-const setupRealtimeSubscription = () => {
-  if (!establishment.value?.id) return
-
-  // Cancel any existing subscription
-  if (subscription) {
-    subscription.unsubscribe()
-  }
-
-  // Create new subscription for order updates
-  subscription = supabase
-    .channel(`dashboard-orders-${establishment.value.id}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'orders',
-        filter: `establishment_id=eq.${establishment.value.id}`
-      },
-      async (payload) => {
-        if (payload.eventType === 'INSERT') {
-          // Play sound notification for new orders
-          playNewOrderSound()
-          // Show toast notification with table info
-          const tableInfo = payload.new.table_number ? `Table ${payload.new.table_number}` : 'Nouvelle commande'
-          showToast.success('Nouvelle commande', tableInfo)
-          scrollToDown()
-          // Refresh dashboard data to get table info
-          await loadData()
-        } else if (payload.eventType === 'UPDATE') {
-          // Update existing order in the list
-          const index = recentOrders.value.findIndex(order => order.id === payload.new.id)
-          if (index !== -1) {
-            recentOrders.value[index] = { ...recentOrders.value[index], ...payload.new }
-          }
-        }
-      }
-    )
-    .subscribe()
-}
-
 const refreshData = async () => {
   isRefreshing.value = true
   await loadData()
-}
-
-const scrollToDown = () => {
-  setTimeout(() => {
-    window.scrollTo({
-      top: document.body.scrollHeight,
-      behavior: 'smooth'
-    })
-  }, 100)
 }
 
 const updateOrderStatus = async (orderId: string, newStatus: string) => {
@@ -439,9 +416,6 @@ onMounted(() => {
 
 // Clean up real-time subscription
 onUnmounted(() => {
-  if (subscription) {
-    subscription.unsubscribe()
-  }
 })
 
 definePageMeta({

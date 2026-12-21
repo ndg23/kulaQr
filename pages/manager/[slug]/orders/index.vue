@@ -662,54 +662,19 @@ const formatDate = (dateString: string) => {
   })
 }
 
-// SetUp realtime subscription
-let subscription: any
+// Temps réel : la base signale le changement, on relit la liste
+const live = useLiveOrders()
 const setupRealtimeSubscription = () => {
   if (!establishment.value?.id) return
-
-  // Cancel any existing subscription
-  if (subscription) {
-    subscription.unsubscribe()
-  }
-
-  // Create new subscription for order updates
-  subscription = supabase
-    .channel(`orders-${establishment.value.id}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'orders',
-        filter: `establishment_id=eq.${establishment.value.id}`
-      },
-      (payload) => {
-        // Handle new or updated orders
-        if (payload.eventType === 'INSERT') {
-          // Play sound notification for new orders
-          playNewOrderSound()
-          // Add new order to the list
-          showToast.success('Nouvelle commande', 'Une nouvelle commande a été reçue')
-          loadOrders() // Reload all orders to get the complete data
-        } else if (payload.eventType === 'UPDATE') {
-          // Update existing order
-          const index = orders.value.findIndex(o => o.id === payload.new.id)
-          if (index !== -1) {
-            orders.value[index] = { ...orders.value[index], ...payload.new }
-            loadStats() // Refresh stats
-          }
-        }
-      }
-    )
-    .subscribe()
+  live.listen(`orders:${establishment.value.id}`, async () => {
+    const known = new Set(orders.value.map(o => o.id))
+    await Promise.all([loadOrders(), loadStats()])
+    if (known.size && orders.value.some(o => !known.has(o.id))) {
+      playNewOrderSound()
+      showToast.success('Nouvelle commande', 'Une nouvelle commande a été reçue')
+    }
+  })
 }
-
-// Clean up on component unmount
-onUnmounted(() => {
-  if (subscription) {
-    subscription.unsubscribe()
-  }
-})
 
 // Watch establishment changes to set up realtime subscription
 watch(establishment, (newValue) => {
