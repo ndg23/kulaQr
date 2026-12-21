@@ -1,5 +1,7 @@
 <template>
   <div>
+    <ManagerMenuTabs />
+
     <!-- Modern Header -->
     <ManagerModernHeader
       title="Menu"

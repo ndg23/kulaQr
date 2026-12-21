@@ -26,3 +26,6 @@ logs
 .env*
 
 bdd/.seed-credentials
+
+# Identifiants locaux
+identifiants.txt

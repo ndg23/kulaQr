@@ -1,34 +1,23 @@
 <template>
   <div class="min-h-screen bg-white flex items-start sm:items-center justify-center p-4 sm:p-6 overflow-y-auto">
     <div class="w-full max-w-[400px] py-4 sm:py-0">
-      <!-- Progress Indicator - Enhanced -->
-      <div class="mb-8 sm:mb-10">
-        <div class="flex items-center gap-2">
-          <div v-for="i in 3" :key="i" class="relative h-1.5 flex-1 rounded-full bg-gray-200 overflow-hidden">
-            <div
-              class="absolute inset-0 bg-gray-900 origin-left transition-transform duration-500 ease-out"
-              :class="step >= i ? 'scale-x-100' : 'scale-x-0'"></div>
-          </div>
-        </div>
-        <div class="mt-3 text-center">
-          <p class="text-xs sm:text-sm font-bold text-gray-500">Étape {{ step }} sur 3</p>
-        </div>
-      </div>
+      <div class="space-y-6 sm:space-y-8">
+        <h1 class="text-[27px] sm:text-[31px] font-black tracking-tight text-gray-900 leading-tight">
+          Créer votre compte
+        </h1>
 
-      <!-- Step 1: Personal Info -->
-      <transition enter-active-class="transition-all duration-300 ease-out" enter-from-class="opacity-0 translate-x-8"
-        enter-to-class="opacity-100 translate-x-0" leave-active-class="transition-all duration-200 ease-in"
-        leave-from-class="opacity-100 translate-x-0" leave-to-class="opacity-0 -translate-x-8" mode="out-in">
-        <div v-if="step === 1" class="space-y-6 sm:space-y-8 animate-fade-in">
-          <!-- Header -->
-          <div class="space-y-1 sm:space-y-2">
-            <h1 class="text-[27px] sm:text-[31px] font-black tracking-tight text-gray-900 leading-tight">
-              Créer votre compte
-            </h1>
-          </div>
+        <form @submit.prevent="handleRegister" class="space-y-4 sm:space-y-5">
+            <FloatLabelInput id="restaurantName" v-model="form.restaurantName" label="Nom de l'établissement"
+              :error="errors.restaurantName" :show-char-count="false" pill required />
 
-          <!-- Form -->
-          <form @submit.prevent="nextStep" class="space-y-4 sm:space-y-5">
+            <FloatLabelSelect id="type" v-model="form.type" label="Type d'établissement" :error="errors.type" pill
+              required>
+              <option value="" disabled>Sélectionnez un type</option>
+              <option v-for="type in establishmentTypes" :key="type.id" :value="type.id">
+                {{ type.name }}
+              </option>
+            </FloatLabelSelect>
+
             <FloatLabelInput id="fullName" v-model="form.fullName" label="Nom complet" autocomplete="name"
               :error="errors.fullName" :show-char-count="false" pill required />
 
@@ -49,36 +38,7 @@
               </div>
             </div>
 
-            <button type="submit"
-              class="w-full h-14 bg-gray-900 text-white rounded-full text-[17px] font-bold hover:bg-gray-800 active:scale-[0.97] transition-all duration-200 flex items-center justify-center disabled:opacity-50"
-              :disabled="loading">
-              <span v-if="!loading">Suivant</span>
-              <Loader2 v-else class="w-5 h-5 animate-spin" />
-            </button>
-          </form>
-
-          <!-- Sign In Link -->
-          <div class="pt-4 sm:pt-5 border-t border-gray-200">
-            <p class="text-[14px] sm:text-[15px] text-gray-600">
-              Vous avez déjà un compte ?
-              <NuxtLink to="/auth/login" class="text-gray-900 underline font-bold ml-1">
-                Se connecter
-              </NuxtLink>
-            </p>
-          </div>
-        </div>
-
-        <!-- Step 2: Account Info -->
-        <div v-else-if="step === 2" class="space-y-6 sm:space-y-8 animate-fade-in">
-          <!-- Header -->
-          <div class="space-y-1 sm:space-y-2">
-            <h1 class="text-[27px] sm:text-[31px] font-black tracking-tight text-gray-900 leading-tight">
-              Sécurisez votre compte
-            </h1>
-          </div>
-
-          <!-- Form -->
-          <form @submit.prevent="nextStep" class="space-y-4 sm:space-y-5">
+            <template v-if="!fromGoogle">
             <FloatLabelInput id="email" v-model="form.email" type="email" label="Email" autocomplete="email"
               :error="errors.email" :show-char-count="false" pill required />
 
@@ -95,22 +55,18 @@
               </template>
             </FloatLabelInput>
 
-            <div class="flex gap-2 sm:gap-3">
-              <button type="button" @click="step = 1"
-                class="h-14 px-6 bg-gray-100 rounded-full text-[17px] font-bold text-gray-900 hover:bg-gray-200 active:scale-[0.97] transition-all duration-200">
-                Retour
-              </button>
-              <button type="submit"
-                class="flex-1 h-14 bg-gray-900 text-white rounded-full text-[17px] font-bold hover:bg-gray-800 active:scale-[0.97] transition-all duration-200 flex items-center justify-center disabled:opacity-50"
-                :disabled="loading">
-                <span v-if="!loading">Suivant</span>
-                <Loader2 v-else class="w-5 h-5 animate-spin" />
-              </button>
-            </div>
+            </template>
+
+            <button type="submit"
+              class="w-full h-14 bg-gray-900 text-white rounded-full text-[17px] font-bold hover:bg-gray-800 active:scale-[0.97] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
+              :disabled="loading">
+              <Loader2 v-if="loading" class="w-5 h-5 animate-spin" />
+              <span>{{ loading ? 'Création...' : 'Créer mon compte' }}</span>
+            </button>
           </form>
 
           <!-- Divider -->
-          <div class="relative my-1">
+          <div v-if="!fromGoogle" class="relative my-1">
             <div class="absolute inset-0 flex items-center">
               <div class="w-full border-t border-gray-200"></div>
             </div>
@@ -120,7 +76,7 @@
           </div>
 
           <!-- Google Sign Up -->
-          <button @click="signInWithGoogle" type="button"
+          <button v-if="!fromGoogle" @click="signInWithGoogle" type="button"
             class="w-full h-14 bg-white border border-gray-200 rounded-full text-[15px] font-bold flex items-center justify-center hover:bg-gray-50 active:scale-[0.97] transition-all duration-200">
             <svg class="w-[18px] h-[18px] mr-2" viewBox="0 0 24 24">
               <path fill="#4285F4"
@@ -136,59 +92,12 @@
               Continuer avec Google
             </span>
           </button>
-        </div>
 
-        <!-- Step 3: Restaurant Info -->
-        <div v-else class="space-y-6 sm:space-y-8 animate-fade-in">
-          <!-- Header -->
-          <div class="space-y-1 sm:space-y-2">
-            <h1 class="text-[27px] sm:text-[31px] font-black tracking-tight text-gray-900 leading-tight">
-              Votre établissement
-            </h1>
-          </div>
-
-          <!-- Form -->
-          <form @submit.prevent="handleRegister" class="space-y-4 sm:space-y-5">
-            <FloatLabelInput id="restaurantName" v-model="form.restaurantName" label="Nom de l'établissement"
-              :error="errors.restaurantName" :show-char-count="false" pill required />
-
-            <FloatLabelSelect id="type" v-model="form.type" label="Type d'établissement" :error="errors.type" pill
-              required>
-              <option value="" disabled>Sélectionnez un type</option>
-              <option v-for="type in establishmentTypes" :key="type.id" :value="type.id">
-                {{ type.name }}
-              </option>
-            </FloatLabelSelect>
-
-            <FloatLabelInput id="address" v-model="form.address" label="Adresse (optionnel)" autocomplete="street-address"
-              :show-char-count="false" pill>
-              <template #trailing>
-                <button type="button" @click="showLocationSheet = true" title="Localiser sur la carte"
-                  aria-label="Localiser sur la carte"
-                  class="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors">
-                  <MapPin class="w-5 h-5" />
-                </button>
-              </template>
-            </FloatLabelInput>
-
-            <div class="flex gap-2 sm:gap-3">
-              <button type="button" @click="step = 2"
-                class="h-14 px-6 bg-gray-100 rounded-full text-[17px] font-bold text-gray-900 hover:bg-gray-200 active:scale-[0.97] transition-all duration-200">
-                Retour
-              </button>
-              <button type="submit"
-                class="flex-1 h-14 bg-gray-900 text-white rounded-full text-[17px] font-bold hover:bg-gray-800 active:scale-[0.97] transition-all duration-200 flex items-center justify-center disabled:opacity-50"
-                :disabled="loading">
-                <span v-if="!loading">Créer mon compte</span>
-                <span v-else class="flex items-center gap-2">
-                  <Loader2 class="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-                  <span class="hidden sm:inline">Création...</span>
-                </span>
-              </button>
-            </div>
-          </form>
-        </div>
-      </transition>
+          <p class="pt-4 sm:pt-5 border-t border-gray-200 text-[14px] sm:text-[15px] text-gray-600">
+            Vous avez déjà un compte ?
+            <NuxtLink to="/auth/login" class="text-gray-900 underline font-bold ml-1">Se connecter</NuxtLink>
+          </p>
+      </div>
 
       <!-- Footer -->
       <div class="mt-6 sm:mt-8 text-center">
@@ -202,97 +111,18 @@
       </div>
     </div>
 
-    <!-- Location Bottom Sheet - Uber Style -->
-    <transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0"
-      enter-to-class="opacity-100" leave-active-class="transition-opacity duration-200" leave-from-class="opacity-100"
-      leave-to-class="opacity-0">
-      <div v-if="showLocationSheet"
-        class="fixed inset-0 bg-black/40 z-50 flex items-end sm:items-center sm:justify-center"
-        @click.self="showLocationSheet = false">
-        <transition enter-active-class="transition-all duration-300 ease-out"
-          enter-from-class="translate-y-full sm:translate-y-0 sm:scale-95" enter-to-class="translate-y-0 sm:scale-100"
-          leave-active-class="transition-all duration-200 ease-in" leave-from-class="translate-y-0 sm:scale-100"
-          leave-to-class="translate-y-full sm:translate-y-0 sm:scale-95">
-          <div v-if="showLocationSheet"
-            class="w-full sm:w-[90%] sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-[2rem] shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
-            <!-- Header -->
-            <div class="flex items-center justify-between p-6 border-b border-gray-100">
-              <div>
-                <h3 class="text-xl font-bold text-gray-900">Localisation</h3>
-                <p class="text-sm text-gray-500 mt-1">Placez le marqueur sur votre établissement</p>
-              </div>
-              <button @click="showLocationSheet = false" class="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <svg class="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Map Container -->
-            <div class="flex-1 bg-gray-100 relative">
-              <div id="map" class="w-full h-full min-h-[400px]"></div>
-
-              <!-- Center marker -->
-              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full pointer-events-none z-[1000]">
-                <MapPin class="w-10 h-10 text-black drop-shadow-lg" :fill="'currentColor'" />
-              </div>
-
-              <!-- Loading overlay -->
-              <div v-if="loadingLocation"
-                class="absolute inset-0 bg-white/90 flex items-center justify-center z-[1001]">
-                <div class="text-center">
-                  <Loader2 class="w-10 h-10 text-black animate-spin mx-auto mb-3" />
-                  <p class="text-gray-600 font-medium">Localisation...</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Address Display & Actions -->
-            <div class="p-6 space-y-4 bg-white">
-              <!-- Selected Address -->
-              <div v-if="selectedAddress" class="p-4 bg-gray-50 rounded-3xl">
-                <p class="text-xs text-gray-500 mb-1">Adresse sélectionnée</p>
-                <p class="text-gray-900 font-medium">{{ selectedAddress }}</p>
-              </div>
-
-              <!-- Actions -->
-              <div class="flex gap-3">
-                <button @click="getCurrentLocation" :disabled="loadingLocation"
-                  class="flex-1 h-14 bg-gray-100 text-gray-900 rounded-full font-medium hover:bg-gray-200 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50">
-                  <Loader2 v-if="loadingLocation" class="w-5 h-5 animate-spin" />
-                  <Navigation v-else class="w-5 h-5" />
-                  <span>{{ loadingLocation ? 'Localisation...' : 'Me localiser' }}</span>
-                </button>
-
-                <button @click="confirmLocation" :disabled="!selectedAddress"
-                  class="flex-1 h-14 bg-black text-white rounded-full font-medium hover:bg-gray-900 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:bg-gray-300">
-                  <Check class="w-5 h-5" />
-                  <span>Confirmer</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </transition>
-      </div>
-    </transition>
   </div>
 </template>
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
-import { Eye, EyeOff, Loader2, ArrowRight, ArrowLeft, MapPin, Navigation, Check } from 'lucide-vue-next'
+import { ref, reactive } from 'vue'
+import { Eye, EyeOff, Loader2 } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 
 const showPassword = ref(false)
 const loading = ref(false)
-const loadingLocation = ref(false)
-const showLocationSheet = ref(false)
-const selectedAddress = ref('')
 const error = ref('')
-
-let map: any = null
-let mapInitialized = false
 
 const form = reactive({
   email: '',
@@ -327,34 +157,9 @@ const { data: establishmentTypes } = await supabase
   .eq('is_active', true)
   .order('name')
 
-const selectedType = computed(() =>
-  establishmentTypes?.find((type: any) => type.id === form.type)
-)
-
 const route = useRoute()
 
-// Scroll to input when focused (pour éviter que le clavier cache l'input)
-const scrollToInput = (event: FocusEvent) => {
-  // Délai pour laisser le clavier s'ouvrir
-  setTimeout(() => {
-    const target = event.target as HTMLElement
-    if (target) {
-      // Calculer la position de l'input
-      const rect = target.getBoundingClientRect()
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-      const targetPosition = rect.top + scrollTop
-      
-      // Scroll avec un offset pour centrer l'input au-dessus du clavier
-      const offset = window.innerHeight * 0.3 // 30% de la hauteur de l'écran
-      
-      window.scrollTo({
-        top: targetPosition - offset,
-        behavior: 'smooth'
-      })
-    }
-  }, 300) // Délai pour l'ouverture du clavier mobile
-}
-const step = ref(1)
+const fromGoogle = ref(false)
 
 // Validate phone number
 const validatePhone = (phone: string): boolean => {
@@ -402,172 +207,6 @@ const getFullPhoneNumber = (): string => {
   return `${form.countryCode} ${form.phone}`.trim()
 }
 
-// Initialize map when bottom sheet opens
-watch(showLocationSheet, async (isOpen) => {
-  if (isOpen && !mapInitialized) {
-    await nextTick()
-    initMap()
-  }
-})
-
-// Initialize Leaflet map
-const initMap = async () => {
-  try {
-    // Dynamically import Leaflet
-    const L = (await import('leaflet')).default
-
-    // Default center (Dakar, Senegal)
-    const defaultCenter: [number, number] = [14.6928, -17.4467]
-
-    map = L.map('map', {
-      center: defaultCenter,
-      zoom: 13,
-      zoomControl: true,
-      attributionControl: false
-    })
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-    }).addTo(map)
-
-    // Get address on map move
-    map.on('moveend', async () => {
-      const center = map.getCenter()
-      await reverseGeocode(center.lat, center.lng)
-    })
-
-    mapInitialized = true
-
-    // Try to get current position
-    if (navigator.geolocation) {
-      getCurrentLocation()
-    } else {
-      await reverseGeocode(defaultCenter[0], defaultCenter[1])
-    }
-  } catch (error) {
-    console.error('Error initializing map:', error)
-    showToast.error('Erreur', 'Impossible de charger la carte')
-  }
-}
-
-// Reverse geocode coordinates to address
-const reverseGeocode = async (lat: number, lng: number) => {
-  try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=fr`
-    )
-
-    if (!response.ok) throw new Error('Geocoding failed')
-
-    const data = await response.json()
-
-    // Format court : Rue + Quartier uniquement
-    const addr = data.address || {}
-    const parts = []
-
-    // Rue avec numéro (ex: "RUE 469, 12" ou "Avenue Bourguiba")
-    if (addr.road) {
-      parts.push(addr.road)
-    } else if (addr.street) {
-      parts.push(addr.street)
-    }
-
-    // Quartier/Suburb
-    if (addr.suburb || addr.neighbourhood) {
-      parts.push(addr.suburb || addr.neighbourhood)
-    }
-
-    // Ville si pas de quartier
-    if (parts.length === 1 && addr.city) {
-      parts.push(addr.city)
-    }
-
-    // Format final court
-    selectedAddress.value = parts.length > 0
-      ? parts.join(', ')
-      : data.display_name || `${lat}, ${lng}`
-
-    // Store coordinates
-    form.latitude = lat
-    form.longitude = lng
-  } catch (error) {
-    console.error('Reverse geocoding error:', error)
-    selectedAddress.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`
-    form.latitude = lat
-    form.longitude = lng
-  }
-}
-
-// Récupérer la localisation actuelle
-const getCurrentLocation = async () => {
-  if (!navigator.geolocation) {
-    showToast.error('Géolocalisation non disponible', 'Votre navigateur ne supporte pas la géolocalisation')
-    return
-  }
-
-  loadingLocation.value = true
-
-  navigator.geolocation.getCurrentPosition(
-    async (position) => {
-      try {
-        const { latitude, longitude } = position.coords
-
-        if (map) {
-          const L = (await import('leaflet')).default
-          map.setView([latitude, longitude], 16)
-        }
-
-        await reverseGeocode(latitude, longitude)
-        showToast.success('Position trouvée !', 'Vous pouvez ajuster la carte si nécessaire')
-      } catch (error) {
-        console.error('Erreur géocodage:', error)
-        // showToast.error('Erreur', 'Impossible de récupérer l\'adresse')
-        const code = error.code
-        loadingLocation.value = false
-        if (code === 1) {
-          showToast.error('Géolocalisation', 'Vous devez autoriser l’accès à votre position')
-        } else if (code === 2) {
-          showToast.error('Géolocalisation', 'Position indisponible')
-        } else if (code === 3) {
-          showToast.error('Géolocalisation', 'Délai dépassé. Réessayez.')
-        } else {
-          showToast.error('Géolocalisation', 'Impossible de récupérer la position')
-        }
-      } finally {
-        loadingLocation.value = false
-      }
-    },
-    (error) => {
-      loadingLocation.value = false
-
-      let message = 'Impossible d\'accéder à votre position'
-      if (error.code === error.PERMISSION_DENIED) {
-        message = 'Vous devez autoriser l\'accès à votre position'
-      } else if (error.code === error.POSITION_UNAVAILABLE) {
-        message = 'Position indisponible'
-      } else if (error.code === error.TIMEOUT) {
-        message = 'Délai d\'attente dépassé'
-      }
-
-      showToast.error('Géolocalisation', message)
-    },
-    {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0
-    }
-  )
-}
-
-// Confirm selected location
-const confirmLocation = () => {
-  if (selectedAddress.value) {
-    form.address = selectedAddress.value
-    showLocationSheet.value = false
-    showToast.success('Adresse confirmée !', 'Vous pouvez la modifier si besoin')
-  }
-}
-
 // Récupérer les données du callback si présentes
 onMounted(() => {
   const stepParam = route.query.step
@@ -578,7 +217,7 @@ onMounted(() => {
       const userData = JSON.parse(atob(dataParam as string))
       form.email = userData.email
       form.fullName = userData.fullName
-      step.value = 2
+      fromGoogle.value = true
     } catch (error) {
       console.error('❌ Erreur décodage données utilisateur:', error)
     }
@@ -587,6 +226,15 @@ onMounted(() => {
 
 const handleRegister = async () => {
   let hasErrors = false
+  Object.keys(errors).forEach(key => { errors[key as keyof typeof errors] = '' })
+
+  if (!form.phone.trim()) {
+    errors.phone = 'Le numéro de téléphone est obligatoire'
+    hasErrors = true
+  } else if (!validatePhone(form.phone)) {
+    errors.phone = 'Format invalide. Vérifiez votre numéro'
+    hasErrors = true
+  }
 
   if (!form.type) {
     errors.type = 'Veuillez sélectionner un type d\'établissement'
@@ -611,7 +259,7 @@ const handleRegister = async () => {
   const { data: { user: currentUser } } = await supabase.auth.getUser()
   const isAlreadyAuthenticated = !!currentUser
 
-  if (!isAlreadyAuthenticated) {
+  if (!isAlreadyAuthenticated && !fromGoogle.value) {
     if (!form.password || form.password.length < 6) {
       errors.password = 'Le mot de passe doit contenir au moins 6 caractères'
       hasErrors = true
@@ -681,6 +329,14 @@ const handleRegister = async () => {
       }
     }
 
+    if (existingUser) {
+      const { error: phoneError } = await supabase
+        .from('users')
+        .update({ phone: getFullPhoneNumber() })
+        .eq('id', userId)
+      if (phoneError) console.error('❌ Erreur enregistrement téléphone:', phoneError)
+    }
+
     const { data: establishment, error: establishmentError } = await supabase
       .from('establishments')
       .insert({
@@ -746,96 +402,16 @@ const signInWithGoogle = async () => {
   }
 }
 
-const nextStep = () => {
-  if (step.value === 1) {
-    // Reset errors
-    errors.fullName = ''
-    errors.phone = ''
-
-    let hasErrors = false
-
-    if (!form.fullName || form.fullName.trim() === '') {
-      errors.fullName = 'Le nom complet est obligatoire'
-      hasErrors = true
-    }
-
-    if (!form.phone || form.phone.trim() === '') {
-      errors.phone = 'Le numéro de téléphone est obligatoire'
-      hasErrors = true
-    } else if (!validatePhone(form.phone)) {
-      // Message d'erreur personnalisé selon le pays
-      const errorMessages: { [key: string]: string } = {
-        '+221': 'Format invalide. Ex: 77 123 45 67 (9 chiffres)',
-        '+237': 'Format invalide. Ex: 6 12 34 56 78 (9 chiffres)',
-        '+242': 'Format invalide. Ex: 6 12 34 56 78 (9 chiffres)',
-        '+243': 'Format invalide. Ex: 81 234 5678 (9-10 chiffres)',
-        '+241': 'Format invalide. Ex: 1 23 45 67 (7-8 chiffres)',
-        '+225': 'Format invalide. Ex: 01 23 45 67 89 (10 chiffres)',
-        '+229': 'Format invalide. Ex: 12 34 56 78 (8 chiffres)',
-        '+33': 'Format invalide. Ex: 6 12 34 56 78 (9 chiffres)',
-        '+1': 'Format invalide. Ex: 555 123 4567 (10 chiffres)',
-      }
-      errors.phone = errorMessages[form.countryCode] || 'Format invalide. Vérifiez votre numéro'
-      hasErrors = true
-    }
-
-    if (hasErrors) {
-      return
-    }
-
-    step.value = 2
-  } else if (step.value === 2) {
-    // Reset errors
-    errors.email = ''
-    errors.password = ''
-
-    let hasErrors = false
-
-    if (!form.email || form.email.trim() === '') {
-      errors.email = 'L\'email est obligatoire'
-      hasErrors = true
-    }
-
-    if (!form.password || form.password.length < 6) {
-      errors.password = 'Le mot de passe doit contenir au moins 6 caractères'
-      hasErrors = true
-    }
-
-    if (hasErrors) {
-      return
-    }
-
-    step.value = 3
-  }
-}
-
 definePageMeta({
   layout: 'auth'
 })
 
-// Add Leaflet CSS
-useHead({
-  link: [
-    {
-      rel: 'stylesheet',
-      href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-      integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',
-      crossorigin: ''
-    },
-  ],
-
-})
 </script>
 
 <style scoped>
 /* Uber-inspired impactful styles */
 select option {
   color: #111827;
-}
-
-#map {
-  width: 100%;
-  height: 100%;
 }
 
 /* Remove spinner from number inputs */

@@ -5,7 +5,8 @@ import {
   QrCode,
   Clock,
   Users,
-  Settings
+  Settings,
+  MoreHorizontal
 } from 'lucide-vue-next'
 import type { Tone } from '~/utils/palette'
 
@@ -34,7 +35,8 @@ export const MANAGER_NAV: ManagerNavItem[] = [
   { name: 'Produits', suffix: '/products', icon: BookOpen, tone: 'blue', hidden: true },
   { name: 'Support QR', suffix: '/qr-support', icon: QrCode, tone: 'pink', hidden: true },
   { name: 'Partage', suffix: '/share', icon: QrCode, tone: 'pink', hidden: true },
-  { name: 'Activité', suffix: '/activity-logs', icon: Clock, tone: 'black', hidden: true }
+  { name: 'Activité', suffix: '/activity-logs', icon: Clock, tone: 'black', hidden: true },
+  { name: 'Plus', suffix: '/more', icon: MoreHorizontal, tone: 'black', hidden: true }
 ]
 
 export const isManagerNavActive = (item: ManagerNavItem, base: string, path: string) => {
@@ -45,3 +47,22 @@ export const isManagerNavActive = (item: ManagerNavItem, base: string, path: str
 /** Entrée correspondant à une URL : la plus spécifique gagne */
 export const managerNavForPath = (base: string, path: string): ManagerNavItem =>
   [...MANAGER_NAV].reverse().find(item => !item.exact && isManagerNavActive(item, base, path)) || MANAGER_NAV[0]
+
+
+export interface ManagerTab {
+  name: string
+  suffix: string
+  icon: any
+  tone: Tone
+  covers: string[]
+}
+
+export const MANAGER_TABS: ManagerTab[] = [
+  { name: 'Commandes', suffix: '/orders', icon: Clock, tone: 'orange', covers: ['/orders'] },
+  { name: 'Menu', suffix: '/menu', icon: BookOpen, tone: 'blue', covers: ['/menu', '/categories', '/products'] },
+  { name: 'QR & tables', suffix: '/tables', icon: QrCode, tone: 'pink', covers: ['/tables', '/qr-codes'] },
+  { name: 'Plus', suffix: '/more', icon: MoreHorizontal, tone: 'black', covers: ['/more', '/staff', '/settings', '/share', '/activity-logs', '/qr-support'] }
+]
+
+export const isManagerTabActive = (tab: ManagerTab, base: string, path: string) =>
+  tab.covers.some(suffix => path === base + suffix || path.startsWith(base + suffix + '/'))

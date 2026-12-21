@@ -10,92 +10,29 @@
           <span class="text-base font-black text-black truncate">{{ establishment?.name || 'Mon établissement' }}</span>
         </NuxtLink>
 
-        <button
-          class="w-10 h-10 -mr-1 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
-          :aria-label="showMobileMenu ? 'Fermer le menu' : 'Ouvrir le menu'"
-          :aria-expanded="showMobileMenu"
-          @click="showMobileMenu = !showMobileMenu"
-        >
-          <Menu v-if="!showMobileMenu" class="w-5 h-5" />
-          <X v-else class="w-5 h-5" />
-        </button>
       </div>
     </header>
 
-    <!-- Mobile drawer -->
-    <Transition
-      enter-active-class="transition-opacity duration-200"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="transition-opacity duration-200"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
+    <nav
+      class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
+      aria-label="Navigation principale"
     >
-      <div v-if="showMobileMenu" class="lg:hidden fixed inset-0 bg-black/30 z-40" @click="showMobileMenu = false" />
-    </Transition>
-
-    <Transition
-      enter-active-class="transition-transform duration-200"
-      enter-from-class="-translate-x-full"
-      enter-to-class="translate-x-0"
-      leave-active-class="transition-transform duration-200"
-      leave-from-class="translate-x-0"
-      leave-to-class="-translate-x-full"
-    >
-      <aside
-        v-if="showMobileMenu"
-        class="lg:hidden fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-white shadow-xl z-50 flex flex-col"
-      >
-        <div class="h-14 px-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
-          <NuxtLink :to="base" class="flex items-center gap-2 min-w-0" @click="showMobileMenu = false">
-            <span class="w-8 h-8 rounded-full bg-[#00E676] flex items-center justify-center flex-shrink-0">
-              <span class="text-sm font-black text-black">{{ establishmentInitials }}</span>
-            </span>
-            <span class="text-base font-black text-black truncate">{{ establishment?.name || 'Mon établissement' }}</span>
-          </NuxtLink>
-          <button
-            class="w-10 h-10 -mr-1 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
-            aria-label="Fermer le menu"
-            @click="showMobileMenu = false"
-          >
-            <X class="w-5 h-5" />
-          </button>
-        </div>
-
-        <nav class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1" aria-label="Navigation principale">
-          <NuxtLink
-            v-for="item in navigationItems"
-            :key="item.suffix"
-            :to="base + item.suffix"
-            class="flex items-center gap-3 min-h-[3rem] px-2 py-1.5 rounded-full transition-colors"
-            :class="isActive(item) ? navActive : navIdle"
-            :aria-current="isActive(item) ? 'page' : undefined"
-          >
-            <IconBadge :icon="item.icon" :tone="item.tone" />
-            <span class="text-base leading-tight">{{ item.name }}</span>
-          </NuxtLink>
-        </nav>
-
-        <div class="p-3 border-t border-gray-100 flex-shrink-0">
-          <div class="flex items-center gap-3 px-2 py-2">
-            <div class="w-10 h-10 rounded-full bg-[#2962FF] flex items-center justify-center flex-shrink-0">
-              <span class="text-base font-bold text-white">{{ userInitials }}</span>
-            </div>
-            <div class="min-w-0">
-              <p class="text-sm font-bold text-gray-900 truncate">{{ userName }}</p>
-              <p class="text-xs text-gray-500 truncate">{{ userEmail }}</p>
-            </div>
-          </div>
-          <button
-            class="flex w-full items-center gap-3 min-h-[3rem] px-2 py-1.5 text-red-600 font-semibold hover:bg-gray-100 rounded-full transition-colors"
-            @click="handleLogout"
-          >
-            <IconBadge :icon="LogOut" tone="pink" />
-            <span>Déconnexion</span>
-          </button>
-        </div>
-      </aside>
-    </Transition>
+      <div class="grid grid-cols-4 max-w-md mx-auto">
+        <NuxtLink
+          v-for="item in navigationItems"
+          :key="item.suffix"
+          :to="base + item.suffix"
+          class="flex flex-col items-center justify-center gap-1 h-[55px] text-xs"
+          :class="isActive(item) ? 'font-black text-black' : 'font-semibold text-gray-500'"
+          :aria-current="isActive(item) ? 'page' : undefined"
+        >
+          <span class="flex items-center justify-center h-8 w-[52px] rounded-full" :class="isActive(item) && 'bg-gray-900 text-white'">
+            <component :is="item.icon" class="w-5 h-5" />
+          </span>
+          {{ item.name }}
+        </NuxtLink>
+      </div>
+    </nav>
 
     <!-- Desktop sidebar -->
     <aside class="hidden lg:flex w-64 xl:w-72 border-r border-gray-100 flex-col h-dvh fixed left-0 top-0 bg-white z-30">
@@ -173,7 +110,7 @@
     </aside>
 
     <!-- Contenu : un seul <slot />, le même conteneur pour toutes les pages manager -->
-    <main class="lg:ml-64 xl:ml-72 min-h-dvh min-w-0 pb-[env(safe-area-inset-bottom)]">
+    <main class="lg:ml-64 xl:ml-72 min-h-dvh min-w-0 pb-[calc(env(safe-area-inset-bottom)+5rem)] lg:pb-[env(safe-area-inset-bottom)]">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 xl:px-8 py-4 sm:py-6">
         <slot />
       </div>
@@ -183,11 +120,11 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { Menu, X, LogOut, MoreHorizontal } from 'lucide-vue-next'
+import { LogOut, MoreHorizontal } from 'lucide-vue-next'
 import { useEstablishment } from '~/composables/useEstablishment'
 import { useAuth } from '~/composables/useAuth'
 import IconBadge from '~/components/ui/IconBadge.vue'
-import { MANAGER_NAV, isManagerNavActive, type ManagerNavItem } from '~/utils/managerNav'
+import { MANAGER_TABS, isManagerTabActive, type ManagerTab } from '~/utils/managerNav'
 import '~/assets/css/admin.css'
 
 definePageMeta({
@@ -199,7 +136,6 @@ const { establishment, fetchEstablishmentByUserId } = useEstablishment()
 const { user, logout, isLoading } = useAuth()
 
 const showUserMenu = ref(false)
-const showMobileMenu = ref(false)
 const userMenuRoot = ref<HTMLElement | null>(null)
 
 const userName = computed(() => (user.value as any)?.user_metadata?.full_name || 'Utilisateur')
@@ -218,8 +154,8 @@ const establishmentInitials = computed(() =>
 // L'identifiant est dans l'URL : les liens fonctionnent avant même que l'établissement soit chargé
 const base = computed(() => `/manager/${route.params.slug || establishment.value?.id || ''}`)
 
-const navigationItems = MANAGER_NAV.filter(item => !item.hidden)
-const isActive = (item: ManagerNavItem) => isManagerNavActive(item, base.value, route.path)
+const navigationItems = MANAGER_TABS
+const isActive = (item: ManagerTab) => isManagerTabActive(item, base.value, route.path)
 
 const navActive = 'font-black text-black bg-gray-100 ring-2 ring-black'
 const navIdle = 'font-semibold text-gray-700 hover:bg-gray-100'
@@ -239,18 +175,8 @@ const handleClickOutside = (event: MouseEvent) => {
 const handleKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
     showUserMenu.value = false
-    showMobileMenu.value = false
   }
 }
-
-watch(() => route.path, () => {
-  showMobileMenu.value = false
-})
-
-// Empêche le défilement de la page derrière le tiroir mobile
-watch(showMobileMenu, (open) => {
-  if (import.meta.client) document.body.style.overflow = open ? 'hidden' : ''
-})
 
 onMounted(async () => {
   if (!user.value && !isLoading.value) {
@@ -275,6 +201,5 @@ watch(user, async (newUser) => {
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
-  if (import.meta.client) document.body.style.overflow = ''
 })
 </script>

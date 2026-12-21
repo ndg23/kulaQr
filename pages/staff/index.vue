@@ -53,11 +53,11 @@
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             ]"
           >
-            <component v-if="status.value !== 'all'" :is="getStatusIcon(status.value)" class="w-4 h-4" />
+            <component v-if="!['all', 'active'].includes(status.value)" :is="getStatusIcon(status.value)" class="w-4 h-4" />
             <span>{{ status.label }}</span>
             <span class="px-2 py-0.5 rounded-full text-xs font-semibold min-w-[20px] text-center"
                   :class="filterStatus === status.value ? 'bg-white/20' : 'bg-white'">
-              {{ orders.filter(order => status.value === 'all' ? true : order.status === status.value).length }}
+              {{ orders.filter(order => matchesFilter(order.status, status.value)).length }}
             </span>
           </button>
         </div>
@@ -270,7 +270,7 @@ const isLoading = ref(true)
 const loadError = ref(false)
 const isRefreshing = ref(false)
 const searchQuery = ref('')
-const filterStatus = ref('all')
+const filterStatus = ref('active')
 const connectionStatus = ref<'connected' | 'disconnected'>('disconnected')
 
 // Computed
@@ -278,7 +278,12 @@ const connectionStatusText = computed(() =>
   connectionStatus.value === 'connected' ? 'En ligne' : 'Hors ligne'
 )
 
+const ACTIVE_STATUSES = ['pending', 'confirmed', 'processing']
+const matchesFilter = (status: string, filter: string) =>
+  filter === 'all' || (filter === 'active' ? ACTIVE_STATUSES.includes(status) : status === filter)
+
 const statusFilters = [
+  { value: 'active', label: 'À traiter' },
   { value: 'all', label: 'Toutes' },
   { value: 'pending', label: 'En attente' },
   { value: 'confirmed', label: 'Confirmées' },
@@ -290,9 +295,7 @@ const filteredOrders = computed(() => {
   let filtered = orders.value
 
   // Filter by status
-  if (filterStatus.value !== 'all') {
-    filtered = filtered.filter(order => order.status === filterStatus.value)
-  }
+  filtered = filtered.filter(order => matchesFilter(order.status, filterStatus.value))
   
   // Filter by search query
   if (searchQuery.value) {
