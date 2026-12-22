@@ -10,7 +10,7 @@
       </span>
       <span
         v-if="badge"
-        class="inline-flex items-center h-7 px-3 rounded-full bg-white/80 text-xs font-bold text-gray-900"
+        class="inline-flex items-center min-h-7 px-3 py-1 rounded-[13px] text-right bg-white/80 text-xs font-bold text-gray-900"
       >
         {{ badge }}
       </span>

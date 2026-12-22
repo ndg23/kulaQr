@@ -124,7 +124,7 @@ import { LogOut, MoreHorizontal } from 'lucide-vue-next'
 import { useEstablishment } from '~/composables/useEstablishment'
 import { useAuth } from '~/composables/useAuth'
 import IconBadge from '~/components/ui/IconBadge.vue'
-import { MANAGER_TABS, isManagerTabActive, type ManagerTab } from '~/utils/managerNav'
+import { MANAGER_TABS, isManagerTabActive, type ManagerPage } from '~/utils/managerNav'
 import '~/assets/css/admin.css'
 
 definePageMeta({
@@ -155,7 +155,7 @@ const establishmentInitials = computed(() =>
 const base = computed(() => `/manager/${route.params.slug || establishment.value?.id || ''}`)
 
 const navigationItems = MANAGER_TABS
-const isActive = (item: ManagerTab) => isManagerTabActive(item, base.value, route.path)
+const isActive = (item: ManagerPage) => isManagerTabActive(item, base.value, route.path)
 
 const navActive = 'font-black text-black bg-gray-100 ring-2 ring-black'
 const navIdle = 'font-extrabold text-gray-700 hover:bg-gray-100'
@@ -178,14 +178,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 }
 
-onMounted(async () => {
-  if (!user.value && !isLoading.value) {
-    navigateTo('/auth/login')
-    return
-  }
-  if (user.value) {
-    await fetchEstablishmentByUserId()
-  }
+onMounted(() => {
   document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleKeydown)
 })

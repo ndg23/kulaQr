@@ -94,6 +94,7 @@ import { ref, computed, onMounted } from 'vue'
 import { Plus, Minus } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
+import { formatPrice } from '~/utils/format'
 
 definePageMeta({ layout: 'manager', middleware: 'auth' })
 
@@ -116,9 +117,6 @@ const itemCount = computed(() => Object.values(quantities.value).reduce((n, q) =
 const total = computed(() =>
   products.value.reduce((sum, p) => sum + (quantities.value[p.id] || 0) * Number(p.price), 0)
 )
-
-const formatPrice = (value: number | string) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF', maximumFractionDigits: 0 }).format(Number(value) || 0)
 
 const change = (id: string, delta: number) => {
   const next = (quantities.value[id] || 0) + delta

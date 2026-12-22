@@ -1,313 +1,172 @@
 <template>
   <div>
-    <!-- Header -->
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">Emplacements</h1>
-      <p class="text-lg text-gray-600">Gérez les emplacements de votre établissement</p>
-    </div>
+    <PageHeader
+      title="QR & tables"
+      description="Un QR code par table pour commander"
+      :action="{ label: 'Nouvelle table', to: `${base}/new` }"
+    >
+      <template v-if="tables.length" #actions>
+        <button
+          type="button"
+          class="h-11 px-5 rounded-full bg-gray-100 hover:bg-gray-200 text-sm font-bold text-gray-900 inline-flex items-center gap-2 disabled:opacity-50"
+          :disabled="printing"
+          @click="printAll"
+        >
+          <Printer class="w-4 h-4" />
+          {{ printing ? 'Préparation...' : 'Imprimer tous les QR' }}
+        </button>
+      </template>
+    </PageHeader>
 
-   
-    <!-- Actions Bar -->
-    <div class="bg-white rounded-[34px] border border-gray-200 p-6 mb-8">
-      <div class="flex gap-4 items-start sm:items-center justify-between flex-wrap p-3 md:p-0">
-        <div class="flex items-center gap-4">
-          <div class="relative">
-            <Search class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Rechercher un emplacement..."
-              class="pl-10 pr-4 py-3 w-full sm:w-80 text-base border border-gray-200 rounded-full focus:border-black focus:ring-2 focus:ring-black/10"
-            />
-          </div>
-        </div>
-        
-        <div class="flex gap-3 flex-wrap">
-          <button
-            @click="refreshData"
-            :disabled="loading"
-            class="px-4 py-3 bg-gray-100 text-gray-700 rounded-full font-extrabold hover:bg-gray-200 disabled:opacity-50 transition-colors flex items-center gap-2"
-          >
-            <RefreshCw :class="{ 'animate-spin': loading }" class="w-4 h-4" />
-            Actualiser
-          </button>
-          
-          <button
-            v-if="tables.length"
-            @click="printAll"
-            :disabled="printing"
-            class="px-6 py-3 bg-gray-100 text-gray-900 rounded-full font-extrabold hover:bg-gray-200 disabled:opacity-50"
-          >
-            {{ printing ? 'Préparation...' : 'Imprimer tous les QR' }}
-          </button>
+    <PageState v-if="loading" loading />
+    <PageState v-else-if="!tables.length" title="Aucune table" text="Créez votre première table pour obtenir son QR code" />
 
-          <button
-            @click="openTableModal"
-            class="px-6 py-3 bg-black text-white rounded-full font-extrabold hover:bg-gray-800 transition-colors flex items-center gap-2"
-          >
-            <Plus class="w-4 h-4" />
-            Nouvel emplacement
-          </button>
-        </div>
-      </div>
-    </div>
+    <template v-else>
+      <input
+        v-model="search"
+        type="search"
+        aria-label="Rechercher une table"
+        placeholder="Rechercher une table ou une zone"
+        class="w-full h-[55px] px-[21px] mb-[21px] rounded-full border border-gray-200 focus:border-gray-900 focus:outline-none"
+      />
+      <PageState v-if="!filteredTables.length" title="Aucune table trouvée" />
 
-    <!-- Tables Grid -->
-    <div v-if="loading" class="flex justify-center py-12">
- <div class="w-16 h-16 relative">
-          <div class="w-16 h-16 bg-gray-100 rounded-full animate-pulse"></div>
-          <Loader2 class="w-8 h-8 text-gray-400 animate-spin absolute inset-0 m-auto" />
-        </div>
-          </div>
-
-    <div v-else-if="filteredTables.length === 0" class="text-center py-16">
-      <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-        <Table class="w-12 h-12 text-gray-400" />
-      </div>
-      <h3 class="text-xl font-extrabold text-gray-900 mb-2">Aucun emplacement trouvé</h3>
-      <p class="text-gray-600 mb-6">
-        {{ searchQuery ? 'Aucun emplacement ne correspond à votre recherche' : 'Commencez par créer votre premier emplacement' }}
-      </p>
-      <button
-        v-if="!searchQuery"
-        @click="openTableModal"
-        class="px-6 py-3 bg-black text-white rounded-full font-extrabold hover:bg-gray-800 transition-colors"
-      >
-        Créer un emplacement  
-      </button>
-    </div>
-
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-6">
-      <div
-        v-for="table in filteredTables"
-        :key="table.id"
-        class="group bg-white rounded-[34px] border border-gray-100 p-6 hover:shadow-lg- hover:border-red-200 transition-all duration-300 hover:-translate-y-0.5"
-      >
-        <!-- Table Header -->
-        <div class="flex items-center justify-between mb-5 flex-wrap">
-        <div class="flex items-center gap-4 mt-2 lg:mt-0">
-          
-            <div>
-              <h3 class="text-xl font-bold text-gray-900 mb-1">N° : {{ table.table_number || table.number }}</h3>
-              <div class="flex items-center gap-2">
-                <span :class="[
-                  table.type === 'VIP' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700',
-                  'px-2 py-1 rounded-[21px] text-xs font-bold'
-                ]">
-                  {{ table.type || 'STANDARD' }}
-                </span>
-                <!-- <span class="text-sm text-gray-500">{{ table.section_name || table.zone }}</span>
-                <span v-if="table.floor_level" class="text-sm text-gray-500">• {{ table.floor_level }}</span> -->
-              </div>
-            </div>
-          </div>
-          
-          <div class="flex items-center gap-2">
-            <span :class="[
-              table.qr_code_generated ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-600 border-gray-200',
-              'px-3 py-1.5 rounded-full text-xs font-bold border'
-            ]">
-              {{ table.qr_code_generated ? 'QR Prêt' : 'Pas de QR' }}
+      <ul v-else class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-[13px]">
+        <li v-for="table in filteredTables" :key="table.id" class="flex items-center gap-[13px] rounded-[34px] border border-gray-200 p-[13px]">
+          <NuxtLink :to="`${base}/${table.id}/edit`" class="flex-1 min-w-0 flex items-center gap-[13px]">
+            <span
+              class="w-[55px] h-[55px] flex-shrink-0 rounded-full flex items-center justify-center text-[21px] font-black"
+              :class="table.type === 'VIP' ? 'bg-[#7050FF] text-white' : 'bg-gray-900 text-white'"
+            >{{ table.table_number }}</span>
+            <span class="min-w-0">
+              <span class="block font-extrabold text-gray-900">Table {{ table.table_number }}{{ table.type === 'VIP' ? ' · VIP' : '' }}</span>
+              <span class="block text-sm text-gray-500 truncate">{{ placeOf(table) }}</span>
             </span>
-          </div>
-        </div>
+          </NuxtLink>
 
-        <p class="text-gray-500 text-sm mb-6 leading-relaxed h-16 overflow-hidden">
-          <strong v-if="table.location_description || table.section_name || table.floor_level">📍 Localisation:</strong>
-          <span v-if="table.location_description">{{ table.location_description }}</span>
-          <span v-else-if="table.section_name || table.floor_level">
-            {{ table.section_name || 'Section non spécifiée' }}
-            {{ table.floor_level ? `• ${table.floor_level}` : '' }}
-          </span>
-          <span v-else>{{ table.description || 'Aucune description fournie pour cette table.' }}</span>
-        </p>
-
-
-        <!-- Actions -->
-        <div class="flex gap-2 flex-wrap">
-          <button
-            @click="editTable(table)"
-            class="flex-1 px-4 py-2.5 bg-gray-50 text-gray-700 rounded-full text-sm font-bold hover:bg-gray-100 transition-colors border border-gray-200"
-          >
-            Modifier
-          </button>
-          <button
-            v-if="!table.qr_code_generated"
-            @click="generateQrCode(table)"
-            class="flex-1 px-4 py-2.5 bg-blue-50 text-blue-700 rounded-full text-sm font-bold hover:bg-blue-100 transition-colors border border-blue-200"
-          >
-            Générer QR
-          </button>
+          <template v-if="table.qr_code_generated">
+            <a
+              :href="table.qr_code_url"
+              target="_blank"
+              rel="noopener"
+              :aria-label="`Ouvrir le menu de la table ${table.table_number}`"
+              title="Ouvrir le menu"
+              class="w-11 h-11 flex-shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700"
+            >
+              <ExternalLink class="w-5 h-5" />
+            </a>
+            <NuxtLink
+              :to="`${base}/${table.id}/qr`"
+              :aria-label="`QR code de la table ${table.table_number}`"
+              title="Voir le QR code"
+              class="w-11 h-11 flex-shrink-0 rounded-full bg-[#FF007F] flex items-center justify-center text-black"
+            >
+              <QrCode class="w-5 h-5" />
+            </NuxtLink>
+          </template>
           <button
             v-else
-            @click="viewMenuTable(table)"
-            class="flex-1 px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-bold hover:bg-emerald-100 transition-colors border border-emerald-200 flex items-center justify-center gap-1.5"
+            type="button"
+            class="h-11 px-4 flex-shrink-0 rounded-full bg-gray-900 text-white text-sm font-bold"
+            @click="createQr(table)"
           >
-            <ArrowRight class="w-4 h-4" />
-             Menu
+            Créer le QR
           </button>
           <button
-            v-if="table.qr_code_generated"
-              @click="showQrCodeCard(table)"
-            class="px-4 py-2.5 bg-orange-50 text-orange-700 rounded-full text-sm font-bold hover:bg-orange-100 transition-colors border border-orange-200 flex items-center justify-center gap-1.5"
-            title="Imprimer QR Code Card"
+            type="button"
+            :aria-label="`Supprimer la table ${table.table_number}`"
+            class="w-11 h-11 -ml-2 flex-shrink-0 rounded-full flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-gray-100"
+            @click="deleteTable(table)"
           >
-            <QrCode class="w-4 h-4" />
+            <Trash2 class="w-5 h-5" />
           </button>
-          <button
-            @click="deleteTable(table.id)"
-            class="px-4 py-2.5 bg-red-50 text-red-700 rounded-full text-sm font-bold hover:bg-red-100 transition-colors border border-red-200"
-            title="Supprimer la table"
-          >
-            <Trash2 class="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-    </div>
-
+        </li>
+      </ul>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { 
-  Table, Users, CheckCircle, ShoppingCart, Plus, Search, 
-  RefreshCw, Loader2, Trash2, X, QrCode, Download, Eye, View, ArrowRight 
-} from 'lucide-vue-next'
+import { ExternalLink, Printer, QrCode, Trash2 } from 'lucide-vue-next'
 import { useCustomToast } from '~/composables/useToast'
-import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useEstablishment } from '~/composables/useEstablishment'
 import { encodeTableHashids } from '~/utils/secure-encoding'
-// import jsPDF from 'jspdf'
 
+definePageMeta({ layout: 'manager', middleware: 'auth' })
+
+const route = useRoute()
+const slug = String(route.params.slug)
+const base = `/manager/${slug}/tables`
+const supabase = useSupabaseClient() as any
 const { showToast } = useCustomToast()
-const { client: supabase } = useSupabaseWrapper()
-const { establishment, fetchEstablishmentByUserId } = useEstablishment()
-definePageMeta({
-  layout: 'manager'
-})
-// State
-const loading = ref(false)
+const { establishment } = useEstablishment()
+
 const tables = ref<any[]>([])
-const searchQuery = ref('')
+const loading = ref(true)
+const printing = ref(false)
+const search = ref('')
 
+const placeOf = (table: any): string =>
+  table.location_description
+  || [table.section_name, table.floor_level].filter(Boolean).join(' · ')
+  || table.description
+  || 'Sans emplacement'
 
-// Computed
 const filteredTables = computed(() => {
-  if (!searchQuery.value) return tables.value
-  
-  return tables.value.filter(table => 
-    String(table.table_number ?? table.number ?? '').includes(searchQuery.value) ||
-    (table.zone && table.zone.toLowerCase().includes(searchQuery.value.toLowerCase()))
+  const query = search.value.trim().toLowerCase()
+  if (!query) return tables.value
+  return tables.value.filter(table =>
+    String(table.table_number).toLowerCase().includes(query) || placeOf(table).toLowerCase().includes(query)
   )
 })
 
-const vipTables = computed(() => 
-  tables.value.filter(table => table.type === 'VIP').length
-)
-
-const qrCodesGenerated = computed(() => 
-  tables.value.filter(table => table.qr_code_generated).length
-)
-
-// Load tables
 const loadTables = async () => {
-  if (!establishment.value) return
-  
-  try {
-    loading.value = true
-    
-    const { data, error } = await supabase
-      .from('tables')
-      .select('*')
-      .eq('establishment_id', establishment.value.id)
-      .order('created_at', { ascending: false })
-
-    if (error) throw error
-    
-    tables.value = data || []
-  } catch (err) {
-    console.error('Error loading tables:', err)
+  const { data, error } = await supabase.from('tables').select('*').eq('establishment_id', slug)
+  if (error) {
+    console.error('Chargement des tables :', error)
     showToast.error('Erreur', 'Impossible de charger les tables')
-  } finally {
-    loading.value = false
   }
+  // Tri numérique : 2 avant 10
+  tables.value = (data || []).sort((a: any, b: any) =>
+    String(a.table_number).localeCompare(String(b.table_number), 'fr', { numeric: true })
+  )
+  loading.value = false
 }
 
-const viewMenuTable = (table: any) => {
- return navigateTo(`${table.qr_code_url}`, { external: true })
-  // showToast.success('Ouverture', 'Menu ouvert dans un nouvel onglet')
+/** Enregistre l'adresse du menu de la table (numéro encodé) */
+const saveQr = async (table: any) => {
+  const url = `${window.location.origin}/qr/${slug}?q=${encodeTableHashids(parseInt(table.table_number, 10), slug)}`
+  const { error } = await supabase
+    .from('tables')
+    .update({ qr_code_url: url, qr_code_generated: true })
+    .eq('id', table.id)
+  if (error) throw error
+  table.qr_code_url = url
+  table.qr_code_generated = true
 }
 
-// Chaque action a sa page
-const openTableModal = () => navigateTo(`/manager/${establishment.value?.id}/tables/new`)
-
-const editTable = (table: any) => navigateTo(`/manager/${establishment.value?.id}/tables/${table.id}/edit`)
-
-const generateQrCode = async (table: any, silent = false) => {
-  if (!establishment.value) return
-
+const createQr = async (table: any) => {
   try {
-    loading.value = true
-    
-    // Encoder le numéro de table pour le cacher
-    const encodedTableNumber = encodeTableHashids(parseInt(table.table_number ?? table.number, 10), establishment.value.id)
-    
-    // Générer l'URL du menu pour cette table spécifique avec le numéro encodé
-    const tableMenuUrl = `${window.location.origin}/qr/${establishment.value.id}?q=${encodedTableNumber}`
-    
-    // Mettre à jour la table avec l'URL du QR code
-    const { error } = await supabase
-      .from('tables')
-      .update({
-        qr_code_url: tableMenuUrl,
-        qr_code_generated: true
-      })
-      .eq('id', table.id)
-
-    if (error) throw error
-
-    // Mettre à jour les données locales
-    const index = tables.value.findIndex(t => t.id === table.id)
-    if (index !== -1) {
-      tables.value[index].qr_code_url = tableMenuUrl
-      tables.value[index].qr_code_generated = true
-    }
-    
-    if (!silent) showToast.success('QR Code généré', `QR code généré pour la table ${table.table_number ?? table.number}`)
-  } catch (err) {
-    console.error('Error generating QR code:', err)
-    showToast.error('Erreur', 'Impossible de générer le QR code')
-  } finally {
-    loading.value = false
+    await saveQr(table)
+    showToast.success('QR code créé', `Table ${table.table_number}`)
+  } catch (error) {
+    console.error('Création du QR code :', error)
+    showToast.error('Erreur', 'Impossible de créer le QR code')
   }
 }
 
-const deleteTable = async (tableId: string) => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer cette table ?')) return
-  
-  try {
-    const { error } = await supabase
-      .from('tables')
-      .delete()
-      .eq('id', tableId)
-
-    if (error) throw error
-    
-    tables.value = tables.value.filter(t => t.id !== tableId)
-    showToast.success('Table supprimée', 'La table a été supprimée avec succès')
-  } catch (err) {
-    console.error('Error deleting table:', err)
-    showToast.error('Erreur', 'Impossible de supprimer la table')
+const deleteTable = async (table: any) => {
+  if (!confirm(`Supprimer la table ${table.table_number} ? Son QR code ne fonctionnera plus.`)) return
+  const { error } = await supabase.from('tables').delete().eq('id', table.id)
+  if (error) {
+    console.error('Suppression de la table :', error)
+    return showToast.error('Erreur', 'Impossible de supprimer la table')
   }
+  tables.value = tables.value.filter(t => t.id !== table.id)
+  showToast.success('Table supprimée')
 }
 
-
-const downloadQrCodes = (table: any) => navigateTo(`/manager/${establishment.value?.id}/tables/${table.id}/qr`)
-
-const showQrCodeCard = (table: any) => navigateTo(`/manager/${establishment.value?.id}/tables/${table.id}/qr`)
-
-const printing = ref(false)
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
 
@@ -317,13 +176,10 @@ const printAll = async () => {
   printing.value = true
   try {
     const QRCode = (await import('qrcode')).default
-    const sorted = [...tables.value].sort((a, b) => Number(a.table_number) - Number(b.table_number))
     const cards: string[] = []
-    for (const table of sorted) {
-      if (!table.qr_code_url) await generateQrCode(table, true)
-      const url = tables.value.find(t => t.id === table.id)?.qr_code_url
-      if (!url) throw new Error('QR manquant')
-      const image = await QRCode.toDataURL(url, { width: 600, margin: 1 })
+    for (const table of tables.value) {
+      if (!table.qr_code_url) await saveQr(table)
+      const image = await QRCode.toDataURL(table.qr_code_url, { width: 600, margin: 1 })
       cards.push(`<section><h1>Table ${escapeHtml(String(table.table_number))}</h1><img src="${image}"><p>Scannez pour commander</p></section>`)
     }
     const name = escapeHtml(establishment.value?.name || '')
@@ -331,8 +187,8 @@ const printAll = async () => {
     win.document.close()
     win.onafterprint = () => win.close()
     setTimeout(() => win.print(), 300)
-  } catch (err) {
-    console.error(err)
+  } catch (error) {
+    console.error('Impression des QR codes :', error)
     win.close()
     showToast.error('Erreur', 'Impossible de préparer les QR codes')
   } finally {
@@ -340,11 +196,5 @@ const printAll = async () => {
   }
 }
 
-// Initialize
-onMounted(async () => {
-  await fetchEstablishmentByUserId()
-  if (establishment.value) {
-    loadTables()
-  }
-})
+onMounted(loadTables)
 </script>

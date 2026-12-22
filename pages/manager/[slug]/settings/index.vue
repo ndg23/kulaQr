@@ -1,6 +1,7 @@
 <template>
-    <div>
-    <PageHeader title="Paramètres" description="Gérez les informations de votre établissement" />
+  <div>
+    <PageHeader title="Paramètres" description="Établissement et profil" />
+    <ManagerSettingsTabs />
 
     <form @submit.prevent="saveSettings" class="space-y-6">
       <!-- Basic Info Card -->
@@ -12,7 +13,7 @@
           <!-- Restaurant Name -->
           <div class="relative group">
             <FloatLabelInput
-              v-model="form.name"
+              id="establishment-name" v-model="form.name"
               type="text"
               required
               label="Nom de l'établissement"
@@ -78,7 +79,7 @@
           <!-- Phone -->
           <div class="relative group">
             <FloatLabelInput
-              v-model="form.phone"
+              id="establishment-phone" v-model="form.phone"
               type="tel"
               required
               label="Téléphone"
@@ -88,7 +89,7 @@
           <!-- Address -->
           <div class="relative group">
             <FloatLabelInput
-              v-model="form.address"
+              id="establishment-address" v-model="form.address"
               placeholder=" "
               label="Adresse"
             />
@@ -151,9 +152,9 @@ definePageMeta({
 
 const route = useRoute()
 const slug = route.params.slug as string
-const { client: supabase, withLoading } = useSupabaseWrapper()
+const { client: supabase } = useSupabaseWrapper()
 const {showToast} = useCustomToast()
-const { setEnabled: setSoundEnabled } = useSound()
+const { setEnabled: setSoundEnabled, getEnabled: getSoundEnabled } = useSound()
 
 const fileInput = ref<HTMLInputElement>()
 const imagePreview = ref<string>()
@@ -184,9 +185,7 @@ const loadEstablishment = async () => {
   // Update form with establishment data
   Object.assign(form, data)
   
-  // Load sound preference from localStorage
-  const soundEnabled = localStorage.getItem('sound-notifications-enabled')
-  form.sound_notifications_enabled = soundEnabled !== null ? JSON.parse(soundEnabled) : true
+  form.sound_notifications_enabled = getSoundEnabled()
 }
 
 const handleImageChange = async (event: Event) => {
@@ -255,12 +254,8 @@ const saveSettings = async () => {
 
     if (error) throw error
 
-    // Save sound preference to localStorage
-    localStorage.setItem('sound-notifications-enabled', JSON.stringify(form.sound_notifications_enabled))
-    
-    // Update sound composable
-    const { setEnabled } = useSound()
-    setEnabled(form.sound_notifications_enabled)
+    // Enregistre aussi la préférence dans le navigateur
+    setSoundEnabled(form.sound_notifications_enabled)
 
     showToast.success('Succès', 'Les modifications ont été enregistrées')
   } catch (error) {

@@ -3,7 +3,7 @@
     <div class="h-[55px] px-4 flex items-center justify-between gap-[13px]">
       <NuxtLink to="/staff" class="min-w-0">
         <span class="block font-black text-gray-900 truncate">{{ establishment.name || 'Commandes' }}</span>
-        <span class="block text-xs text-gray-500 truncate">{{ staffSession.username }} · {{ getRoleName(staffSession.role) }}</span>
+        <span class="block text-xs text-gray-500 truncate">{{ staffSession.username }} · {{ staffRoleName(staffSession.role) }}</span>
       </NuxtLink>
       <button
         type="button"
@@ -23,6 +23,7 @@ import { useRouter } from 'vue-router'
 import { useCustomToast } from '~/composables/useToast'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { LogOut } from 'lucide-vue-next'
+import { staffRoleName } from '~/utils/staffRoles'
 
 const router = useRouter()
 const { showToast } = useCustomToast()
@@ -59,18 +60,6 @@ const loadEstablishmentData = async () => {
   } catch (err) {
     console.error('Erreur lors du chargement des données de l\'établissement:', err)
   }
-}
-
-// Obtenir le nom du rôle
-const getRoleName = (role) => {
-  const roles = {
-    waiter: 'Serveur',
-    cashier: 'Caissier',
-    kitchen: 'Cuisine',
-    manager: 'Manager',
-    admin: 'Administrateur'
-  }
-  return roles[role] || role
 }
 
 // Déconnexion
