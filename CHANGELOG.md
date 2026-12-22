@@ -21,6 +21,12 @@
 
 ### [Non publié]
 
+#### 🐛 Rôles
+- La fiche utilisateur de l'admin propose « Gérant (propriétaire) » au lieu de « Manager », un rôle qui retirait tout accès
+
+#### 🚀 Déploiement
+- `scripts/deployer_vercel.sh` : envoie les clés Supabase au projet Vercel `kulaqr` et déploie `main`
+
 #### 🎨 Commandes simplifiées
 - Commandes rangées par étape (Nouvelles, À préparer, En préparation), la plus ancienne d'abord, avec le temps d'attente
 - Un seul bouton principal par commande, et « Annuler » pendant 8 secondes après une erreur

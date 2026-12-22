@@ -86,8 +86,8 @@
                 v-model="user.role"
                 class="w-full h-12 px-4 text-base border border-gray-200 rounded-full  transition-all"
               >
-                <option value="user">Utilisateur</option>
-                <option value="manager">Manager</option>
+                <option value="owner">Gérant (propriétaire)</option>
+                
                 <option value="admin">Administrateur</option>
               </select>
             </div>
@@ -95,7 +95,7 @@
         </div>
 
         <!-- Establishments Card (if manager) -->
-        <div v-if="user.role === 'manager'" class="bg-white rounded-[34px] border border-gray-200 p-6">
+        <div v-if="user.role === 'owner'" class="bg-white rounded-[34px] border border-gray-200 p-6">
           <h3 class="text-lg font-extrabold text-gray-900 mb-4 flex items-center gap-2">
             <Store class="w-5 h-5" />
             Établissements gérés
@@ -226,7 +226,7 @@ const user = ref({
   full_name: '',
   email: '',
   phone: '',
-  role: 'user',
+  role: 'owner',
   is_active: true,
   created_at: null,
   updated_at: null,
@@ -249,7 +249,7 @@ const loadUser = async () => {
     user.value = data
     
     // Load establishments if manager
-    if (data.role === 'manager') {
+    if (data.role === 'owner') {
       await loadEstablishments()
     }
   } catch (err) {
@@ -295,7 +295,7 @@ const getInitials = (name: string | null) => {
 const getRoleLabel = (role: string) => {
   const roles: Record<string, string> = {
     'user': 'Utilisateur',
-    'manager': 'Manager',
+    'owner': 'Gérant (propriétaire)',
     'admin': 'Administrateur'
   }
   return roles[role] || role
