@@ -1,22 +1,25 @@
 <template>
   <div>
-    <div class="flex items-center justify-between gap-[13px] mb-[21px]">
-      <div class="inline-flex gap-1 p-1 rounded-full bg-gray-100">
-        <button
-          v-for="tab in statusFilters"
-          :key="tab.value"
-          type="button"
-          class="h-11 px-[21px] rounded-full text-sm font-bold transition-colors"
-          :class="filterStatus === tab.value ? 'bg-gray-900 text-white' : 'text-gray-700'"
-          @click="filterStatus = tab.value"
-        >
-          {{ tab.label }} · {{ orders.filter(order => matchesFilter(order.status, tab.value)).length }}
-        </button>
-      </div>
+    <div class="flex flex-wrap items-center gap-[13px] mb-[21px]">
+      <button
+        v-if="canTakeOrders(role)"
+        type="button"
+        class="w-full sm:w-auto sm:order-last h-[55px] px-[34px] rounded-full bg-kula-500 text-black text-[17px] font-black inline-flex items-center justify-center gap-2 hover:brightness-95 active:scale-[0.97] transition-all"
+        @click="openSheet"
+      >
+        <Plus class="w-5 h-5" :stroke-width="3" />
+        Nouvelle commande
+      </button>
+      <PageTabs
+        v-model="filterStatus"
+        class="!mb-0"
+        label="Affichage"
+        :tabs="[{ name: 'En cours', value: 'active' }, { name: 'Historique', value: 'done' }]"
+      />
       <button
         type="button"
         aria-label="Actualiser"
-        class="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0"
+        class="ml-auto w-[52px] h-[52px] rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center flex-shrink-0"
         @click="refreshOrders"
       >
         <RefreshCw class="w-5 h-5" :class="isRefreshing && 'animate-spin'" />
@@ -27,32 +30,47 @@
     <PageState v-else-if="loadError" title="Impossible de charger les commandes">
       <button type="button" class="h-[55px] px-[34px] rounded-full bg-gray-900 text-white font-bold" @click="loadOrders">Réessayer</button>
     </PageState>
-    <PageState v-else-if="!filteredOrders.length" title="Aucune commande" />
+    <OrderBoard
+      v-else-if="filterStatus === 'active'"
+      :orders="orders"
+      :statuses="activeStatuses"
+      :busy-ids="updatingId ? [updatingId] : []"
+      link-base="/staff/order-detail"
+      @status="(order, status) => updateOrderStatus(order.id, status)"
+    />
+    <PageState v-else-if="!finishedOrders.length" title="Aucune commande terminée" />
+    <OrderHistory v-else :orders="finishedOrders" link-base="/staff/order-detail" />
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-[13px]">
-      <OrderCard
-        v-for="order in filteredOrders"
-        :key="order.id"
-        :order="order"
-        :to="`/staff/order-detail/${order.id}`"
-        :busy="updatingId === order.id"
-        @status="updateOrderStatus(order.id, $event)"
-      />
-    </div>
+    <StaffNewOrderSheet
+      v-if="canTakeOrders(role) && establishment"
+      :open="sheetOpen"
+      :establishment-id="establishment.id"
+      @close="closeSheet"
+      @created="onOrderCreated"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { RefreshCw } from 'lucide-vue-next'
+import { Plus, RefreshCw } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { useEstablishment } from '~/composables/useEstablishment'
 import { ACTIVE_ORDER_STATUSES, orderStatus } from '~/utils/orders'
+import { canTakeOrders } from '~/utils/staffRoles'
+import StaffNewOrderSheet from '~/components/staff/NewOrderSheet.vue'
 
 const { client: supabase } = useSupabaseWrapper()
 const { showToast } = useCustomToast()
 const { establishment } = useEstablishment()
+
+const { sheetOpen, openSheet, closeSheet } = useOrderSheet()
+const onOrderCreated = async () => {
+  filterStatus.value = 'active'
+  await closeSheet()
+  await loadOrders()
+}
 
 // State
 const orders = ref<any[]>([])
@@ -66,15 +84,7 @@ const role = ref('')
 const activeStatuses = computed(() =>
   role.value === 'kitchen' ? ['confirmed', 'processing'] : ACTIVE_ORDER_STATUSES
 )
-const matchesFilter = (status: string, filter: string) =>
-  filter === 'active' ? activeStatuses.value.includes(status) : status === filter
-
-const statusFilters = [
-  { value: 'active', label: 'À traiter' },
-  { value: 'completed', label: 'Terminées' }
-]
-
-const filteredOrders = computed(() => orders.value.filter(order => matchesFilter(order.status, filterStatus.value)))
+const finishedOrders = computed(() => orders.value.filter(order => !ACTIVE_ORDER_STATUSES.includes(order.status)))
 
 // Methods
 const staffToken = () => JSON.parse(localStorage.getItem('staff_session') || '{}').token

@@ -8,7 +8,7 @@
         <h2 class="text-xl font-extrabold mb-4">Sélectionner un établissement</h2>
             <select 
           v-model="selectedEstablishment" 
-          class="w-full h-12 px-4 rounded-full border border-gray-200 focus:border-blue-500 focus:ring focus:ring-blue-200 text-lg"
+          class="w-full h-12 px-4 rounded-full border border-gray-200  text-lg"
           @change="loadEstablishmentData"
             >
               <option value="">Sélectionnez un établissement</option>
@@ -300,7 +300,5 @@ onMounted(() => {
   loadEstablishments()
 })
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script>

@@ -127,10 +127,6 @@ import IconBadge from '~/components/ui/IconBadge.vue'
 import { MANAGER_TABS, isManagerTabActive, type ManagerPage } from '~/utils/managerNav'
 import '~/assets/css/admin.css'
 
-definePageMeta({
-  middleware: 'auth'
-})
-
 const route = useRoute()
 const { establishment, fetchEstablishmentByUserId } = useEstablishment()
 const { user, logout, isLoading } = useAuth()

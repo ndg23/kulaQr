@@ -51,7 +51,7 @@
         <button
           type="submit"
           :disabled="loading || submitDisabled"
-          class="h-12 px-8 rounded-full bg-gray-900 text-white font-bold inline-flex items-center justify-center gap-2 hover:bg-gray-800 active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          class="h-12 px-8 rounded-full bg-kula-500 text-black font-bold inline-flex items-center justify-center gap-2 hover:brightness-95 active:scale-[0.97] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
           {{ loading ? loadingLabel : submitLabel }}

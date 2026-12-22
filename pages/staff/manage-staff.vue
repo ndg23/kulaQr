@@ -120,6 +120,7 @@
 </template>
 
 <script setup>
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { 
@@ -226,7 +227,7 @@ const toggleStaffStatus = async (staffId, newStatus) => {
 
 // Supprimer un serveur
 const deleteStaff = async (staffId) => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer ce serveur ?')) return
+  if (!(await askConfirm('Supprimer ce serveur ?', 'Supprimer'))) return
 
   try {
     const { error } = await supabase

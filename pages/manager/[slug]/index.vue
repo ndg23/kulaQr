@@ -3,7 +3,7 @@
     <PageHeader
       :title="`Bonjour, ${user?.user_metadata?.full_name?.split(' ')[0] || 'Manager'}`"
       :description="today"
-      :action="{ label: 'Nouvelle commande', to: `${base}/orders/new` }"
+      :action="{ label: 'Nouvelle commande', to: `${base}/orders?commande=nouvelle` }"
     />
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -42,7 +42,7 @@
           :key="order.id"
           :order="order"
           :to="`${base}/orders/${order.id}`"
-          :busy="active.updatingId.value === order.id"
+          :busy="active.busyIds.value.includes(order.id)"
           @status="changeStatus(order, $event)"
         />
       </div>
@@ -50,28 +50,10 @@
 
     <section v-if="done.orders.value.length" class="mt-[34px]">
       <h2 class="text-[21px] font-black text-gray-900 mb-[13px]">Dernières commandes</h2>
-      <ul class="space-y-2">
-        <li v-for="order in done.orders.value" :key="order.id">
-          <NuxtLink :to="`${base}/orders/${order.id}`" class="flex items-center gap-[13px] rounded-[34px] bg-gray-50 hover:bg-gray-100 p-[13px] pr-[21px]">
-            <span class="w-[55px] h-[55px] flex-shrink-0 rounded-full bg-gray-900 text-white text-[21px] font-black flex items-center justify-center">
-              {{ orderTable(order) }}
-            </span>
-            <span class="flex-1 min-w-0">
-              <span class="flex flex-wrap items-center justify-between gap-x-2">
-                <span class="text-[17px] font-black text-gray-900">{{ formatPrice(order.total_amount) }}</span>
-                <span class="h-7 px-[13px] inline-flex items-center rounded-full text-xs font-bold" :class="orderStatus(order.status).badge">
-                  {{ orderStatus(order.status).label }}
-                </span>
-              </span>
-              <span class="block text-sm font-bold text-gray-700">
-                {{ order.items.map((item: any) => `${item.quantity}× ${orderItemName(item)}`).join(' · ') }}
-              </span>
-              <span class="block text-sm text-gray-500">{{ formatWhen(order.created_at) }}</span>
-            </span>
-          </NuxtLink>
-        </li>
-      </ul>
+      <OrderHistory :orders="done.orders.value" :link-base="`${base}/orders`" />
     </section>
+
+    <OrderUndo :change="active.undoable.value" @undo="undo" />
   </div>
 </template>
 
@@ -79,8 +61,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ArrowRight, QrCode, ShoppingCart, Banknote, ShoppingBasket } from 'lucide-vue-next'
 import { useAuth } from '~/composables/useAuth'
-import { formatPrice, formatWhen } from '~/utils/format'
-import { orderItemName, orderStatus, orderTable } from '~/utils/orders'
+import { formatPrice } from '~/utils/format'
 
 definePageMeta({ layout: 'manager', middleware: 'auth' })
 
@@ -94,8 +75,8 @@ const today = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric'
   .format(new Date())
   .replace(/^./, letter => letter.toUpperCase())
 
-const active = useManagerOrders(slug)
-const done = useManagerOrders(slug)
+const active = useOrderList(slug)
+const done = useOrderList(slug)
 const live = useLiveOrders()
 
 // null tant que les chiffres ne sont pas lus : les tuiles affichent « — » et non un faux 0
@@ -121,6 +102,11 @@ const refresh = () => Promise.all([active.reload(), done.reload(), loadKpis()])
 
 const changeStatus = async (order: any, status: string) => {
   await active.setStatus(order, status)
+  await Promise.all([done.reload(), loadKpis()])
+}
+
+const undo = async () => {
+  await active.undo()
   await Promise.all([done.reload(), loadKpis()])
 }
 

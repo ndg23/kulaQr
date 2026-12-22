@@ -92,7 +92,7 @@ import {
   tierBadgeClass, subscriptionStatusBadgeClass
 } from '~/utils/adminLabels'
 
-definePageMeta({ layout: 'admin' })
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
 const route = useRoute()
 const { client: supabase } = useSupabaseWrapper()

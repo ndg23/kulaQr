@@ -94,6 +94,7 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { cycleTone } from '~/utils/palette'
 import { ref, computed, reactive, onMounted } from 'vue'
 // import { Users, UserPlus, UserCheck, Shield, Search, Edit, Trash2, RefreshCw, X, CheckCircle, AlertTriangle, Info, Users, ChevronLeft, ChevronRight, Eye, EyeOff, User, Download, UserPlus, UserCheck, UserX, Shield, Mail, Ban, Loader2 } from 'lucide-vue-next'
@@ -106,7 +107,6 @@ import {
   UserPlus, UserCheck, UserX, Shield, Mail, Ban, Loader2, Search, 
   CreditCard, UserCog, Store
 } from 'lucide-vue-next';
-import { Dialog, DialogPanel, DialogTitle, TransitionRoot, TransitionChild, Switch } from '@headlessui/vue'
 import ActionDropdown from '~/components/admin/ActionDropdown.vue'
 // import { UDropdown } from '@/components/ui/dropdown'
 
@@ -435,7 +435,7 @@ const toggleUserStatus = async (user: any) => {
 }
 
 const deleteUser = async (id: string) => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) return
+  if (!(await askConfirm('Supprimer cet utilisateur ?', 'Supprimer', 'Cette action est définitive.'))) return
 
   try {
     loading.value = true
@@ -560,7 +560,5 @@ onMounted(() => {
   loadUsers()
 })
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script>

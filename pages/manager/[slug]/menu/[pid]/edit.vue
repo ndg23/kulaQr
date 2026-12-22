@@ -1,21 +1,10 @@
 <template>
-  <PageForm
-    v-if="!record"
-    title="Modifier le produit"
-    :back-to="`/manager/${slug}/menu`"
-    back-label="Retour au menu"
-    :loading-data="loading"
-    :not-found="!loading"
-    not-found-text="Produit introuvable"
-    hide-actions
-  />
-  <ManagerProductForm v-else :slug="slug" :product="record" />
+  <MenuEditProduct :id="String(route.params.pid)" :establishment-id="id" :base="`/manager/${id}`" />
 </template>
 
 <script setup lang="ts">
 definePageMeta({ layout: 'manager', middleware: 'auth' })
 
 const route = useRoute()
-const slug = String(route.params.slug)
-const { record, loading } = useManagerRecord('products', String(route.params.pid), slug)
+const id = String(route.params.slug)
 </script>

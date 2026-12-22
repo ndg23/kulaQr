@@ -3,31 +3,19 @@
     :title="table ? `QR code · Table ${table.table_number}` : 'QR code'"
     :subtitle="establishment?.name"
     :back-to="`/manager/${route.params.slug}/tables`"
-    back-label="Retour aux emplacements"
+    back-label="Retour aux tables"
     :loading-data="loadingData"
     :not-found="!loadingData && !table"
-    not-found-text="Emplacement introuvable"
+    not-found-text="Table introuvable"
     hide-actions
   >
-    <div v-if="table && !table.qr_code_url" class="rounded-[34px] bg-[#FFF9C2] p-5 text-center space-y-3">
-      <p class="text-sm font-extrabold text-gray-800">Aucun QR code n'a encore été généré pour cet emplacement.</p>
-      <button
-        type="button"
-        :disabled="generating"
-        class="h-11 px-6 rounded-full bg-gray-900 text-white font-bold hover:bg-gray-800 active:scale-[0.97] transition-all disabled:opacity-50"
-        @click="generate"
-      >
-        {{ generating ? 'Génération...' : 'Générer le QR code' }}
-      </button>
-    </div>
-
-    <template v-else-if="table">
+    <template v-if="table">
       <div class="flex justify-center">
         <QrCodeCard
           ref="qrCodeCardRef"
           :table-number="table.table_number"
           :restaurant-name="establishment?.name || 'Menu'"
-          :menu-link="table.qr_code_url"
+          :menu-link="menuLink"
           :restaurant-id="String(route.params.slug)"
         />
       </div>
@@ -50,17 +38,21 @@
           Imprimer
         </button>
       </div>
+      <a :href="menuLink" target="_blank" rel="noopener" class="h-11 inline-flex items-center justify-center gap-2 w-full rounded-full text-sm font-bold text-gray-700 hover:bg-gray-100">
+        <ExternalLink class="w-4 h-4" />
+        Voir le menu de cette table
+      </a>
     </template>
   </PageForm>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { Download, Printer } from 'lucide-vue-next'
+import { ref, computed, onMounted } from 'vue'
+import { Download, ExternalLink, Printer } from 'lucide-vue-next'
 import QrCodeCard from '~/components/QrCodeCard.vue'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
-import { encodeTableHashids } from '~/utils/secure-encoding'
+import { tableMenuUrl } from '~/utils/tableQr'
 
 definePageMeta({ layout: 'manager', middleware: 'auth' })
 
@@ -72,7 +64,7 @@ const { showToast } = useCustomToast()
 const table = ref<any>(null)
 const establishment = ref<any>(null)
 const loadingData = ref(true)
-const generating = ref(false)
+const menuLink = computed(() => table.value ? tableMenuUrl(slug, table.value.table_number) : '')
 const qrCodeCardRef = ref<any>(null)
 
 onMounted(async () => {
@@ -84,24 +76,6 @@ onMounted(async () => {
   establishment.value = estRes.data
   loadingData.value = false
 })
-
-const generate = async () => {
-  generating.value = true
-  try {
-    const url = `${window.location.origin}/qr/${slug}?q=${encodeTableHashids(parseInt(table.value.table_number, 10), slug)}`
-    const { error } = await supabase
-      .from('tables')
-      .update({ qr_code_url: url, qr_code_generated: true })
-      .eq('id', table.value.id)
-    if (error) throw error
-    table.value = { ...table.value, qr_code_url: url, qr_code_generated: true }
-    showToast.success('QR code généré')
-  } catch (err: any) {
-    showToast.error(err?.message || 'Impossible de générer le QR code')
-  } finally {
-    generating.value = false
-  }
-}
 
 // Carte imprimable 10 × 12 cm à 300 DPI : numéro, nom, QR code, consignes
 const buildCard = async (): Promise<string | null> => {

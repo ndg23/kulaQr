@@ -1,6 +1,6 @@
 <template>
-  <!-- Après création : le PIN généré n'est montré qu'ici -->
   <div v-if="createdPin" class="mx-auto max-w-2xl">
+    <!-- Après création : le PIN généré n'est montré qu'ici -->
     <div class="rounded-[2rem] bg-white border border-gray-200 p-6 sm:p-10 text-center space-y-5">
       <span class="mx-auto w-14 h-14 rounded-full bg-[#00E676] text-black flex items-center justify-center">
         <Check class="w-7 h-7" :stroke-width="3" />
@@ -106,6 +106,7 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { ref } from 'vue'
 import { Check, Eye, EyeOff, RefreshCw } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
@@ -141,7 +142,7 @@ const currentPin = ref(String(props.member?.pin ?? ''))
 
 const regeneratePin = async () => {
   if (!props.member?.id) return
-  if (!confirm("Générer un nouveau code PIN ? L'ancien ne fonctionnera plus.")) return
+  if (!(await askConfirm('Changer le code PIN ?', 'Changer', "L'ancien ne fonctionnera plus."))) return
   regenerating.value = true
   try {
     const { data, error: rpcError } = await supabase.rpc('regenerate_staff_pin', { p_staff_id: props.member.id })

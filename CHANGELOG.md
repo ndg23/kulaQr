@@ -21,6 +21,35 @@
 
 ### [Non publié]
 
+#### 🎨 Commandes simplifiées
+- Commandes rangées par étape (Nouvelles, À préparer, En préparation), la plus ancienne d'abord, avec le temps d'attente
+- Un seul bouton principal par commande, et « Annuler » pendant 8 secondes après une erreur
+- Nouvelle commande avec photos et ticket, pour le caissier, le serveur et le gérant
+- Personnel : la nouvelle commande s'ouvre dans un volet, sans quitter la liste
+- Connexion du personnel avec grand clavier de code ; l'identifiant est retenu sur l'appareil
+- Même écran pour le gérant et le personnel
+
+#### 🎨 Produits en grille
+- Grille de produits avec recherche, catégorie et filtre Disponibles / Épuisés, la même pour le gérant et l'admin
+
+#### 🐛 Navigation
+- Des pages restaient vides jusqu'au rechargement (transition de page `out-in` sans animation, retirée)
+
+#### 🎨 Fenêtres et champs
+- Une seule fenêtre (elle monte du bas), y compris pour les confirmations, à la place des boîtes du navigateur
+- Un seul style de champ, en pilule avec libellé flottant ; accent orange Kula
+
+#### 🎨 Connexion et inscription
+- Même modèle pour toutes les pages : grande accroche, champs et boutons en pilule
+- « Mot de passe oublié » fonctionne : demande du lien et choix du nouveau mot de passe
+
+#### ✨ QR des tables
+- Le QR est créé avec la table et suit son numéro ; il ne manque plus jamais
+
+#### 🎨 Admin
+- Le menu d'un établissement affiche ses vrais produits et catégories, modifiables (au lieu de données d'exemple)
+- Fiche établissement et commandes simplifiées ; anciennes pages en double supprimées
+
 #### 🎨 Espace gérant sans doublons
 - Tableau : chiffres du jour comparés à hier, commandes à traiter, puis dernières commandes (chaque commande n'apparaît qu'une fois)
 - Une seule carte de commande pour le tableau, l'écran Commandes et le personnel ; page de détail dans l'espace gérant

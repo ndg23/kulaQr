@@ -2,7 +2,7 @@
   <PageForm
     :title="category ? 'Modifier la catégorie' : 'Nouvelle catégorie'"
     :subtitle="category?.name"
-    :back-to="`/manager/${slug}/categories`"
+    :back-to="`${base}/categories`"
     back-label="Retour aux catégories"
     :submit-label="category ? 'Mettre à jour' : 'Créer la catégorie'"
     :loading="loading"
@@ -17,15 +17,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 
 const props = defineProps<{
+  /** Identifiant de l'établissement */
   slug: string
+  /** Début des liens : /manager/<id> ou /admin/establishments/<id> */
+  base: string
   category?: any
-  /** Ordre proposé pour une nouvelle catégorie */
-  nextOrder?: number
 }>()
 
 const { client: supabase } = useSupabaseWrapper()
@@ -39,7 +40,17 @@ const imageFile = ref<File | null>(null)
 const imageUrl = ref(props.category?.image_url || '')
 const form = ref({
   name: props.category?.name || '',
-  order_number: String(props.category?.order_number ?? props.nextOrder ?? 1)
+  order_number: String(props.category?.order_number ?? 1)
+})
+
+// Nouvelle catégorie : proposée à la suite des autres
+onMounted(async () => {
+  if (props.category) return
+  const { count } = await supabase
+    .from('categories')
+    .select('id', { count: 'exact', head: true })
+    .eq('establishment_id', props.slug)
+  form.value.order_number = String((count || 0) + 1)
 })
 
 const handleSubmit = async () => {
@@ -71,7 +82,7 @@ const handleSubmit = async () => {
       }
     }
     showToast.success(props.category?.id ? 'Modifications enregistrées' : 'Nouvelle catégorie ajoutée')
-    await navigateTo(`/manager/${props.slug}/categories`)
+    await navigateTo(`${props.base}/categories`)
   } catch (err: any) {
     error.value = err?.message || 'Une erreur est survenue lors de la sauvegarde'
     showToast.error(error.value)

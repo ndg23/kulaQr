@@ -1,14 +1,15 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50">
-    <div class="text-center">
-      <Loader2 class="w-16 h-16 text-orange-400 animate-spin mx-auto mb-4" />
-      <p class="text-gray-600">{{ loadingMessage }}</p>
+  <AuthScreen headline="On ouvre les portes." text="Encore une seconde.">
+    <div class="flex flex-col items-center gap-[21px] py-[34px]" role="status">
+      <Loader2 class="w-[55px] h-[55px] animate-spin text-gray-900" />
+      <p class="text-center text-[17px] font-bold text-gray-700">{{ loadingMessage }}</p>
     </div>
-  </div>
+  </AuthScreen>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import AuthScreen from '~/components/auth/Screen.vue'
 import { Loader2 } from 'lucide-vue-next'
 
 const supabase = useSupabaseClient()
@@ -169,7 +170,3 @@ definePageMeta({
   layout: false
 })
 </script>
-
-<style scoped>
-/* Le style animate-spin est déjà fourni par Tailwind CSS, pas besoin de le redéfinir */
-</style>

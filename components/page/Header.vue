@@ -12,7 +12,7 @@
       <NuxtLink
         v-if="action"
         :to="action.to"
-        class="h-11 px-5 bg-gray-900 text-white rounded-full text-sm font-bold inline-flex items-center gap-2 hover:bg-gray-800 active:scale-[0.97] transition-all"
+        class="h-11 px-5 bg-kula-500 text-black rounded-full text-sm font-bold inline-flex items-center gap-2 hover:brightness-95 active:scale-[0.97] transition-all"
       >
         <Plus class="w-4 h-4" :stroke-width="2.5" />
         {{ action.label }}

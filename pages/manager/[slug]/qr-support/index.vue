@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, computed, onMounted } from 'vue'
 import { useQrSupport } from '~/composables/useQrSupport'
 import { formatWhen } from '~/utils/format'
@@ -81,7 +82,7 @@ const openRequests = computed(() => requests.value.filter(r => ['pending', 'in_p
 const visibleRequests = computed(() => view.value === 'open' ? openRequests.value : requests.value)
 
 const cancel = async (request: any) => {
-  if (!confirm(`Annuler la demande « ${request.title} » ?`)) return
+  if (!(await askConfirm(`Annuler la demande « ${request.title} » ?`, 'Annuler la demande'))) return
   // L'erreur éventuelle est déjà affichée par useQrSupport
   await cancelRequest(request.id).catch(() => {})
 }

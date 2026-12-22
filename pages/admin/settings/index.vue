@@ -287,7 +287,5 @@ onMounted(async () => {
   }
 })
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script>

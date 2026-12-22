@@ -7,7 +7,7 @@
 
     <PageState v-if="loading" loading />
     <PageState v-else-if="!order" title="Commande introuvable" />
-    <OrderCard v-else :order="order" :busy="!!updatingId" @status="changeStatus">
+    <OrderCard v-else :order="order" :busy="busyIds.length > 0" @status="changeStatus">
       <template #tools>
         <span class="flex items-center gap-2">
           <span class="text-sm font-bold text-gray-500">{{ order.payment_status === 'paid' ? 'Payée' : 'Non payée' }}</span>
@@ -15,6 +15,8 @@
         </span>
       </template>
     </OrderCard>
+
+    <OrderUndo :change="undoable" @undo="undoAndRefresh" />
   </div>
 </template>
 
@@ -28,7 +30,7 @@ const route = useRoute()
 const slug = String(route.params.slug)
 const orderId = String(route.params.oid)
 
-const { fetchOrder, setStatus, updatingId } = useManagerOrders(slug)
+const { fetchOrder, setStatus, busyIds, undoable, undo } = useOrderList(slug)
 const live = useLiveOrders()
 const order = ref<any>(null)
 const loading = ref(true)
@@ -45,6 +47,11 @@ const refresh = async () => {
 
 const changeStatus = async (status: string) => {
   await setStatus(order.value, status)
+  await refresh()
+}
+
+const undoAndRefresh = async () => {
+  await undo()
   await refresh()
 }
 

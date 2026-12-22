@@ -44,8 +44,7 @@
       <template #cell-type_name="{ item }">
         <div class="max-w-[100px] sm:max-w-[120px]">
           <span
-            class="px-2 sm:px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap"
-            :class="getTypeBadgeClass(item.type_name)"
+            class="px-2 sm:px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-gray-100 text-gray-900"
           >
             {{ formatType(item.type_name) }}
           </span>
@@ -73,18 +72,6 @@
         </NuxtLink>
       </template>
 
-      <!-- Subscription Column -->
-      <!-- <template #cell-subscription_type="{ item }">
-        <div class="max-w-[100px]">
-          <span
-            class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap"
-            :class="getSubscriptionBadgeClass(item.subscription_type)"
-          >
-            {{ getSubscriptionLabel(item.subscription_type) }}
-          </span>
-        </div>
-      </template> -->
-
       <!-- Status Column -->
       <template #cell-is_active="{ item }">
         <div class="max-w-[80px] sm:max-w-[100px]">
@@ -109,24 +96,6 @@
         </div>
       </template>
 
-      <!-- Max Categories Column -->
-      <!-- <template #cell-max_categories="{ item }">
-        <div class="text-center max-w-[80px]">
-          <span class="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs font-bold whitespace-nowrap">
-            {{ item.max_categories }}
-          </span>
-        </div>
-      </template> -->
-
-      <!-- Max Products Column -->
-      <!-- <template #cell-max_products="{ item }">
-        <div class="text-center max-w-[80px]">
-          <span class="px-2 py-1 bg-purple-50 text-purple-700 rounded text-xs font-bold whitespace-nowrap">
-            {{ item.max_products }}
-          </span>
-        </div>
-      </template> -->
-
       <!-- Actions Column -->
       <template #cell-actions="{ item }">
         <div class="max-w-[100px] sm:max-w-[120px]">
@@ -144,16 +113,12 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { cycleTone } from '~/utils/palette'
 import { ref, computed, onMounted } from 'vue'
 import { useCustomToast } from '~/composables/useToast'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
-import { 
-  Store, User, Users, Search, Plus, Edit, Trash2, 
-  RefreshCw, X, CheckCircle, AlertTriangle, Loader2, 
-  UtensilsCrossed, Coffee, Pizza, Utensils, Building, Shield, ClipboardCopy, Download, Printer,
-  Hotel, Wine, CakeSlice, ArrowRightLeft, QrCode, Ban, UserPlus
-} from 'lucide-vue-next'
+import { ArrowRightLeft, Ban, CheckCircle, Edit, QrCode, Shield, Store, Trash2, UserPlus, Users, UtensilsCrossed } from 'lucide-vue-next'
 import ActionDropdown from '~/components/admin/ActionDropdown.vue'
 
 // Supabase client
@@ -162,7 +127,6 @@ const {showToast} = useCustomToast()
 
 // State
 const restaurants = ref<any[]>([])
-const users = ref<any[]>([])
 const loading = ref(false)
 const stats = ref({
   total: 0,
@@ -240,92 +204,6 @@ const tableColumns = [
   }
 ]
 
-// Table columns
-const columns = [
-  {
-    key: 'name',
-    label: 'Restaurant',
-    sortable: true,
-    id: 'restaurant-col'
-  },
-  {
-    key: 'type',
-    label: 'Type',
-    sortable: true,
-    id: 'type-col'
-  },
-  {
-    key: 'owner',
-    label: 'Propriétaire',
-    sortable: true,
-    id: 'owner-col'
-  },
-  {
-    key: 'subscription_type',
-    label: 'Abonnement',
-    sortable: true,
-    id: 'subscription-col'
-  },
-  {
-    key: 'is_active',
-    label: 'Statut',
-    sortable: true,
-    id: 'status-col'
-  },
-  {
-    key: 'created_at',
-    label: 'Créé le',
-    sortable: true,
-    id: 'created-col',
-    formatter: (date) => new Date(date).toLocaleDateString('fr-FR')
-  },
-  {
-    key: 'updated_at',
-    label: 'Mis à jour le',
-    sortable: true,
-    id: 'updated-col',
-    formatter: (date) => new Date(date).toLocaleDateString('fr-FR')
-  },
-  {
-    key: 'currency',
-    label: 'Devise',
-    sortable: true,
-    id: 'currency-col'
-  },
-  {
-    key: 'max_categories',
-    label: 'Catégories',
-    sortable: true,
-    id: 'max-categories-col'
-  },
-  {
-    key: 'max_products',
-    label: 'Produits',
-    sortable: true,
-    id: 'max-products-col'
-  },
-  {
-    key: 'actions',
-    label: 'Actions',
-    sortable: false,
-    id: 'actions-col'
-  }
-]
-
-// Options for filters
-const typeOptions = ref<any[]>([])
-const statusOptions = [
-  { label: 'Actif', value: 'active' },
-  { label: 'Inactif', value: 'inactive' }
-]
-
-// Options for subscription
-const subscriptionOptions = [
-  { label: 'Basic', value: 'basic' },
-  { label: 'Premium', value: 'premium' },
-  { label: 'Pro', value: 'pro' }
-]
-
 // Load restaurants data
 const loadRestaurants = async () => {
   try {
@@ -398,40 +276,6 @@ const loadRestaurants = async () => {
   }
 }
 
-// Load users for owner selection
-const loadUsers = async () => {
-  try {
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('role', 'manager')
-      .order('full_name')
-
-    if (error) throw error
-    users.value = data
-  } catch (err) {
-    console.error('Error loading users:', err)
-  }
-}
-
-// Load establishment types
-const loadEstablishmentTypes = async () => {
-  try {
-    const { data, error } = await supabase
-      .from('establishment_types')
-      .select('*')
-      .order('name')
-
-    if (error) throw error
-    typeOptions.value = data.map(type => ({
-      label: type.name,
-      value: type.id
-    }))
-  } catch (err) {
-    console.error('Error loading establishment types:', err)
-  }
-}
-
 // Computed stats for display
 const statsDisplay = computed(() => [
   { 
@@ -473,50 +317,6 @@ const filteredRestaurants = computed(() => {
   })
 })
 
-// Pagination info
-const paginationInfo = computed(() => {
-  const start = (currentPage.value - 1) * perPage.value + 1
-  const end = Math.min(start + perPage.value - 1, filteredRestaurants.value.length)
-  return {
-    showing: `${start}-${end}`,
-    total: filteredRestaurants.value.length
-  }
-})
-
-// Helper methods
-const getTypeColor = (type: string) => {
-  const colors: Record<string, string> = {
-    'restaurant': 'orange',
-    'cafe': 'yellow',
-    'bar': 'purple',
-    'fast_food': 'red',
-    'hotel': 'blue'
-  }
-  return colors[type] || 'gray'
-}
-
-const getTypeBadgeClass = (type: string) => {
-  const classes: Record<string, string> = {
-    'restaurant': 'bg-orange-50 text-orange-700 border border-orange-200',
-    'cafe': 'bg-amber-50 text-amber-700 border border-amber-200',
-    'bar': 'bg-purple-50 text-purple-700 border border-purple-200',
-    'fast_food': 'bg-red-50 text-red-700 border border-red-200',
-    'hotel': 'bg-blue-50 text-blue-700 border border-blue-200'
-  }
-  return classes[type] || 'bg-gray-50 text-gray-700 border border-gray-200'
-}
-
-const getTypeIcon = (type: string) => {
-  const icons: Record<string, any> = {
-    'restaurant': Utensils,
-    'cafe': Coffee,
-    'bar': Wine,
-    'fast_food': Pizza,
-    'hotel': Hotel
-  }
-  return icons[type] || Store
-}
-
 const getInitials = (name: string) => {
   if (!name) return '?'
   const parts = name.trim().split(' ')
@@ -535,33 +335,6 @@ const formatType = (type: string) => {
     'hotel': 'Hôtel'
   }
   return formats[type] || type
-}
-
-const getSubscriptionColor = (type: string) => {
-  const colors: Record<string, string> = {
-    'basic': 'green',
-    'premium': 'yellow',
-    'pro': 'purple'
-  }
-  return colors[type] || 'gray'
-}
-
-const getSubscriptionBadgeClass = (type: string) => {
-  const classes: Record<string, string> = {
-    'basic': 'bg-green-100 text-green-800',
-    'premium': 'bg-yellow-100 text-yellow-800',
-    'pro': 'bg-purple-100 text-purple-800'
-  }
-  return classes[type] || 'bg-gray-100 text-gray-800'
-}
-
-const getSubscriptionLabel = (type: string) => {
-  const labels: Record<string, string> = {
-    'basic': 'Basic',
-    'premium': 'Premium',
-    'pro': 'Pro'
-  }
-  return labels[type] || type
 }
 
 // Methods
@@ -589,6 +362,13 @@ const getEstablishmentActions = (establishment: any) => {
       icon: Edit,
       variant: 'primary' as const,
       callback: () => editRestaurant(establishment)
+    },
+    {
+      id: 'menu',
+      label: 'Menu',
+      icon: UtensilsCrossed,
+      variant: 'primary' as const,
+      callback: () => navigateTo(`/admin/establishments/${establishment.id}/menu`)
     },
     {
       id: 'staff',
@@ -655,7 +435,7 @@ const handleEstablishmentAction = (action: any) => {
 }
 
 const deleteRestaurant = async (id: string) => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer cet établissement ?')) return
+  if (!(await askConfirm('Supprimer cet établissement ?', 'Supprimer', 'Son menu et ses commandes seront perdus.'))) return
 
   try {
     loading.value = true
@@ -675,17 +455,6 @@ const deleteRestaurant = async (id: string) => {
   } finally {
     loading.value = false
   }
-}
-
-// Méthodes pour les actions du menu déroulant
-const manageEstablishment = (restaurant: any) => {
-  // Rediriger vers la page de gestion de l'établissement
-  navigateTo('/admin/establishments/manage')
-}
-
-const viewRestaurantMenu = (restaurant: any) => {
-  // Rediriger vers la page du menu du restaurant
-  navigateTo(`/admin/restaurants/${restaurant.id}/menu`)
 }
 
 const manageQrCodes = (restaurant: any) => navigateTo(`/admin/establishments/${restaurant.id}/qr`)
@@ -710,66 +479,10 @@ const toggleRestaurantStatus = async (restaurant: any) => {
   }
 }
 
-// Fonction de formatage de date
-const formatDate = (dateString: string, format = 'date') => {
-  if (!dateString) return '-'
-  
-  const date = new Date(dateString)
-  
-  if (format === 'date') {
-    return new Intl.DateTimeFormat('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).format(date)
-  } else if (format === 'time') {
-    return new Intl.DateTimeFormat('fr-FR', {
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(date)
-  } else if (format === 'datetime') {
-    return new Intl.DateTimeFormat('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(date)
-  } else if (format === 'relative') {
-    const now = new Date()
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
-    
-    if (diffInSeconds < 60) {
-      return 'à l\'instant'
-    } else if (diffInSeconds < 3600) {
-      const minutes = Math.floor(diffInSeconds / 60)
-      return `il y a ${minutes} minute${minutes > 1 ? 's' : ''}`
-    } else if (diffInSeconds < 86400) {
-      const hours = Math.floor(diffInSeconds / 3600)
-      return `il y a ${hours} heure${hours > 1 ? 's' : ''}`
-    } else if (diffInSeconds < 2592000) {
-      const days = Math.floor(diffInSeconds / 86400)
-      return `il y a ${days} jour${days > 1 ? 's' : ''}`
-    } else {
-      return new Intl.DateTimeFormat('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      }).format(date)
-    }
-  }
-  
-  return dateString
-}
-
 // Initialisation
 onMounted(() => {
   loadRestaurants()
-  loadUsers()
-  loadEstablishmentTypes()
 })
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script> 

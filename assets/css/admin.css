@@ -26,8 +26,8 @@
 }
 
 /* Champs : pilules, hauteur tactile, 16px minimum pour éviter le zoom automatique sur mobile */
-.adm main input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):not(.float-input),
-.adm main select:not(.float-input) {
+.adm main input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):not(.ff-input),
+.adm main select:not(.ff-input) {
   min-height: 2.5rem;
   border-radius: 9999px;
   padding-left: 1.1rem;
@@ -41,14 +41,14 @@
 .adm main textarea {
   border-radius: var(--adm-radius-item);
 }
-.adm main input:not([type='checkbox']):not([type='radio']):not(.float-input),
-.adm main select:not(.float-input),
+.adm main input:not([type='checkbox']):not([type='radio']):not(.ff-input),
+.adm main select:not(.ff-input),
 .adm main textarea {
   font-size: max(16px, 1rem);
 }
 @media (min-width: 768px) {
-  .adm main input:not([type='checkbox']):not([type='radio']):not(.float-input),
-  .adm main select:not(.float-input),
+  .adm main input:not([type='checkbox']):not([type='radio']):not(.ff-input),
+  .adm main select:not(.ff-input),
   .adm main textarea {
     font-size: 0.875rem;
   }

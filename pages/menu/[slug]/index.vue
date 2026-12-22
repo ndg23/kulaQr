@@ -200,67 +200,18 @@
       </div>
     </transition> -->
 
-    <!-- Invalid QR Alert - Apple Style -->
-    <transition
-      enter-active-class="transition-all duration-300 ease-out"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="transition-all duration-200 ease-in"
-      leave-from-class="opacity-0"
-      leave-to-class="opacity-100"
-    >
-      <div
-        v-if="showInvalidQrAlert"
-        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
-      >
-        <div class="bg-white rounded-[34px] ring-1 ring-gray-200 max-w-sm w-full overflow-hidden">
-          <!-- Header -->
-          <div class="pt-8 pb-4 px-6 text-center">
-            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-              </svg>
-            </div>
-            <h2 class="text-xl font-bold text-gray-900 mb-2">
-              QR Code invalide
-            </h2>
-            <p class="text-gray-600 text-sm leading-relaxed">
-              Ce QR code a été modifié ou est corrompu. Veuillez scanner à nouveau le QR code original de votre table.
-            </p>
-          </div>
-
-          <!-- Actions -->
-          <div class="px-6 pb-6 space-y-3">
-           <button
-      @click="openCamera"
-      class="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full font-bold hover:bg-gray-800 transition-colors"
-    >
-      <Camera class="w-5 h-5" />
-      Ouvrir Scanner
-    </button>
-
-    <!-- Input caché -->
-    <input
-      ref="cameraInput"
-      type="file"
-      accept="image/*"
-      capture="environment"
-      class="hidden"
-    />
-
-            <button
-              @click="goHome"
-              class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-4 rounded-full transition-all duration-200 active:scale-95"
-            >
-              Retour à l'accueil
-            </button>
-          </div>
-        </div>
-      </div>
-    </transition>
+    <PageSheet :open="showInvalidQrAlert" title="QR code non reconnu" sub="Scannez à nouveau le QR code posé sur votre table." @close="goHome">
+      <input ref="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+      <template #foot>
+        <button type="button" class="sheet-btn" @click="goHome">Accueil</button>
+        <button type="button" class="sheet-btn sheet-btn-accent" @click="openCamera"><Camera class="w-5 h-5" />Scanner</button>
+      </template>
+    </PageSheet>
   </div>
 </template>
 <script setup lang="ts">
+import PageSheet from '~/components/page/Sheet.vue'
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, onMounted, computed, onUnmounted, watch } from 'vue'
 import { UtensilsCrossed, Store, Camera, X, Phone } from 'lucide-vue-next'
 import { useDebounceFn } from '@vueuse/core'
@@ -771,7 +722,7 @@ const cancelOrder = async () => {
     return
   }
   
-  if (!confirm('Voulez-vous vraiment annuler cette commande ?')) return
+  if (!(await askConfirm('Annuler votre commande ?', 'Annuler la commande'))) return
   
   try {
     const { data: cancelled, error } = await (supabase as any).rpc('client_cancel_order', {

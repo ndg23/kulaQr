@@ -1,153 +1,129 @@
 <template>
-  <div class="min-h-screen bg-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-    <div class="sm:mx-auto sm:w-full sm:max-w-md">
-      <img src="~/assets/icon/logo.png" alt="Logo" class="mx-auto h-12 w-auto" />
-      <h2 class="mt-6 text-center text-2xl font-bold text-gray-900">
-        Connexion du personnel
-      </h2>
-    </div>
+  <AuthScreen headline="À vous de servir." text="Caisse, salle et cuisine : un identifiant, un code, c'est parti." title="Connexion du personnel">
+      <form autocomplete="off" @submit.prevent="login">
+        <AuthField
+          id="staff-username"
+          ref="usernameField"
+          v-model="username"
+          label="Identifiant"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          @keydown.enter.prevent="usernameField?.control?.blur()"
+        />
 
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-      <div class="bg-white py-8 px-4 sm:rounded-[21px] sm:px-10">
-        <!-- Error message -->
-        <div 
-          v-if="error" 
-          class="mb-6 p-3 bg-red-50 border border-red-100 text-red-700 text-sm rounded-[21px]"
+        <!-- Code : 4 points, remplis au clavier de l'écran ou à celui de l'ordinateur -->
+        <div
+          class="my-[27px] flex items-center justify-center gap-[21px]"
+          :class="error && 'shake'"
+          role="status"
+          :aria-label="`Code PIN : ${pin.length} chiffre${pin.length > 1 ? 's' : ''} sur ${PIN_LENGTH}`"
         >
-          {{ error }}
+          <span
+            v-for="n in PIN_LENGTH"
+            :key="n"
+            class="w-[21px] h-[21px] rounded-full transition-colors"
+            :class="error ? 'bg-red-600' : n <= pin.length ? 'bg-kula-500' : 'bg-gray-200'"
+          />
+        </div>
+        <p class="min-h-6 -mt-2 mb-[13px] text-center font-bold" :class="error ? 'text-red-600' : 'text-gray-500'" :role="error ? 'alert' : undefined">
+          {{ error || (username.trim() ? 'Entrez votre code' : 'Entrez votre identifiant, puis votre code') }}
+        </p>
+
+        <div class="grid grid-cols-3 gap-[13px] justify-items-center" aria-label="Clavier du code">
+          <template v-for="key in KEYS" :key="key">
+            <span v-if="key === ''" />
+            <button
+              v-else
+              type="button"
+              class="w-[76px] h-[76px] rounded-full bg-gray-100 hover:bg-gray-200 active:bg-kula-500 text-[28px] font-black text-gray-900 flex items-center justify-center select-none touch-manipulation transition-colors disabled:opacity-40"
+              :disabled="loading"
+              :aria-label="key === 'back' ? 'Effacer' : key"
+              @click="press(key)"
+            >
+              <Delete v-if="key === 'back'" class="w-7 h-7" />
+              <template v-else>{{ key }}</template>
+            </button>
+          </template>
         </div>
 
-        <form @submit.prevent="login" class="space-y-6" autocomplete="off">
-          <!-- Username Input -->
-          <div>
-            <FloatLabelInput
-              id="username"
-              v-model="username"
-              type="text"
-              
-              required
-              label="Identifiant"
-           
-            />
-          </div>
+        <AuthSubmit class="mt-[27px]" label="Se connecter" loading-label="Connexion..." :loading="loading" :disabled="!ready" />
 
-          <!-- PIN Input -->
-          <div>
-                          <label for="pin" class=" my-2 text-md text-gray-500 block">Entrez votre code</label>
-
-            <div class="flex justify-between space-x-2">
-              <input
-                v-for="(digit, index) in pinDigits"
-                :key="index"
-                :ref="el => { if (el) pinInputs[index] = el }"
-                v-model="pinDigits[index]"
-                type="password"
-                inputmode="numeric"
-                maxlength="1"
-                class="block w-1/4 h-12 text-center text-xl font-bold border border-gray-300 rounded-full focus:outline-none focus:ring-0 focus:ring-- focus:border-red-500"
-                @input="onPinDigitInput(index)"
-                @keydown="onPinDigitKeydown($event, index)"
-                @focus="$event.target.select()"
-              />
-            </div>
-            <!-- <p class="mt-2 text-xs text-gray-500 text-center">Entrez votre code PIN à 4 chiffres</p> -->
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              :disabled="loading || !isPinComplete || !username"
-              class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full text-base font-bold text-white bg-black hover:bg-gray-800 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span v-if="loading" class="inline-block h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
-              <span>Se connecter</span>
-            </button>
-          </div>
-          
-          <div class="text-center mt-4 border p-3 rounded-[21px] bg-gray-50 flex items-center justify-center">
-<ArrowLeft class="w-4 h-4 inline-block mr-2" />
-            <NuxtLink to="/auth/login" class="text-sm text-blue-500 hover:text-blue-900">
-              Retourner à la connexion standard
-            </NuxtLink>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
+        <NuxtLink to="/auth/login" class="mt-[13px] h-[55px] flex items-center justify-center rounded-full font-bold text-gray-900 hover:bg-gray-100">
+          Je suis le gérant
+        </NuxtLink>
+      </form>
+  </AuthScreen>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { Delete } from 'lucide-vue-next'
+import AuthScreen from '~/components/auth/Screen.vue'
+import AuthField from '~/components/auth/Field.vue'
+import AuthSubmit from '~/components/auth/Submit.vue'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
-import { useRouter } from 'vue-router'
-import FormInput from '~/components/ui/FormInput.vue'
-import { Eye, EyeOff, Loader2, CheckCircle, ArrowLeft } from 'lucide-vue-next'
+
+definePageMeta({ layout: false })
+
+const PIN_LENGTH = 4
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'back']
+// Dernier identifiant utilisé sur cet appareil : au prochain service, seul le code est à taper
+const LAST_USERNAME = 'staff_last_username'
+
 const { client: supabase } = useSupabaseWrapper()
 const { showToast } = useCustomToast()
-const router = useRouter()
 
-// State
-const pinDigits = ref(['', '', '', ''])
-const pinInputs = ref([])
+const username = ref('')
+const pin = ref('')
 const loading = ref(false)
 const error = ref('')
-const username = ref('')
+const usernameField = ref(null)
 
-// Computed
-const isPinComplete = computed(() => {
-  return pinDigits.value.every(digit => digit !== '')
-})
+const ready = computed(() => !!username.value.trim() && pin.value.length === PIN_LENGTH)
 
-const pin = computed(() => {
-  return pinDigits.value.join('')
-})
-
-// Methods
-const onPinDigitInput = (index) => {
-  // Force numeric input
-  pinDigits.value[index] = pinDigits.value[index].replace(/[^0-9]/g, '')
-  
-  // Move to next input
-  if (pinDigits.value[index] && index < 3) {
-    pinInputs.value[index + 1].focus()
-  } else if (index === 3 && isPinComplete.value && username.value) {
-    // If last digit is entered and form is complete, submit
-    login()
+const press = (key) => {
+  if (loading.value) return
+  error.value = ''
+  if (key === 'back') {
+    pin.value = pin.value.slice(0, -1)
+    return
   }
+  if (pin.value.length >= PIN_LENGTH) return
+  pin.value += key
+  if (pin.value.length < PIN_LENGTH) return
+  // Code complet : on se connecte sans autre geste
+  if (username.value.trim()) login()
+  else usernameField.value?.control?.focus()
 }
 
-const onPinDigitKeydown = (event, index) => {
-  // Handle backspace
-  if (event.key === 'Backspace' && !pinDigits.value[index] && index > 0) {
-    pinDigits.value[index - 1] = ''
-    pinInputs.value[index - 1].focus()
-  }
-  
-  // Handle left/right arrows
-  if (event.key === 'ArrowLeft' && index > 0) {
-    pinInputs.value[index - 1].focus()
-  }
-  
-  if (event.key === 'ArrowRight' && index < 3) {
-    pinInputs.value[index + 1].focus()
-  }
+const onKeydown = (event) => {
+  if (event.target === usernameField.value?.control || event.ctrlKey || event.metaKey || event.altKey) return
+  if (/^[0-9]$/.test(event.key)) press(event.key)
+  else if (event.key === 'Backspace') press('back')
+  else return
+  event.preventDefault()
 }
 
-// Login with username and PIN
+const reject = (message) => {
+  error.value = message
+  pin.value = ''
+}
+
 const login = async () => {
-  if (!isPinComplete.value || !username.value) return
-  
+  if (!ready.value || loading.value) return
   loading.value = true
   error.value = ''
-  
+  const name = username.value.trim()
+
   try {
     // Vérification côté base (bdd/staff_pin_access.sql) ; sans cette fonction, ancien accès direct à la table staff
     let staffRow = null
     let token = null
 
     const { data: rpcData, error: rpcErr } = await supabase.rpc('staff_pin_login', {
-      p_username: username.value,
+      p_username: name,
       p_pin: pin.value
     })
 
@@ -156,7 +132,7 @@ const login = async () => {
         .from('staff')
         .select('*')
         .eq('pin', pin.value)
-        .eq('username', username.value)
+        .eq('username', name)
         .eq('is_active', true)
         .maybeSingle()
       if (legacyErr) throw legacyErr
@@ -174,7 +150,7 @@ const login = async () => {
     }
 
     if (!staffRow) {
-      error.value = 'Identifiant ou code PIN incorrect'
+      reject('Identifiant ou code incorrect')
       return
     }
 
@@ -186,40 +162,36 @@ const login = async () => {
       establishment_id: staffRow.establishment_id,
       auth_type: 'pin'
     }))
+    localStorage.setItem(LAST_USERNAME, staffRow.username)
 
-    const data = { username: staffRow.username }
-
-    // Tout le personnel arrive sur la page où l'on prend et suit les commandes
-    // (les pages /staff/kitchen et /manager/:id/dashboard n'existent pas ; le back-office manager exige un compte)
-    const redirectPath = '/staff'
-
-    showToast.success('Connexion réussie', `Bienvenue, ${data.username}`)
-    router.push(redirectPath)
-    
+    showToast.success(`Bienvenue, ${staffRow.username}`)
+    await navigateTo('/staff')
   } catch (err) {
-    console.error('Error logging in:', err)
-    error.value = 'Une erreur est survenue lors de la connexion'
+    console.error('Connexion du personnel :', err)
+    reject('Connexion impossible. Réessayez.')
   } finally {
     loading.value = false
   }
 }
 
-// Focus username input on mount
 onMounted(() => {
-  setTimeout(() => {
-    const usernameInput = document.getElementById('username')
-    if (usernameInput) {
-      usernameInput.focus()
-    }
-  }, 100)
+  window.addEventListener('keydown', onKeydown)
+  username.value = localStorage.getItem(LAST_USERNAME) || ''
+  if (!username.value) usernameField.value?.control?.focus()
 })
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <style scoped>
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.shake {
+  animation: shake 0.35s ease-in-out;
 }
-.animate-spin {
-  animation: spin 1s linear infinite;
+@keyframes shake {
+  25% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  75% { transform: translateX(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake { animation: none; }
 }
 </style>
