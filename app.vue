@@ -1,12 +1,13 @@
 <template>
-  <div class="min-h-screen bg-gray-50 font-sans antialiased overflow-hidden">
+  <div class="min-h-screen bg-gray-50 font-sans antialiased overflow-x-clip">
     <NuxtLayout>
       <NuxtPage />
       <CustomToast />
+      <ConfirmSheet />
 
       <!-- Scroll to Top Button -->
       <button
-        v-if="showScrollTop"
+        v-if="showScrollTop && !isWorkspace"
         @click="scrollToTop"
         class="fixed bottom-6 right-6 z-50 w-12 h-12 bg-white border border-gray-200 rounded-full shadow-lg hover:shadow-xl text-gray-700 hover:text-gray-900 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-200 focus:ring-offset-2 flex items-center justify-center group"
         aria-label="Remonter en haut de la page"
@@ -30,10 +31,16 @@
 </template>
 
 <script setup lang="ts">
+import ConfirmSheet from '~/components/ConfirmSheet.vue'
+
 // Configuration globale de l'application
 
 // Scroll to top functionality
 const showScrollTop = ref(false)
+
+// Espaces gérant et personnel : ce bouton couvrirait le menu et la barre de commande sur téléphone
+const route = useRoute()
+const isWorkspace = computed(() => /^\/(manager|staff)(\/|$)/.test(route.path))
 
 // Show/hide scroll to top button based on scroll position
 const handleScroll = () => {

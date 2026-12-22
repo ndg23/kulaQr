@@ -85,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, onMounted } from 'vue'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
@@ -136,7 +137,7 @@ const toggleAdminStatus = async (admin: any) => {
 }
 
 const deleteAdmin = async (admin: any) => {
-  if (!confirm(`Êtes-vous sûr de vouloir supprimer ${admin.full_name} ?`)) {
+  if (!(await askConfirm(`Supprimer ${admin.full_name} ?`, 'Supprimer'))) {
     return
   }
 
@@ -164,7 +165,5 @@ onMounted(() => {
   loadAdmins()
 })
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script>

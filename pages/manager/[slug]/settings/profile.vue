@@ -44,13 +44,15 @@
         <div class="space-y-4">
           <h3 class="text-lg font-bold text-gray-900">Informations personnelles</h3>
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-fullName"
             v-model="form.fullName"
             label="Nom complet"
             :error="errors.fullName"
           />
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-email"
             v-model="form.email"
             type="email"
             label="Email"
@@ -58,7 +60,8 @@
             :error="errors.email"
           />
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-phone"
             v-model="form.phone"
             type="tel"
             label="Téléphone"
@@ -70,14 +73,16 @@
         <div class="space-y-4">
           <h3 class="text-lg font-bold text-gray-900">Sécurité</h3>
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-currentPassword"
             v-model="form.currentPassword"
             type="password"
             label="Mot de passe actuel"
             :error="errors.currentPassword"
           />
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-newPassword"
             v-model="form.newPassword"
             type="password"
             label="Nouveau mot de passe"
@@ -96,7 +101,7 @@
           </button>
           <button
             type="submit"
-            class="h-12 px-6 bg-gray-900 text-white rounded-full font-bold hover:bg-gray-800 transition-colors disabled:opacity-50"
+            class="h-12 px-6 bg-kula-500 text-black rounded-full font-bold hover:brightness-95 transition-colors disabled:opacity-50"
             :disabled="loading"
           >
             <span v-if="loading" class="flex items-center">
@@ -116,7 +121,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { UserCircle, Camera, Loader2 } from 'lucide-vue-next'
-import FormInput from '~/components/ui/FormInput.vue'
+import FloatLabelInput from '~/components/FloatLabelInput.vue'
 import { useCustomToast } from '~/composables/useToast'
 
 const { showToast } = useCustomToast()

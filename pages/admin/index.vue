@@ -429,13 +429,6 @@ import { cycleTone } from '~/utils/palette'
     return dateString
   }
   
-  // Load initial data
-  onBeforeMount(() => {
-    // console.log('onBeforeMount')
-    loadStats()
-    loadRecentActivity()
-    loadRecentEstablishments()
-  })
   onMounted(() => {
     // console.log('onMounted')
     loadStats()

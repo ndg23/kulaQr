@@ -71,12 +71,13 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, computed, onMounted } from 'vue'
 import { Users, X } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 
-definePageMeta({ layout: 'admin' })
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
 const route = useRoute()
 const { client: supabase } = useSupabaseWrapper()
@@ -164,7 +165,7 @@ const handleSubmit = async () => {
 
 // Le membre est désactivé et non supprimé : son historique de commandes est conservé
 const removeStaff = async (member: any) => {
-  if (!confirm(`Retirer ${member.full_name || member.username} du personnel ?`)) return
+  if (!(await askConfirm(`Retirer ${member.full_name || member.username} du personnel ?`, 'Retirer'))) return
   removingId.value = member.id
   try {
     const { error: updateError } = await supabase.from('staff').update({ is_active: false }).eq('id', member.id)

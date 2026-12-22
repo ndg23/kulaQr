@@ -22,17 +22,7 @@
           </div>
 
           <!-- Description -->
-          <div class="relative group">
-            <textarea
-              v-model="form.description"
-              rows="3"
-              class="peer w-full px-5 pt-6 rounded-[21px] bg-gray-50 border-2 border-gray-100 focus:border-gray-900 focus:ring-0 transition-colors"
-              placeholder=" "
-            />
-            <label class="absolute left-5 top-4 text-gray-400 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:top-4 peer-focus:text-sm peer-focus:top-2 peer-focus:text-gray-900">
-              Description
-            </label>
-          </div>
+          <FloatLabelTextarea id="establishment-description" v-model="form.description" label="Description" />
 
           <!-- Logo Upload -->
           <div class="space-y-2">
@@ -125,7 +115,7 @@
       <div class="flex justify-end">
         <button
           type="submit"
-          class="inline-flex items-center h-12 px-8 rounded-full bg-gray-900 text-white font-bold hover:bg-gray-800 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          class="inline-flex items-center h-12 px-8 rounded-full bg-kula-500 text-black font-bold hover:brightness-95 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           :disabled="loading"
         >
           <span v-if="loading" class="flex items-center">
@@ -146,6 +136,7 @@ import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { useSound } from '~/composables/useSound'
 import FloatLabelInput from '~/components/FloatLabelInput.vue'
+import FloatLabelTextarea from '~/components/FloatLabelTextarea.vue'
 definePageMeta({
   layout: 'manager'
 })
@@ -268,21 +259,3 @@ const saveSettings = async () => {
 
 onMounted(loadEstablishment)
 </script>
-
-<style scoped>
-.peer:placeholder-shown ~ label {
-  cursor: text;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.peer:focus ~ label {
-  top: 0.5rem;
-  transform: translateY(0);
-  font-size: 0.875rem;
-}
-
-.peer:-webkit-autofill {
-  -webkit-background-clip: text;
-}
-</style> 

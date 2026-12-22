@@ -84,7 +84,7 @@
               <label class="block text-sm font-bold text-gray-700 mb-2">Rôle</label>
               <select 
                 v-model="user.role"
-                class="w-full h-12 px-4 text-base border border-gray-200 rounded-full focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 transition-all"
+                class="w-full h-12 px-4 text-base border border-gray-200 rounded-full  transition-all"
               >
                 <option value="user">Utilisateur</option>
                 <option value="manager">Manager</option>
@@ -160,7 +160,7 @@
             <button 
               @click="saveChanges"
               :disabled="loading"
-              class="w-full px-4 py-3 bg-blue-600 text-white rounded-full font-extrabold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              class="w-full px-4 py-3 bg-kula-500 text-black rounded-full font-extrabold hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
               <Save v-else class="w-4 h-4" />
@@ -202,6 +202,7 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, onMounted } from 'vue'
 import { 
   ArrowLeft, User, Loader2, Save, Trash2, Shield, 
@@ -364,7 +365,7 @@ const toggleStatus = async () => {
 
 // Reset password
 const resetPassword = async () => {
-  if (!confirm('Envoyer un email de réinitialisation de mot de passe à cet utilisateur ?')) return
+  if (!(await askConfirm('Réinitialiser son mot de passe ?', 'Envoyer', 'Il recevra un lien par email.'))) return
   
   try {
     loading.value = true
@@ -386,7 +387,7 @@ const resetPassword = async () => {
 
 // Delete user
 const deleteUser = async () => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.')) return
+  if (!(await askConfirm('Supprimer cet utilisateur ?', 'Supprimer', 'Cette action est définitive.'))) return
   
   try {
     loading.value = true
@@ -411,7 +412,5 @@ const deleteUser = async () => {
 // Load data on mount
 onMounted(loadUser)
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script> 

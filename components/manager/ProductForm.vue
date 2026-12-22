@@ -2,7 +2,7 @@
   <PageForm
     :title="product ? 'Modifier le produit' : 'Nouveau produit'"
     :subtitle="product?.name"
-    :back-to="`/manager/${slug}/menu`"
+    :back-to="`${base}/menu`"
     back-label="Retour au menu"
     :submit-label="product ? 'Mettre à jour' : 'Créer le produit'"
     :loading="loading"
@@ -14,7 +14,7 @@
       <AlertTriangle class="w-5 h-5 flex-shrink-0 mt-0.5 text-[#6B5B00]" />
       <div class="text-sm text-gray-700">
         Créez d'abord une catégorie pour pouvoir ajouter un produit.
-        <NuxtLink :to="`/manager/${slug}/categories/new`" class="font-bold underline">Nouvelle catégorie</NuxtLink>
+        <NuxtLink :to="`${base}/categories/new`" class="font-bold underline">Nouvelle catégorie</NuxtLink>
       </div>
     </div>
 
@@ -30,16 +30,7 @@
       </FloatLabelSelect>
     </div>
 
-    <div>
-      <label for="description" class="block text-sm font-extrabold text-gray-900 px-1 mb-2">Description</label>
-      <textarea
-        id="description"
-        v-model="form.description"
-        rows="3"
-        placeholder="Ingrédients, taille, particularités..."
-        class="w-full px-5 py-4 border border-gray-200 rounded-[21px] focus:outline-none focus:border-gray-900 resize-none"
-      />
-    </div>
+    <FloatLabelTextarea id="description" v-model="form.description" label="Description (ingrédients, taille...)" />
 
     <div class="flex gap-2" role="radiogroup" aria-label="Disponibilité">
       <button
@@ -59,13 +50,17 @@
 </template>
 
 <script setup lang="ts">
+import FloatLabelTextarea from '~/components/FloatLabelTextarea.vue'
 import { ref, onMounted } from 'vue'
 import { AlertTriangle } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 
 const props = defineProps<{
+  /** Identifiant de l'établissement */
   slug: string
+  /** Début des liens : /manager/<id> ou /admin/establishments/<id> */
+  base: string
   product?: any
 }>()
 
@@ -144,7 +139,7 @@ const handleSubmit = async () => {
       }
     }
     showToast.success(props.product?.id ? 'Modifications enregistrées' : 'Nouveau produit ajouté')
-    await navigateTo(`/manager/${props.slug}/menu`)
+    await navigateTo(`${props.base}/menu`)
   } catch (err: any) {
     error.value = err?.message || 'Impossible de sauvegarder le produit'
     showToast.error(error.value)

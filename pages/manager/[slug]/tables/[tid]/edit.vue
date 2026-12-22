@@ -1,12 +1,12 @@
 <template>
   <PageForm
     v-if="!record"
-    title="Modifier l'emplacement"
+    title="Modifier la table"
     :back-to="`/manager/${slug}/tables`"
-    back-label="Retour aux emplacements"
+    back-label="Retour aux tables"
     :loading-data="loading"
     :not-found="!loading"
-    not-found-text="Emplacement introuvable"
+    not-found-text="Table introuvable"
     hide-actions
   />
   <ManagerTableForm v-else :slug="slug" :table="record" />

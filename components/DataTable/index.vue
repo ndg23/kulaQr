@@ -548,7 +548,7 @@ const handleAdd = () => {
 
 const getButtonClass = (variant?: 'primary' | 'secondary' | 'danger' | 'success') => {
   const classes = {
-    primary: 'bg-blue-500 text-white hover:bg-blue-600',
+    primary: 'bg-kula-500 text-black hover:brightness-95',
     secondary: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
     danger: 'bg-red-500 text-white hover:bg-red-600',
     success: 'bg-green-500 text-white hover:bg-green-600'

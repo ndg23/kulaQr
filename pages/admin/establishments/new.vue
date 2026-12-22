@@ -57,7 +57,7 @@ import { ref, onMounted } from 'vue'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 
-definePageMeta({ layout: 'admin' })
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
 const { client: supabase } = useSupabaseWrapper()
 const { showToast } = useCustomToast()

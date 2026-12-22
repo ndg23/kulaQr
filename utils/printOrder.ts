@@ -1,5 +1,5 @@
 import { formatDate, formatPrice } from '~/utils/format'
-import { orderItemName, orderRef, orderStatus, orderTable } from '~/utils/orders'
+import { orderItemName, orderRef, orderStatus, orderTitle } from '~/utils/orders'
 
 const escapeHtml = (text: unknown) =>
   String(text ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
@@ -24,7 +24,7 @@ export const printOrder = (order: any): boolean => {
       .row { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid #ddd; }
       .total { margin-top: 20px; font-size: 20px; font-weight: bold; text-align: right; }
     </style>
-    <h1>Table ${escapeHtml(orderTable(order))}</h1>
+    <h1>${escapeHtml(orderTitle(order))}</h1>
     <p>Commande ${escapeHtml(orderRef(order.id))} · ${formatDate(order.created_at)} · ${escapeHtml(orderStatus(order.status).label)}</p>
     ${items}
     <div class="total">${formatPrice(order.total_amount)}</div>

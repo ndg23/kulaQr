@@ -1,16 +1,16 @@
 <template>
   <PageForm
-    :title="table ? 'Modifier l\'emplacement' : 'Nouvel emplacement'"
-    :subtitle="table ? `Table ${table.table_number}` : 'Un QR code sera généré automatiquement'"
+    :title="table ? 'Modifier la table' : 'Nouvelle table'"
+    :subtitle="table ? `Table ${table.table_number}` : 'Son QR code est créé automatiquement'"
     :back-to="`/manager/${slug}/tables`"
-    back-label="Retour aux emplacements"
-    :submit-label="table ? 'Mettre à jour' : 'Ajouter l\'emplacement'"
+    back-label="Retour aux tables"
+    :submit-label="table ? 'Mettre à jour' : 'Créer la table'"
     :loading="loading"
     :error="error"
     @submit="handleSubmit"
   >
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <FloatLabelInput id="table-number" v-model="form.number" type="number" label="Numéro de l'emplacement" :error="errors.number" :show-char-count="false" pill required />
+      <FloatLabelInput id="table-number" v-model="form.number" type="number" label="Numéro de la table" :error="errors.number" :show-char-count="false" pill required />
       <FloatLabelSelect id="table-type" v-model="form.type" label="Type" pill required>
         <option value="SIMPLE">Simple</option>
         <option value="STANDARD">Standard</option>
@@ -30,24 +30,16 @@
 
     <FloatLabelInput id="table-capacity" v-model="form.capacity" type="number" label="Capacité (places)" :show-char-count="false" pill />
 
-    <div>
-      <label for="table-location" class="block text-sm font-extrabold text-gray-900 px-1 mb-2">Localisation détaillée</label>
-      <textarea
-        id="table-location"
-        v-model="form.location_description"
-        rows="3"
-        placeholder="Ex : près de la fenêtre, à côté du bar, vue sur le jardin..."
-        class="w-full px-5 py-4 border border-gray-200 rounded-[21px] focus:outline-none focus:border-gray-900 resize-none"
-      />
-    </div>
+    <FloatLabelTextarea id="table-location" v-model="form.location_description" label="Emplacement (bar, terrasse...)" />
   </PageForm>
 </template>
 
 <script setup lang="ts">
+import FloatLabelTextarea from '~/components/FloatLabelTextarea.vue'
 import { ref } from 'vue'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
-import { encodeTableHashids } from '~/utils/secure-encoding'
+import { tableMenuUrl } from '~/utils/tableQr'
 
 const props = defineProps<{
   slug: string
@@ -76,7 +68,7 @@ const handleSubmit = async () => {
   errors.value = { number: '' }
   const number = parseInt(form.value.number, 10)
   if (!(number > 0)) {
-    errors.value.number = "Le numéro de l'emplacement doit être supérieur à 0"
+    errors.value.number = "Le numéro de la table doit être supérieur à 0"
     return
   }
   loading.value = true
@@ -88,31 +80,32 @@ const handleSubmit = async () => {
       section_name: form.value.section_name,
       floor_level: form.value.floor_level || null,
       capacity: form.value.capacity ? Number(form.value.capacity) : null,
-      location_description: form.value.location_description.trim() || null
+      location_description: form.value.location_description.trim() || null,
+      // Le QR code suit toujours le numéro de la table
+      qr_code_url: tableMenuUrl(props.slug, number),
+      qr_code_generated: true
     }
 
     if (props.table?.id) {
       const { error: updateError } = await supabase.from('tables').update(payload).eq('id', props.table.id)
-      if (updateError) throw updateError
-      showToast.success('Emplacement modifié avec succès')
+      if (updateError) throw new Error(updateError.code === '23505' ? 'Ce numéro est déjà utilisé' : updateError.message)
+      showToast.success(`Table ${number} modifiée`)
     } else {
-      // QR code généré dès la création : le numéro est encodé pour ne pas apparaître en clair dans l'URL
-      const qrUrl = `${window.location.origin}/qr/${props.slug}?q=${encodeTableHashids(number, props.slug)}`
-      const { error: insertError } = await supabase.from('tables').insert({
-        ...payload,
-        establishment_id: props.slug,
-        qr_code_url: qrUrl,
-        qr_code_generated: true
-      })
+      const { data: created, error: insertError } = await supabase
+        .from('tables')
+        .insert({ ...payload, establishment_id: props.slug })
+        .select('id')
+        .single()
       if (insertError) {
         // tables(establishment_id, table_number) est unique
         throw new Error(insertError.code === '23505' ? 'Ce numéro est déjà utilisé' : insertError.message)
       }
-      showToast.success('Emplacement créé avec succès')
+      showToast.success(`Table ${number} créée`, 'Son QR code est prêt à imprimer')
+      return await navigateTo(`/manager/${props.slug}/tables/${created.id}/qr`)
     }
     await navigateTo(`/manager/${props.slug}/tables`)
   } catch (err: any) {
-    error.value = err?.message || "Impossible de sauvegarder l'emplacement"
+    error.value = err?.message || "Impossible d'enregistrer la table"
     showToast.error(error.value)
   } finally {
     loading.value = false

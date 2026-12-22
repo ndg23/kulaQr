@@ -7,4 +7,7 @@ const STAFF_ROLES: Record<string, string> = {
   admin: 'Administrateur'
 }
 
+/** La cuisine prépare ; les autres rôles prennent aussi les commandes */
+export const canTakeOrders = (role: string) => !!role && role !== 'kitchen'
+
 export const staffRoleName = (role: string) => STAFF_ROLES[role] || role

@@ -1,8 +1,10 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   devtools: { enabled: true },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/forms.css'],
   ssr: false, // Mode SPA - tout rendu côté client
+  // Après une mise en ligne, un onglet resté ouvert recharge la page au lieu de rester vide
+  experimental: { emitRouteChunkError: 'automatic-immediate' },
   modules: [
     '@nuxt/ui',
     '@nuxtjs/tailwindcss',
@@ -31,8 +33,7 @@ export default defineNuxtConfig({
         { rel: 'canonical', href: 'https://kula-qr.vercel.app' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
       ]
-    },
-    pageTransition: { name: 'page', mode: 'out-in' }
+    }
   },
 
   // Configuration SEO
@@ -119,9 +120,17 @@ colorMode: {
   },
   vite: {
     optimizeDeps: {
+      // Préparées au démarrage : découvertes en route, elles vident la page pendant le développement
       include: [
         '@heroicons/vue/24/outline',
-        '@headlessui/vue'
+        '@headlessui/vue',
+        'file-saver',
+        'hashids',
+        'html2canvas',
+        'lucide-vue-next',
+        'qrcode',
+        'qrcode-vue3',
+        'xlsx'
       ]
     }
   },

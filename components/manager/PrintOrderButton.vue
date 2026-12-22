@@ -3,7 +3,7 @@
     type="button"
     aria-label="Imprimer la commande"
     title="Imprimer"
-    class="w-11 h-11 flex-shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700"
+    class="w-11 h-11 flex-shrink-0 rounded-full bg-white hover:bg-gray-200 flex items-center justify-center text-gray-700"
     @click="print"
   >
     <Printer class="w-5 h-5" />

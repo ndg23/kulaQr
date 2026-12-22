@@ -1,126 +1,47 @@
 <template>
-  <div class="min-h-screen bg-white flex items-start sm:items-center justify-center p-4 sm:p-6 overflow-y-auto">
-    <div class="w-full max-w-[400px] py-4 sm:py-0">
-      <div class="space-y-6 sm:space-y-8">
-        <h1 class="text-[27px] sm:text-[31px] font-black tracking-tight text-gray-900 leading-tight">
-          Créer votre compte
-        </h1>
+  <AuthScreen headline="Votre menu, en un scan." text="7 jours d'essai. Votre carte en ligne, vos commandes en direct." title="Créer votre compte">
+    <AuthNotice v-if="error" error>{{ error }}</AuthNotice>
 
-        <form @submit.prevent="handleRegister" class="space-y-4 sm:space-y-5">
-            <FloatLabelInput id="restaurantName" v-model="form.restaurantName" label="Nom de l'établissement"
-              :error="errors.restaurantName" :show-char-count="false" pill required />
+    <AuthGoogleButton v-if="!fromGoogle" @error="error = $event" />
 
-            <FloatLabelSelect id="type" v-model="form.type" label="Type d'établissement" :error="errors.type" pill
-              required>
-              <option value="" disabled>Sélectionnez un type</option>
-              <option v-for="type in establishmentTypes" :key="type.id" :value="type.id">
-                {{ type.name }}
-              </option>
-            </FloatLabelSelect>
-
-            <FloatLabelInput id="fullName" v-model="form.fullName" label="Nom complet" autocomplete="name"
-              :error="errors.fullName" :show-char-count="false" pill required />
-
-            <!-- Phone Number -->
-            <div class="flex gap-2">
-              <select v-model="form.countryCode" aria-label="Indicatif"
-                class="w-28 h-16 px-4 bg-white border border-gray-200 rounded-full text-base focus:outline-none focus:border-gray-900 focus:ring-0 transition-colors">
-                <option value="+221">🇸🇳 +221</option>
-                <option value="+242">🇨🇬 +242</option>
-                <option value="+241">🇬🇦 +241</option>
-                <option value="+243">🇨🇩 +243</option>
-                <option value="+225">🇨🇮 +225</option>
-                <option value="+229">🇧🇯 +229</option>
-              </select>
-              <div class="flex-1 min-w-0">
-                <FloatLabelInput id="phone" v-model="form.phone" type="tel" label="Téléphone" autocomplete="tel-national"
-                  :error="errors.phone" :show-char-count="false" pill required />
-              </div>
-            </div>
-
-            <template v-if="!fromGoogle">
-            <FloatLabelInput id="email" v-model="form.email" type="email" label="Email" autocomplete="email"
-              :error="errors.email" :show-char-count="false" pill required />
-
-            <FloatLabelInput id="password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
-              label="Mot de passe" autocomplete="new-password" minlength="6" :error="errors.password"
-              :show-char-count="false" pill required>
-              <template #trailing>
-                <button type="button" :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-                  class="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-                  @click="showPassword = !showPassword">
-                  <Eye v-if="showPassword" class="w-5 h-5" />
-                  <EyeOff v-else class="w-5 h-5" />
-                </button>
-              </template>
-            </FloatLabelInput>
-
-            </template>
-
-            <button type="submit"
-              class="w-full h-14 bg-gray-900 text-white rounded-full text-[17px] font-bold hover:bg-gray-800 active:scale-[0.97] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
-              :disabled="loading">
-              <Loader2 v-if="loading" class="w-5 h-5 animate-spin" />
-              <span>{{ loading ? 'Création...' : 'Créer mon compte' }}</span>
-            </button>
-          </form>
-
-          <!-- Divider -->
-          <div v-if="!fromGoogle" class="relative my-1">
-            <div class="absolute inset-0 flex items-center">
-              <div class="w-full border-t border-gray-200"></div>
-            </div>
-            <div class="relative flex justify-center">
-              <span class="px-2 bg-white text-[14px] sm:text-[15px] text-gray-500">ou</span>
-            </div>
-          </div>
-
-          <!-- Google Sign Up -->
-          <button v-if="!fromGoogle" @click="signInWithGoogle" type="button"
-            class="w-full h-14 bg-white border border-gray-200 rounded-full text-[15px] font-bold flex items-center justify-center hover:bg-gray-50 active:scale-[0.97] transition-all duration-200">
-            <svg class="w-[18px] h-[18px] mr-2" viewBox="0 0 24 24">
-              <path fill="#4285F4"
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853"
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05"
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
-              <path fill="#EA4335"
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-            </svg>
-            <span class="text-gray-900">
-              Continuer avec Google
-            </span>
-          </button>
-
-          <p class="pt-4 sm:pt-5 border-t border-gray-200 text-[14px] sm:text-[15px] text-gray-600">
-            Vous avez déjà un compte ?
-            <NuxtLink to="/auth/login" class="text-gray-900 underline font-bold ml-1">Se connecter</NuxtLink>
-          </p>
+    <form class="space-y-[13px]" novalidate @submit.prevent="handleRegister">
+      <AuthField id="restaurantName" v-model="form.restaurantName" label="Nom de l'établissement" autocomplete="organization" :error="errors.restaurantName" required />
+      <AuthField id="type" v-model="form.type" label="Type d'établissement" :options="typeOptions" :error="errors.type" required />
+      <AuthField id="fullName" v-model="form.fullName" label="Votre nom complet" autocomplete="name" :error="errors.fullName" required />
+      <div class="flex gap-2">
+        <AuthField id="countryCode" v-model="form.countryCode" label="Pays" :options="countryOptions" class="w-[9.5rem] flex-shrink-0" />
+        <AuthField id="phone" v-model="form.phone" type="tel" label="Téléphone" autocomplete="tel-national" :error="errors.phone" class="flex-1 min-w-0" required />
       </div>
+      <template v-if="!fromGoogle">
+        <AuthField id="email" v-model="form.email" type="email" label="Adresse email" autocomplete="email" :error="errors.email" required />
+        <AuthField id="password" v-model="form.password" type="password" label="Mot de passe (6 caractères minimum)" autocomplete="new-password" :error="errors.password" required />
+      </template>
+      <AuthSubmit label="Créer mon compte" loading-label="Création..." :loading="loading" />
+    </form>
 
-      <!-- Footer -->
-      <div class="mt-6 sm:mt-8 text-center">
-        <p class="text-[11px] sm:text-xs text-gray-500 leading-relaxed">
-          En continuant, vous acceptez nos
-          <NuxtLink to="/legal/terms" class="text-gray-600 hover:underline">Conditions
-          </NuxtLink>
-          et notre
-          <NuxtLink to="/legal/privacy" class="text-gray-600 hover:underline">Politique de confidentialité</NuxtLink>
-        </p>
-      </div>
-    </div>
-
-  </div>
+    <p class="mt-[21px] text-center text-gray-600">
+      Déjà un compte ?
+      <NuxtLink to="/auth/login" class="font-black text-gray-900 underline">Se connecter</NuxtLink>
+    </p>
+    <p class="mt-[21px] text-center text-xs text-gray-500">
+      En continuant, vous acceptez nos
+      <NuxtLink to="/legal/terms" class="underline">conditions</NuxtLink>
+      et notre
+      <NuxtLink to="/legal/privacy" class="underline">politique de confidentialité</NuxtLink>.
+    </p>
+  </AuthScreen>
 </template>
+
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { Eye, EyeOff, Loader2 } from 'lucide-vue-next'
-import { useRouter } from 'vue-router'
+import AuthScreen from '~/components/auth/Screen.vue'
+import AuthField from '~/components/auth/Field.vue'
+import AuthSubmit from '~/components/auth/Submit.vue'
+import AuthNotice from '~/components/auth/Notice.vue'
+import AuthGoogleButton from '~/components/auth/GoogleButton.vue'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 
-const showPassword = ref(false)
 const loading = ref(false)
 const error = ref('')
 
@@ -148,7 +69,6 @@ const errors = reactive({
 })
 
 const { client: supabase } = useSupabaseWrapper()
-const router = useRouter()
 const { showToast } = useCustomToast()
 
 const { data: establishmentTypes } = await supabase
@@ -156,6 +76,19 @@ const { data: establishmentTypes } = await supabase
   .select('*')
   .eq('is_active', true)
   .order('name')
+
+const typeOptions = [
+  { value: null, label: 'Choisir', disabled: true },
+  ...(establishmentTypes || []).map((type: any) => ({ value: type.id, label: type.name }))
+]
+const countryOptions = [
+  { value: '+221', label: 'SN +221' },
+  { value: '+242', label: 'CG +242' },
+  { value: '+241', label: 'GA +241' },
+  { value: '+243', label: 'CD +243' },
+  { value: '+225', label: 'CI +225' },
+  { value: '+229', label: 'BJ +229' }
+]
 
 const route = useRoute()
 
@@ -384,87 +317,8 @@ const handleRegister = async () => {
   }
 }
 
-const signInWithGoogle = async () => {
-  try {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`
-      }
-    })
-    if (error) throw error
-  } catch (error) {
-    errors.email = 'Erreur de connexion avec Google'
-  }
-}
-
 definePageMeta({
-  layout: 'auth'
+  layout: false
 })
 
 </script>
-
-<style scoped>
-/* Uber-inspired impactful styles */
-select option {
-  color: #111827;
-}
-
-/* Remove spinner from number inputs */
-input[type="tel"]::-webkit-inner-spin-button,
-input[type="tel"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input[type="tel"] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-/* Smooth transitions */
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Custom fade-in animation */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out;
-}
-
-/* Enhanced focus styles */
-input:focus,
-select:focus {
-  outline: none;
-}
-
-/* Button press effect */
-button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-/* Gradient background animation */
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-</style>

@@ -55,7 +55,7 @@ import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { ROLE_OPTIONS, TIER_OPTIONS } from '~/utils/adminLabels'
 
-definePageMeta({ layout: 'admin' })
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
 const route = useRoute()
 const { client: supabase } = useSupabaseWrapper()

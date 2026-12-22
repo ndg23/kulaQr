@@ -56,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, onMounted } from 'vue'
 import { Trash2, RefreshCw, Key } from 'lucide-vue-next'
 import { useCustomToast } from '~/composables/useToast'
@@ -101,7 +102,7 @@ const setActive = async (member: any, active: boolean) => {
 
 const renewPin = async (member: any) => {
   if (member.pin) {
-    if (!confirm(`Changer le PIN de ${member.username} ? L'ancien code ne fonctionnera plus.`)) return
+    if (!(await askConfirm(`Changer le PIN de ${member.username} ?`, 'Changer', "L'ancien code ne fonctionnera plus."))) return
     const { data, error } = await supabase.rpc('regenerate_staff_pin', { p_staff_id: member.id })
     if (error) return fail(error, 'Impossible de changer le PIN')
     member.pin = data
@@ -118,7 +119,7 @@ const renewPin = async (member: any) => {
 }
 
 const deleteMember = async (member: any) => {
-  if (!confirm(`Supprimer ${member.username} ?`)) return
+  if (!(await askConfirm(`Supprimer ${member.username} ?`, 'Supprimer'))) return
   const { error } = await supabase.from('staff').delete().eq('id', member.id)
   if (error) return fail(error, 'Impossible de supprimer ce membre')
   members.value = members.value.filter(m => m.id !== member.id)

@@ -43,7 +43,7 @@
           <select
             v-model="selectedEstablishment"
             @change="filterRequests"
-            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm"
           >
             <option value="">Tous les établissements</option>
             <option v-for="establishment in establishments" :key="establishment.id" :value="establishment.id">
@@ -54,7 +54,7 @@
           <select
             v-model="selectedStatus"
             @change="filterRequests"
-            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm"
           >
             <option value="">Tous les statuts</option>
             <option value="pending">En attente</option>
@@ -67,7 +67,7 @@
           <select
             v-model="filters.priority"
             @change="applyFilters"
-            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm"
           >
             <option value="">Toutes les priorités</option>
             <option value="low">Faible</option>
@@ -79,7 +79,7 @@
           <select
             v-model="filters.type"
             @change="applyFilters"
-            class="px-3 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-3 py-2 border border-gray-200 rounded-full text-sm"
           >
             <option value="">Tous les types</option>
             <option value="new_qr">Nouveau QR</option>
@@ -98,7 +98,7 @@
               @input="applyFilters"
               type="text"
               placeholder="Rechercher par titre ou établissement..."
-              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-full text-sm"
             />
           </div>
         </div>
@@ -223,134 +223,37 @@
     </main>
 
     <!-- Request Detail Modal -->
-    <TransitionRoot appear :show="showRequestModal" as="template">
-      <Dialog as="div" class="relative z-50" @close="closeRequestModal">
-        <TransitionChild
-          as="template"
-          enter="duration-300 ease-out"
-          enter-from="opacity-0"
-          enter-to="opacity-100"
-          leave="duration-200 ease-in"
-          leave-from="opacity-100"
-          leave-to="opacity-0"
-        >
-          <div class="fixed inset-0 bg-black bg-opacity-25" />
-        </TransitionChild>
-
-        <div class="fixed inset-0 overflow-y-auto">
-          <div class="flex min-h-full items-center justify-center p-4">
-            <TransitionChild
-              as="template"
-              enter="duration-300 ease-out"
-              enter-from="opacity-0 scale-95"
-              enter-to="opacity-100 scale-100"
-              leave="duration-200 ease-in"
-              leave-from="opacity-100 scale-100"
-              leave-to="opacity-0 scale-95"
-            >
-              <DialogPanel class="w-full max-w-2xl transform overflow-hidden rounded-[34px] bg-white ring-1 ring-gray-200 transition-all">
-                <div v-if="selectedRequest" class="p-8">
-                  <!-- Header -->
-                  <div class="flex items-start justify-between mb-6">
-                    <div class="flex items-center space-x-3">
-                      <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                        <component :is="getRequestIcon(selectedRequest.request_type)" class="w-6 h-6 text-gray-600" />
-                      </div>
-                      <div>
-                        <h3 class="text-xl font-extrabold text-gray-900">{{ selectedRequest.title }}</h3>
-                        <p class="text-sm text-gray-500">
-                          Table {{ selectedRequest.table_number || 'N/A' }} • {{ getEstablishmentName(selectedRequest.establishment_id) }}
-                        </p>
-                      </div>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                      <span class="inline-flex px-3 py-1 text-sm font-bold rounded-full"
-                            :class="getPriorityBadgeClass(selectedRequest.priority)">
-                        {{ getPriorityLabel(selectedRequest.priority) }}
-                      </span>
-                      <span class="inline-flex px-3 py-1 text-sm font-bold rounded-full"
-                            :class="getStatusBadgeClass(selectedRequest.status)">
-                        {{ getStatusLabel(selectedRequest.status) }}
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- Content -->
-                  <div class="space-y-6">
-                    <div>
-                      <h4 class="text-sm font-bold text-gray-900 mb-2">Description</h4>
-                      <p class="text-sm text-gray-600">{{ selectedRequest.description || 'Aucune description' }}</p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                      <div>
-                        <h4 class="text-sm font-bold text-gray-900 mb-2">Type de demande</h4>
-                        <span class="inline-flex px-2 py-1 text-xs font-bold rounded-full"
-                              :class="getTypeBadgeClass(selectedRequest.request_type)">
-                          {{ getRequestTypeLabel(selectedRequest.request_type) }}
-                        </span>
-                      </div>
-                      <div>
-                        <h4 class="text-sm font-bold text-gray-900 mb-2">Date de création</h4>
-                        <p class="text-sm text-gray-600">{{ formatDate(selectedRequest.created_at) }}</p>
-                      </div>
-                    </div>
-
-                    <!-- Status Update -->
-                    <div v-if="!viewOnly" class="border-t pt-6">
-                      <h4 class="text-sm font-bold text-gray-900 mb-4">Mettre à jour le statut</h4>
-                      <div class="space-y-4">
-                        <div>
-                          <label class="block text-sm font-bold text-gray-700 mb-2">Nouveau statut</label>
-                          <select
-                            v-model="newStatus"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          >
-                            <option value="pending">En attente</option>
-                            <option value="in_progress">En cours</option>
-                            <option value="completed">Terminé</option>
-                            <option value="cancelled">Annulé</option>
-                            <option value="rejected">Rejeté</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label class="block text-sm font-bold text-gray-700 mb-2">Notes de résolution (optionnel)</label>
-                          <textarea
-                            v-model="resolutionNotes"
-                            rows="3"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-[21px] focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            placeholder="Ajouter des notes sur la résolution..."
-                          ></textarea>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Actions -->
-                  <div class="flex justify-end space-x-3 mt-8 pt-6 border-t">
-                    <button
-                      @click="closeRequestModal"
-                      class="px-4 py-2 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
-                    >
-                      {{ viewOnly ? 'Fermer' : 'Annuler' }}
-                    </button>
-                    <button
-                      v-if="!viewOnly"
-                      @click="updateRequestStatus"
-                      :disabled="updating"
-                      class="px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-full transition-colors"
-                    >
-                      <span v-if="updating">Mise à jour...</span>
-                      <span v-else>Mettre à jour</span>
-                    </button>
-                  </div>
-                </div>
-              </DialogPanel>
-            </TransitionChild>
-          </div>
+    <PageSheet
+      :open="showRequestModal && !!selectedRequest"
+      :title="selectedRequest?.title || ''"
+      :sub="selectedRequest ? `${getEstablishmentName(selectedRequest.establishment_id)}${selectedRequest.table_number ? ` · Table ${selectedRequest.table_number}` : ''}` : ''"
+      size="wide"
+      @close="closeRequestModal"
+    >
+      <template v-if="selectedRequest">
+        <div class="flex flex-wrap gap-2">
+          <span class="h-8 px-[13px] inline-flex items-center text-sm font-bold rounded-full" :class="getStatusBadgeClass(selectedRequest.status)">{{ getStatusLabel(selectedRequest.status) }}</span>
+          <span class="h-8 px-[13px] inline-flex items-center text-sm font-bold rounded-full" :class="getPriorityBadgeClass(selectedRequest.priority)">{{ getPriorityLabel(selectedRequest.priority) }}</span>
+          <span class="h-8 px-[13px] inline-flex items-center text-sm font-bold rounded-full" :class="getTypeBadgeClass(selectedRequest.request_type)">{{ getRequestTypeLabel(selectedRequest.request_type) }}</span>
         </div>
-      </Dialog>
-    </TransitionRoot>
+        <p class="mt-[17px] text-[17px] text-gray-700">{{ selectedRequest.description || 'Aucune description' }}</p>
+        <p class="mt-2 text-sm text-gray-500">{{ formatDate(selectedRequest.created_at) }}</p>
+        <div v-if="!viewOnly" class="mt-[21px] space-y-[13px]">
+          <FloatLabelSelect id="request-status" v-model="newStatus" label="Nouveau statut">
+            <option value="pending">En attente</option>
+            <option value="in_progress">En cours</option>
+            <option value="completed">Terminé</option>
+            <option value="cancelled">Annulé</option>
+            <option value="rejected">Rejeté</option>
+          </FloatLabelSelect>
+          <FloatLabelTextarea id="request-notes" v-model="resolutionNotes" label="Notes de résolution (facultatif)" />
+        </div>
+      </template>
+      <template #foot>
+        <button type="button" class="sheet-btn" @click="closeRequestModal">{{ viewOnly ? 'Fermer' : 'Annuler' }}</button>
+        <button v-if="!viewOnly" type="button" class="sheet-btn sheet-btn-accent" :disabled="updating" @click="updateRequestStatus">{{ updating ? 'Mise à jour...' : 'Mettre à jour' }}</button>
+      </template>
+    </PageSheet>
   </div>
 </template>
 
@@ -361,12 +264,9 @@ import {
   QrCode, Settings, AlertTriangle, CheckCircle, XCircle, Clock,
   Plus, Smartphone, RotateCcw, Upload, Zap
 } from 'lucide-vue-next'
-import {
-  TransitionRoot,
-  TransitionChild,
-  Dialog,
-  DialogPanel
-} from '@headlessui/vue'
+import PageSheet from '~/components/page/Sheet.vue'
+import FloatLabelSelect from '~/components/FloatLabelSelect.vue'
+import FloatLabelTextarea from '~/components/FloatLabelTextarea.vue'
 import type { QrSupportRequest } from '~/types'
 
 const supabase = useSupabaseClient()
@@ -665,9 +565,7 @@ onMounted(() => {
   loadData()
 })
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script>
 
 <style scoped>

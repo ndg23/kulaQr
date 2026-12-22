@@ -31,3 +31,12 @@ export const formatWhen = (date: string) => {
     minute: '2-digit'
   }).format(value)
 }
+
+/** Temps écoulé, court : « 12 min », « 2 h », puis la date */
+export const formatElapsed = (date: string, now = Date.now()) => {
+  const minutes = Math.floor((now - new Date(date).getTime()) / 60000)
+  if (minutes < 1) return "à l'instant"
+  if (minutes < 60) return `${minutes} min`
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} h`
+  return formatWhen(date)
+}

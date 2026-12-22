@@ -2,7 +2,7 @@
   <div>
     <PageHeader
       title="QR & tables"
-      description="Un QR code par table pour commander"
+      description="Le QR code est créé avec la table"
       :action="{ label: 'Nouvelle table', to: `${base}/new` }"
     >
       <template v-if="tables.length" #actions>
@@ -44,34 +44,14 @@
             </span>
           </NuxtLink>
 
-          <template v-if="table.qr_code_generated">
-            <a
-              :href="table.qr_code_url"
-              target="_blank"
-              rel="noopener"
-              :aria-label="`Ouvrir le menu de la table ${table.table_number}`"
-              title="Ouvrir le menu"
-              class="w-11 h-11 flex-shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700"
-            >
-              <ExternalLink class="w-5 h-5" />
-            </a>
-            <NuxtLink
-              :to="`${base}/${table.id}/qr`"
-              :aria-label="`QR code de la table ${table.table_number}`"
-              title="Voir le QR code"
-              class="w-11 h-11 flex-shrink-0 rounded-full bg-[#FF007F] flex items-center justify-center text-black"
-            >
-              <QrCode class="w-5 h-5" />
-            </NuxtLink>
-          </template>
-          <button
-            v-else
-            type="button"
-            class="h-11 px-4 flex-shrink-0 rounded-full bg-gray-900 text-white text-sm font-bold"
-            @click="createQr(table)"
+          <NuxtLink
+            :to="`${base}/${table.id}/qr`"
+            :aria-label="`QR code de la table ${table.table_number}`"
+            class="h-11 px-4 flex-shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 inline-flex items-center gap-2 text-sm font-bold text-gray-900"
           >
-            Créer le QR
-          </button>
+            <QrCode class="w-5 h-5" />
+            QR
+          </NuxtLink>
           <button
             type="button"
             :aria-label="`Supprimer la table ${table.table_number}`"
@@ -87,11 +67,12 @@
 </template>
 
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, computed, onMounted } from 'vue'
-import { ExternalLink, Printer, QrCode, Trash2 } from 'lucide-vue-next'
+import { Printer, QrCode, Trash2 } from 'lucide-vue-next'
 import { useCustomToast } from '~/composables/useToast'
 import { useEstablishment } from '~/composables/useEstablishment'
-import { encodeTableHashids } from '~/utils/secure-encoding'
+import { tableMenuUrl } from '~/utils/tableQr'
 
 definePageMeta({ layout: 'manager', middleware: 'auth' })
 
@@ -134,30 +115,8 @@ const loadTables = async () => {
   loading.value = false
 }
 
-/** Enregistre l'adresse du menu de la table (numéro encodé) */
-const saveQr = async (table: any) => {
-  const url = `${window.location.origin}/qr/${slug}?q=${encodeTableHashids(parseInt(table.table_number, 10), slug)}`
-  const { error } = await supabase
-    .from('tables')
-    .update({ qr_code_url: url, qr_code_generated: true })
-    .eq('id', table.id)
-  if (error) throw error
-  table.qr_code_url = url
-  table.qr_code_generated = true
-}
-
-const createQr = async (table: any) => {
-  try {
-    await saveQr(table)
-    showToast.success('QR code créé', `Table ${table.table_number}`)
-  } catch (error) {
-    console.error('Création du QR code :', error)
-    showToast.error('Erreur', 'Impossible de créer le QR code')
-  }
-}
-
 const deleteTable = async (table: any) => {
-  if (!confirm(`Supprimer la table ${table.table_number} ? Son QR code ne fonctionnera plus.`)) return
+  if (!(await askConfirm(`Supprimer la table ${table.table_number} ?`, 'Supprimer', 'Son QR code ne fonctionnera plus.'))) return
   const { error } = await supabase.from('tables').delete().eq('id', table.id)
   if (error) {
     console.error('Suppression de la table :', error)
@@ -178,8 +137,7 @@ const printAll = async () => {
     const QRCode = (await import('qrcode')).default
     const cards: string[] = []
     for (const table of tables.value) {
-      if (!table.qr_code_url) await saveQr(table)
-      const image = await QRCode.toDataURL(table.qr_code_url, { width: 600, margin: 1 })
+      const image = await QRCode.toDataURL(tableMenuUrl(slug, table.table_number), { width: 600, margin: 1 })
       cards.push(`<section><h1>Table ${escapeHtml(String(table.table_number))}</h1><img src="${image}"><p>Scannez pour commander</p></section>`)
     }
     const name = escapeHtml(establishment.value?.name || '')

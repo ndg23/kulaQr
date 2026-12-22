@@ -5,7 +5,7 @@
         <!-- Actions rapides -->
         <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
             <button @click="manualCheck" :disabled="checking"
-                class="px-5 py-2.5 justify-center bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                class="px-5 py-2.5 justify-center bg-kula-500 text-black rounded-full font-extrabold hover:brightness-95 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                 <RefreshCw :class="{ 'animate-spin': checking }" class="w-5 h-5" />
                 {{ checking ? 'Vérification en cours...' : 'Vérifier maintenant' }}
             </button>
@@ -196,39 +196,21 @@
         </div>
 
         <!-- Modal de réactivation -->
-        <UModal v-model="showReactivateModal" size="md" :actionButtonText="'Réactiver'" @action="reactivateUser">
-            <div class="p-6">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                        <Zap class="w-6 h-6 text-green-600" />
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-extrabold text-gray-900">Réactiver l'abonnement</h2>
-                        <p class="text-sm text-gray-500">{{ selectedUser?.user_name }}</p>
-                    </div>
-                </div>
-
-                <form @submit.prevent="reactivateUser" class="space-y-4">
-                    <div>
-                        <FloatLabelSelect id="subscription_tier" v-model="reactivationForm.subscriptionTier"
-                            label="Type d'abonnement" required>
-                            <option value="demo">Demo (7 jours)</option>
-                            <option value="pro">Pro (30 jours)</option>
-                            <option value="premium">Premium (90 jours)</option>
-                        </FloatLabelSelect>
-                    </div>
-
-                    <div>
-                        <FloatLabelInput id="duration" v-model.number="reactivationForm.durationDays" type="number"
-                            label="Durée (jours)" required min="1" />
-                    </div>
-
-                    <div v-if="reactivationError" class="p-4 bg-red-50 border border-red-200 rounded-[21px]">
-                        <p class="text-sm text-red-900">{{ reactivationError }}</p>
-                    </div>
-                </form>
-            </div>
-        </UModal>
+        <PageSheet :open="showReactivateModal" title="Réactiver l'abonnement" :sub="selectedUser?.user_name" @close="showReactivateModal = false">
+            <form id="reactivate-form" class="space-y-[13px]" @submit.prevent="reactivateUser">
+                <FloatLabelSelect id="subscription_tier" v-model="reactivationForm.subscriptionTier" label="Type d'abonnement" required>
+                    <option value="demo">Demo (7 jours)</option>
+                    <option value="pro">Pro (30 jours)</option>
+                    <option value="premium">Premium (90 jours)</option>
+                </FloatLabelSelect>
+                <FloatLabelInput id="duration" v-model.number="reactivationForm.durationDays" type="number" label="Durée (jours)" required min="1" />
+                <p v-if="reactivationError" role="alert" class="rounded-[21px] bg-red-100 px-[21px] py-3 font-bold text-red-900">{{ reactivationError }}</p>
+            </form>
+            <template #foot>
+                <button type="button" class="sheet-btn" @click="showReactivateModal = false">Annuler</button>
+                <button type="submit" form="reactivate-form" class="sheet-btn sheet-btn-accent">Réactiver</button>
+            </template>
+        </PageSheet>
     </div>
 </template>
 
@@ -246,7 +228,7 @@ import {
     Clock
 } from 'lucide-vue-next'
 import { useCustomToast } from '~/composables/useToast'
-import UModal from '~/components/UModal.vue'
+import PageSheet from '~/components/page/Sheet.vue'
 import FloatLabelSelect from '~/components/FloatLabelSelect.vue'
 import FloatLabelInput from '~/components/FloatLabelInput.vue'
 
@@ -438,7 +420,5 @@ setInterval(() => {
     loadStats()
 }, 5 * 60 * 1000)
 
-definePageMeta({
-    layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script>
