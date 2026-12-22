@@ -1,299 +1,50 @@
 <template>
-  <div class="min-h-screen bg-[#FBsFBFD]">
-    <!-- Logo -->
-    <!-- <div class="fixed top-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-xl border-b border-gray-100/50 z-50">
-      <div class="max-w-xl mx-auto px-4 h-full flex items-center">
-        <NuxtLink to="/" class="flex items-center space-x-2">
-          <img src="~/assets/icon/logo.png" alt="Logo" class="h-[50px] w-auto" />
-        </NuxtLink>
+  <AuthScreen headline="Votre menu, en un scan." text="7 jours d'essai. Votre carte en ligne, vos commandes en direct." title="Créer votre compte">
+    <AuthNotice v-if="error" error>{{ error }}</AuthNotice>
+
+    <AuthGoogleButton v-if="!fromGoogle" @error="error = $event" />
+
+    <form class="space-y-[13px]" novalidate @submit.prevent="handleRegister">
+      <AuthField id="restaurantName" v-model="form.restaurantName" label="Nom de l'établissement" autocomplete="organization" :error="errors.restaurantName" required />
+      <AuthField id="type" v-model="form.type" label="Type d'établissement" :options="typeOptions" :error="errors.type" required />
+      <AuthField id="fullName" v-model="form.fullName" label="Votre nom complet" autocomplete="name" :error="errors.fullName" required />
+      <div class="flex gap-2">
+        <AuthField id="countryCode" v-model="form.countryCode" label="Pays" :options="countryOptions" class="w-[9.5rem] flex-shrink-0" />
+        <AuthField id="phone" v-model="form.phone" type="tel" label="Téléphone" autocomplete="tel-national" :error="errors.phone" class="flex-1 min-w-0" required />
       </div>
-    </div> -->
+      <template v-if="!fromGoogle">
+        <AuthField id="email" v-model="form.email" type="email" label="Adresse email" autocomplete="email" :error="errors.email" required />
+        <AuthField id="password" v-model="form.password" type="password" label="Mot de passe (6 caractères minimum)" autocomplete="new-password" :error="errors.password" required />
+      </template>
+      <AuthSubmit label="Créer mon compte" loading-label="Création..." :loading="loading" />
+    </form>
 
-    <!-- Main Content -->
-    <div class="lg:pt-32 pt-20 pb-16 px-4">
-      <div class="max-w-md mx-auto">
-        <!-- Progress Steps -->
-        <div class="flex items-center justify-between mb-12">
-          <div class="flex items-center">
-            <div class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center font-medium">
-              1
-            </div>
-            <div class="ml-3">
-              <p class="text-sm font-medium" :class="step === 1 ? 'text-black' : 'text-gray-500'">
-                Compte
-              </p>
-            </div>
-          </div>
-          <div class="h-px w-16 bg-gray-200"></div>
-          <div class="flex items-center">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center font-medium"
-              :class="step === 2 ? 'bg-black text-white' : 'bg-gray-100 text-gray-400'">
-              2
-            </div>
-            <div class="ml-3">
-              <p class="text-sm font-medium" :class="step === 2 ? 'text-black' : 'text-gray-500'">
-                Restaurant
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 1: User Info -->
-        <div v-if="step === 1" class="space-y-8">
-          <div class="text-center space-y-4">
-            <h1 class="text-[2.5rem] leading-tight font-semibold text-gray-900">
-              Créez votre compte
-            </h1>
-            <p class="text-xl text-gray-500 font-light">
-              Commencez votre essai gratuit de 14 jours
-            </p>
-          </div>
-
-          <!-- Google Sign Up -->
-          <button 
-            @click="signInWithGoogle"
-            class="w-full h-[52px] bg-white border border-gray-200 rounded-2xl font-medium flex items-center justify-center hover:bg-gray-50 transition-all group shadow-sm"
-          >
-            <svg class="w-5 h-5 mr-3" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            Continuer avec Google
-          </button>
-
-          <div class="relative">
-            <div class="absolute inset-0 flex items-center">
-              <div class="w-full border-t border-gray-200"></div>
-            </div>
-            <div class="relative flex justify-center text-sm">
-              <span class="px-4 bg-[#FBFBFD] text-gray-500 font-medium">ou</span>
-            </div>
-          </div>
-
-          <form @submit.prevent="nextStep" class="space-y-5">
-            <FormInput
-              v-model="form.fullName"
-              type="text"
-              label="Nom complet"
-              :error="errors.fullName"
-              required
-            />
-
-            <FormInput
-              v-model="form.email"
-              type="email"
-              label="Email professionnel"
-              :error="errors.email"
-              required
-            />
-
-            <FormInput
-              v-model="form.password"
-              :type="showPassword ? 'text' : 'password'"
-              label="Mot de passe"
-              :error="errors.password"
-              required
-            >
-              <template #append>
-                <button 
-                  type="button"
-                  @click="showPassword = !showPassword"
-                  class="text-gray-400 hover:text-gray-600"
-                >
-                  <Eye v-if="showPassword" class="w-5 h-5" />
-                  <EyeOff v-else class="w-5 h-5" />
-                </button>
-              </template>
-            </FormInput>
-
-            <button
-              type="submit"
-              class="w-full h-[52px] bg-black text-white rounded-2xl font-medium hover:opacity-90 transition-all flex items-center justify-center shadow-lg shadow-black/[0.08] hover:shadow-black/[0.12]"
-            >
-              Continuer
-              <ArrowRight class="w-5 h-5 ml-2" />
-            </button>
-          </form>
-        </div>
-
-        <!-- Step 2: Restaurant Info -->
-        <div v-else class="space-y-8">
-          <div class="text-center space-y-4">
-            <h1 class="text-[2.5rem] leading-tight font-semibold text-gray-900">
-              Votre restaurant
-            </h1>
-            <p class="text-xl text-gray-500 font-light">
-              Personnalisez votre espace
-            </p>
-          </div>
-
-          <form @submit.prevent="handleRegister" class="space-y-5">
-            <FormInput
-              v-model="form.restaurantName"
-              label="Nom de l'établissement"
-              :error="errors.restaurantName"
-              required
-            />
-
-            <!-- Restaurant Type Selection -->
-            <div class="space-y-2">
-              <label class="block text-sm font-medium text-gray-700">Type d'établissement</label>
-              <div class="relative">
-                <Listbox v-model="form.type">
-                  <div class="relative">
-                    <ListboxButton 
-                      class="relative w-full h-[52px] px-4 text-left bg-white border border-gray-200 rounded-2xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-                      :class="{ 'border-red-300': errors.type }"
-                    >
-                      <span v-if="selectedType" class="flex items-center">
-                        <span class="block truncate">{{ selectedType.name }}</span>
-                      </span>
-                      <span v-else class="text-gray-500">Sélectionnez un type</span>
-                      <span class="absolute inset-y-0 right-0 flex items-center pr-4">
-                        <ChevronDown class="w-5 h-5 text-gray-400" aria-hidden="true" />
-                      </span>
-                    </ListboxButton>
-
-                    <transition
-                      leave-active-class="transition duration-100 ease-in"
-                      leave-from-class="opacity-100"
-                      leave-to-class="opacity-0"
-                    >
-                      <ListboxOptions class="absolute z-10 w-full py-1 mt-1 overflow-auto text-base bg-white rounded-2xl shadow-lg max-h-60 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                        <ListboxOption
-                          v-for="type in establishmentTypes"
-                          :key="type.id"
-                          v-slot="{ active, selected }"
-                          :value="type.id"
-                          as="template"
-                        >
-                          <li :class="[
-                            active ? 'bg-black/5 text-black' : 'text-gray-900',
-                            'relative cursor-pointer select-none py-3 px-4'
-                          ]">
-                            <div class="flex items-center">
-                              <span :class="[
-                                selected ? 'font-semibold' : 'font-normal',
-                                'block truncate'
-                              ]">
-                                {{ type.name }}
-                              </span>
-                            </div>
-
-                            <span v-if="selected" class="absolute inset-y-0 right-0 flex items-center pr-4 text-black">
-                              <Check class="w-5 h-5" aria-hidden="true" />
-                            </span>
-                          </li>
-                        </ListboxOption>
-                      </ListboxOptions>
-                    </transition>
-                  </div>
-                </Listbox>
-              </div>
-              <p v-if="errors.type" class="text-sm text-red-600 mt-1">{{ errors.type }}</p>
-            </div>
-
-            <div class="flex items-start py-2">
-              <input
-                v-model="form.terms"
-                type="checkbox"
-                required
-                class="mt-1 h-4 w-4 rounded border-gray-300 text-black focus:ring-black"
-              />
-              <label class="ml-3 text-sm text-gray-500">
-                J'accepte les <a href="/legal/terms" class="text-black font-medium hover:opacity-70">conditions d'utilisation</a> et la 
-                <a href="/legal/privacy" class="text-black font-medium hover:opacity-70">politique de confidentialité</a>
-              </label>
-            </div>
-
-            <div class="flex gap-4">
-              <button
-                type="button"
-                @click="step = 1"
-                class="w-1/3 h-[52px] bg-gray-100 text-gray-900 rounded-2xl font-medium hover:bg-gray-200 transition-all flex items-center justify-center"
-              >
-                <ArrowLeft class="w-5 h-5 mr-2" />
-                Retour
-              </button>
-
-              <button
-                type="submit"
-                class="w-2/3 h-[52px] bg-black text-white rounded-2xl font-medium hover:opacity-90 transition-all flex items-center justify-center shadow-lg shadow-black/[0.08] hover:shadow-black/[0.12]"
-                :disabled="loading"
-              >
-                <span v-if="!loading">Créer mon compte</span>
-                <span v-else class="flex items-center">
-                  <Loader2 class="w-5 h-5 animate-spin mr-2" />
-                  Création en cours...
-                </span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Trust signals -->
-        <div class="mt-16 grid grid-cols-3 gap-6 text-center">
-          <!-- ... Trust signals content ... -->
-        </div>
-
-        <!-- Add after the form -->
-        <div class="mt-8 text-center space-y-4">
-          <div class="h-px w-full bg-gray-100"></div>
-          
-          <p class="text-gray-500">
-            Vous avez déjà un compte ?
-            <NuxtLink 
-              to="/auth/login" 
-              class="text-black font-medium hover:opacity-80 transition-opacity"
-            >
-              Se connecter
-            </NuxtLink>
-          </p>
-
-          <!-- Terms and Privacy -->
-          <p class="text-xs text-gray-400 max-w-md mx-auto">
-            En continuant, vous acceptez nos 
-            <NuxtLink to="/terms" class="underline hover:text-gray-600">Conditions d'utilisation</NuxtLink> 
-            et notre 
-            <NuxtLink to="/privacy" class="underline hover:text-gray-600">Politique de confidentialité</NuxtLink>
-          </p>
-        </div>
-
-        <!-- Language Selector -->
-        <div class="fixed bottom-4 right-4">
-          <select 
-            class="h-8 pl-2 pr-8 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-gray-300"
-          >
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </div>
+    <p class="mt-[21px] text-center text-gray-600">
+      Déjà un compte ?
+      <NuxtLink to="/auth/login" class="font-black text-gray-900 underline">Se connecter</NuxtLink>
+    </p>
+    <p class="mt-[21px] text-center text-xs text-gray-500">
+      En continuant, vous acceptez nos
+      <NuxtLink to="/legal/terms" class="underline">conditions</NuxtLink>
+      et notre
+      <NuxtLink to="/legal/privacy" class="underline">politique de confidentialité</NuxtLink>.
+    </p>
+  </AuthScreen>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
-import { Eye, EyeOff, Loader2, Check, ChevronDown, ArrowRight, ArrowLeft } from 'lucide-vue-next'
-import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/vue'
-import { useRouter } from 'vue-router'
-// import { useSupabase } from '~/composables/useSupabase'
+import { ref, reactive } from 'vue'
+import AuthScreen from '~/components/auth/Screen.vue'
+import AuthField from '~/components/auth/Field.vue'
+import AuthSubmit from '~/components/auth/Submit.vue'
+import AuthNotice from '~/components/auth/Notice.vue'
+import AuthGoogleButton from '~/components/auth/GoogleButton.vue'
+import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 
-import FormInput from '~/components/ui/FormInput.vue'
-
-const restaurantName = ref('')
-// const selectedType = ref(null)
-const email = ref('')
-const password = ref('')
-const acceptTerms = ref(false)
-// const loading = ref(false)
-const showPassword = ref(false)
 const loading = ref(false)
 const error = ref('')
+
 const form = reactive({
   email: '',
   fullName: '',
@@ -301,7 +52,10 @@ const form = reactive({
   restaurantName: '',
   type: null as number | null,
   address: '',
-  phone: ''
+  phone: '',
+  countryCode: '+221', // Sénégal par défaut
+  latitude: null as number | null,
+  longitude: null as number | null,
 })
 
 const errors = reactive({
@@ -311,12 +65,11 @@ const errors = reactive({
   restaurantName: '',
   type: '',
   address: '',
-  phone: ''
+  phone: '',
 })
 
-const supabase = useSupabaseClient()
-const router = useRouter()
-const {showToast} = useCustomToast()
+const { client: supabase } = useSupabaseWrapper()
+const { showToast } = useCustomToast()
 
 const { data: establishmentTypes } = await supabase
   .from('establishment_types')
@@ -324,192 +77,248 @@ const { data: establishmentTypes } = await supabase
   .eq('is_active', true)
   .order('name')
 
-const selectedType = computed(() => 
-  establishmentTypes.find(type => type.id === form.type)
-)
+const typeOptions = [
+  { value: null, label: 'Choisir', disabled: true },
+  ...(establishmentTypes || []).map((type: any) => ({ value: type.id, label: type.name }))
+]
+const countryOptions = [
+  { value: '+221', label: 'SN +221' },
+  { value: '+242', label: 'CG +242' },
+  { value: '+241', label: 'GA +241' },
+  { value: '+243', label: 'CD +243' },
+  { value: '+225', label: 'CI +225' },
+  { value: '+229', label: 'BJ +229' }
+]
 
-const step = ref(1)
+const route = useRoute()
 
-const handleRegister = async () => {
-  if (!form.type) {
-    errors.type = 'Veuillez sélectionner un type de restaurant'
-    return
+const fromGoogle = ref(false)
+
+// Validate phone number
+const validatePhone = (phone: string): boolean => {
+  // Nettoyer le numéro (retirer les espaces)
+  const cleanPhone = phone.replace(/\s/g, '')
+  
+  // Doit contenir uniquement des chiffres
+  if (!/^\d+$/.test(cleanPhone)) {
+    return false
   }
   
+  // Longueur valide entre 8 et 15 chiffres (standard international)
+  const length = cleanPhone.length
+  if (length < 8 || length > 15) {
+    return false
+  }
+  
+  // Vérifications spécifiques par pays selon l'indicatif sélectionné
+  const validations: { [key: string]: number[] } = {
+    '+221': [9], // Sénégal: 9 chiffres (ex: 77 123 45 67)
+    '+237': [9], // Cameroun: 9 chiffres
+    '+242': [9], // Congo-Brazzaville: 9 chiffres
+    '+243': [9, 10], // RD Congo: 9-10 chiffres
+    '+241': [9], // Gabon: 9 chiffres
+    '+225': [10], // Côte d'Ivoire: 10 chiffres
+    '+229': [8], // Bénin: 8 chiffres
+    '+33': [9], // France: 9 chiffres (sans le 0)
+    '+1': [10], // USA/Canada: 10 chiffres
+    '+44': [10], // UK: 10 chiffres
+  }
+  
+  const allowedLengths = validations[form.countryCode]
+  
+  // Si on a des règles spécifiques pour ce pays, les appliquer
+  if (allowedLengths) {
+    return allowedLengths.includes(length)
+  }
+  
+  // Sinon, accepter 8-15 chiffres (règle générale)
+  return true
+}
+
+// Get full phone number with country code
+const getFullPhoneNumber = (): string => {
+  return `${form.countryCode} ${form.phone}`.trim()
+}
+
+// Récupérer les données du callback si présentes
+onMounted(() => {
+  const stepParam = route.query.step
+  const dataParam = route.query.data
+
+  if (stepParam === '2' && dataParam) {
+    try {
+      const userData = JSON.parse(atob(dataParam as string))
+      form.email = userData.email
+      form.fullName = userData.fullName
+      fromGoogle.value = true
+    } catch (error) {
+      console.error('❌ Erreur décodage données utilisateur:', error)
+    }
+  }
+})
+
+const handleRegister = async () => {
+  let hasErrors = false
+  Object.keys(errors).forEach(key => { errors[key as keyof typeof errors] = '' })
+
+  if (!form.phone.trim()) {
+    errors.phone = 'Le numéro de téléphone est obligatoire'
+    hasErrors = true
+  } else if (!validatePhone(form.phone)) {
+    errors.phone = 'Format invalide. Vérifiez votre numéro'
+    hasErrors = true
+  }
+
+  if (!form.type) {
+    errors.type = 'Veuillez sélectionner un type d\'établissement'
+    hasErrors = true
+  }
+
+  if (!form.restaurantName || form.restaurantName.trim() === '') {
+    errors.restaurantName = 'Le nom de l\'établissement est obligatoire'
+    hasErrors = true
+  }
+
+  if (!form.fullName || form.fullName.trim() === '') {
+    errors.fullName = 'Le nom complet est obligatoire'
+    hasErrors = true
+  }
+
+  if (!form.email || form.email.trim() === '') {
+    errors.email = 'L\'email est obligatoire'
+    hasErrors = true
+  }
+
+  const { data: { user: currentUser } } = await supabase.auth.getUser()
+  const isAlreadyAuthenticated = !!currentUser
+
+  if (!isAlreadyAuthenticated && !fromGoogle.value) {
+    if (!form.password || form.password.length < 6) {
+      errors.password = 'Le mot de passe doit contenir au moins 6 caractères'
+      hasErrors = true
+    }
+  }
+
+  if (hasErrors) {
+    return
+  }
+
   loading.value = true
   error.value = ''
+
   try {
-    // 1. Créer le compte auth
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
-      options: {
-        data: {
-          role: 'owner'
-        },
-        emailRedirectTo: `${window.location.origin}/auth/callback`
-      }
-    })
-    
-    if (authError) {
-      errors.email = authError.message === 'User already registered'
-        ? 'Cette adresse email est déjà utilisée'
-        : 'Une erreur est survenue lors de l\'inscription'
-      return
-    }
+    let userId = currentUser?.id
 
-    if (!authData.user?.id) {
-      throw new Error('User ID not found')
-    }
-
-    // 2. Créer l'utilisateur dans la table users
-    const { error: userError } = await supabase
-      .from('users')
-      .insert({
-        id: authData.user.id,
-        full_name: form.fullName,
-        role: 'owner',
-        subscription_tier: 'free',
-        is_active: true,
-        phone: form.phone,
-        subscription_ends_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) // +90 jours (offre de lancement)
+    if (!isAlreadyAuthenticated) {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: form.email,
+        password: form.password,
+        options: {
+          data: {
+            full_name: form.fullName,
+            role: 'owner'
+          },
+          emailRedirectTo: `${window.location.origin}/auth/callback`
+        }
       })
 
-    if (userError) throw userError
-    
-    // 3. Créer l'établissement
-    const { error: establishmentError } = await supabase
+      if (authError) {
+        errors.email = authError.message === 'User already registered'
+          ? 'Cette adresse email est déjà utilisée'
+          : 'Une erreur est survenue lors de l\'inscription'
+        return
+      }
+
+      if (!authData.user?.id) {
+        throw new Error('User ID not found')
+      }
+
+      userId = authData.user.id
+    }
+
+    const { data: existingUser, error: userCheckError } = await supabase
+      .from('users')
+      .select('id')
+      .eq('id', userId)
+      .single()
+
+    if (userCheckError && userCheckError.code === 'PGRST116') {
+      const { error: userError } = await supabase
+        .from('users')
+        .insert({
+          id: userId,
+          full_name: form.fullName,
+          role: 'owner',
+          subscription_tier: 'demo', // Demo par défaut (7 jours)
+          is_active: true,
+          phone: getFullPhoneNumber() || null,
+          subscription_ends_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 jours de démo
+        })
+
+      if (userError) {
+        console.error('❌ Erreur création utilisateur:', userError)
+        error.value = 'Une erreur est survenue lors de la création du profil'
+        return
+      }
+    }
+
+    if (existingUser) {
+      const { error: phoneError } = await supabase
+        .from('users')
+        .update({ phone: getFullPhoneNumber() })
+        .eq('id', userId)
+      if (phoneError) console.error('❌ Erreur enregistrement téléphone:', phoneError)
+    }
+
+    const { data: establishment, error: establishmentError } = await supabase
       .from('establishments')
       .insert({
         name: form.restaurantName,
         slug: form.restaurantName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         type_id: form.type,
-        user_id: authData.user.id,
-        created_by: authData.user.id,
+        user_id: userId,
+        created_by: userId,
         is_active: true,
         subscription_type: 'basic',
-        address: form.address,
-        phone: form.phone
+        address: form.address || null,
+        phone: getFullPhoneNumber() || null,
+        latitude: form.latitude || null,
+        longitude: form.longitude || null
       })
-    
+      .select()
+
     if (establishmentError) {
-      errors.restaurantName = 'Erreur lors de la création du restaurant'
+      console.error('❌ Erreur création établissement:', establishmentError)
+      errors.restaurantName = 'Erreur lors de la création de l\'établissement'
       return
     }
-    
-    // Redirection avec message de succès
-    navigateTo('/auth/login', {
-      query: { 
-        registered: 'true',
-        email: form.email
+
+    if (!isAlreadyAuthenticated) {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: form.email,
+        password: form.password
+      })
+
+      if (signInError) {
+        console.error('❌ Erreur de connexion automatique:', signInError)
+        navigateTo('/auth/login?registered=true&email=' + encodeURIComponent(form.email))
+        return
       }
-    })
+    }
+
+    showToast.success('Compte créé !', 'Votre essai de 7 jours commence')
+    await navigateTo(`/manager/${(establishment as any)[0].id}`)
+    return
   } catch (err) {
-    console.error('Erreur inscription:', err)
+    console.error('❌ Erreur inscription:', err)
     errors.restaurantName = 'Une erreur inattendue est survenue'
   } finally {
     loading.value = false
   }
 }
 
-const signInWithGoogle = async () => {
-  try {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`
-      }
-    })
-    if (error) throw error
-  } catch (error) {
-    errors.email = 'Erreur de connexion avec Google'
-  }
-}
-
-const nextStep = () => {
-  if (step.value === 1) {
-    // Validate first step
-    if (!form.fullName || !form.email || !form.password) {
-      return
-    }
-    step.value = 2
-  }
-}
-
-
 definePageMeta({
-  layout: 'auth'
+  layout: false
 })
+
 </script>
-
-<style scoped>
-/* Animation pour le hover des boutons */
-.hover-scale {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.hover-scale:hover:not(:disabled) {
-  transform: scale(1.02);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-/* Couleur Facebook */
-.text-facebook {
-  color: #1877F2;
-}
-
-.border-facebook {
-  border-color: #1877F2;
-}
-
-.bg-facebook {
-  background-color: #1877F2;
-}
-
-.bg-facebook-dark {
-  background-color: #166FE5;
-}
-
-.focus\:border-facebook:focus {
-  border-color: #1877F2;
-}
-
-.focus\:ring-facebook:focus {
-  --tw-ring-color: #1877F2;
-}
-
-.focus\:ring-facebook\/20:focus {
-  --tw-ring-color: rgba(24, 119, 242, 0.2);
-}
-
-.hover\:text-facebook\/80:hover {
-  color: rgba(24, 119, 242, 0.8);
-}
-
-/* Animation du loader */
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-
-/* Add smooth transitions */
-.transition-opacity {
-  transition: opacity 0.2s ease;
-}
-
-/* Improve link hover states */
-a:hover {
-  opacity: 0.8;
-}
-
-/* Style select dropdown */
-select {
-  appearance: none;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.5rem center;
-  background-size: 1em;
-}
-</style>

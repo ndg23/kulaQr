@@ -1,35 +1,24 @@
 <template>
-    <div class="p-6 lg:p-8">
-      <!-- Header -->
-      <div class="mb-12">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">Tableau de bord</h1>
-        <p class="text-lg text-gray-600">Bienvenue sur votre espace d'administration</p>
-      </div>
-  
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-8 mb-12">
-        <div v-for="stat in statsDisplay" :key="stat.name" 
-          class="bg-white p-8 rounded-[2rem] border border-gray-100 transition-all -hover:scale-[1.02] -hover:shadow-lg"
-        >
-          <div class="flex items-center space-x-6">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center"
-              :class="stat.iconBg"
-            >
-              <component :is="stat.icon" class="w-8 h-8" :class="stat.iconColor" />
-            </div>
-            <div>
-              <p class="text-base text-gray-500 mb-1">{{ stat.name }}</p>
-              <h3 class="text-3xl font-bold text-gray-900">{{ stat.value }}</h3>
-            </div>
-          </div>
-        </div>
-      </div>
-  
-      <!-- Recent Activity -->
+  <div>
+    <PageHeader title="Tableau de bord" description="Bienvenue sur votre espace d'administration" />
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-10">
+      <PageStatCard
+        v-for="(stat, i) in statsDisplay"
+        :key="stat.name"
+        :tone="cycleTone(i)"
+        :name="stat.name"
+        :value="stat.value"
+        :icon="stat.icon"
+        :to="stat.link"
+      />
+    </div>
+
+    <!-- Recent Activity -->
       <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden mb-12">
         <div class="p-6 border-b border-gray-100">
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold text-gray-900">Activité récente</h2>
+            <h2 class="text-xl font-extrabold text-gray-900">Activité récente</h2>
             <UButton
               icon="i-lucide-refresh-cw"
               color="gray"
@@ -61,7 +50,7 @@
                 />
                 <div class="flex-1">
                   <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-gray-900">
+                    <p class="text-sm font-bold text-gray-900">
                       {{ activity.user_name || 'Utilisateur inconnu' }}
                     </p>
                     <span class="text-xs text-gray-500">
@@ -94,7 +83,7 @@
       <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden mb-12">
         <div class="p-6 border-b border-gray-100">
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold text-gray-900">Établissements récents</h2>
+            <h2 class="text-xl font-extrabold text-gray-900">Établissements récents</h2>
             <UButton
               icon="i-lucide-refresh-cw"
               color="gray"
@@ -117,14 +106,14 @@
           
           <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div v-for="establishment in recentEstablishments" :key="establishment.id" 
-              class="bg-gray-50 rounded-xl p-4 hover:bg-gray-100 transition-colors"
+              class="bg-gray-50 rounded-[21px] p-4 hover:bg-gray-100 transition-colors"
             >
               <div class="flex items-start">
-                <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center mr-4">
+                <div class="w-12 h-12 rounded-[21px] bg-white flex items-center justify-center mr-4">
                   <Store class="w-6 h-6 text-gray-500" />
                 </div>
                 <div class="flex-1">
-                  <h3 class="font-medium text-gray-900">{{ establishment.name }}</h3>
+                  <h3 class="font-bold text-gray-900">{{ establishment.name }}</h3>
                   <p class="text-sm text-gray-500 mt-1">
                     Créé le {{ formatDate(establishment.created_at, 'date') }}
                   </p>
@@ -167,6 +156,7 @@
   </template>
   
   <script setup lang="ts">
+import { cycleTone } from '~/utils/palette'
   import { ref, computed, onMounted } from 'vue'
   import { 
     Users, UserCheck, Shield, Activity, Utensils, ShoppingBag, 
@@ -241,7 +231,8 @@
       value: adminStats.value.total_orders.toString(),
       icon: ShoppingBag,
       iconBg: 'bg-amber-50',
-      iconColor: 'text-amber-500'
+      iconColor: 'text-amber-500',
+      link: '/admin/orders'
     },
     { 
       name: 'Produits', 
@@ -438,21 +429,15 @@
     return dateString
   }
   
-  // Load initial data
-  onBeforeMount(() => {
-    console.log('onBeforeMount')
-    loadStats()
-    loadRecentActivity()
-    loadRecentEstablishments()
-  })
   onMounted(() => {
-    console.log('onMounted')
+    // console.log('onMounted')
     loadStats()
     loadRecentActivity()
     loadRecentEstablishments()
   })
   
-  definePageMeta({
-    layout: 'admin'
-  })
+definePageMeta({
+  layout: 'admin',
+  middleware: 'admin-auth'
+})
   </script>

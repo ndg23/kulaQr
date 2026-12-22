@@ -2,7 +2,7 @@
   <div
     class="bg-white py-4 px-6 border-b border-gray-100 flex items-center hover:bg-gray-50 transition-colors duration-200"
   >
-    <div class="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 mr-4 flex items-center justify-center">
+    <div class="w-20 h-20 rounded-[21px] overflow-hidden bg-gray-100 mr-4 flex items-center justify-center">
       <img
         v-if="item.image_url"
         :src="item.image_url"
@@ -14,9 +14,9 @@
     </div>
     
     <div class="flex-grow">
-      <h3 class="text-lg font-mono font-medium text-gray-800 mb-1">{{ item.name }}</h3>
+      <h3 class="text-lg font-mono font-bold text-gray-800 mb-1">{{ item.name }}</h3>
       <p class="text-sm font-mono text-gray-500 mb-2 line-clamp-2">{{ item.description || '' }}</p>
-      <span class="text-lg font-mono font-medium text-gray-700">{{ formatPrice(item.price) }}</span>
+      <span class="text-lg font-mono font-bold text-gray-700">{{ formatPrice(item.price) }}</span>
       
       <!-- Allergens if available -->
       <div v-if="item.allergens && item.allergens.length > 0" class="mt-1">
@@ -34,9 +34,15 @@
     
     <button
       @click="$emit('add', item)"
-      class="ml-4 bg-gray-100 text-gray-800 rounded-full w-8 h-8 flex items-center justify-center focus:outline-none hover:bg-gray-200"
+      :disabled="disabled"
+      :class="[
+        'ml-4 rounded-full w-10 h-10 flex items-center justify-center focus:outline-none transition-colors',
+        disabled 
+          ? 'bg-gray-200 text-gray-400 cursor-not-allowed' 
+          : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+      ]"
     >
-      <Plus class="w-4 h-4" />
+      <Plus class="w-6 h-6" />
     </button>
   </div>
 </template>
@@ -49,6 +55,10 @@ const props = defineProps({
   item: {
     type: Object,
     required: true
+  },
+  disabled: {
+    type: Boolean,
+    default: false
   },
   defaultImage: {
     type: String,

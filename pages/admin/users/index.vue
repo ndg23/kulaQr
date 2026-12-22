@@ -1,246 +1,123 @@
 <template>
-    <div class="p-6 lg:p-8">
-      <!-- Header -->
-      <div class="mb-12">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">Utilisateurs</h1>
-        <p class="text-lg text-gray-600">Gérez vos utilisateurs</p>
-      </div>
-  
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-        <div v-for="stat in statsDisplay" :key="stat.name" 
-          class="bg-white p-8 rounded-[2rem] border border-gray-100 transition-all -hover:scale-[1.02] -hover:shadow-lg"
-        >
-          <div class="flex items-center space-x-6">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center"
-              :class="stat.iconBg"
-            >
-              <component :is="stat.icon" class="w-8 h-8" :class="stat.iconColor" />
-            </div>
-            <div>
-              <p class="text-base text-gray-500 mb-1">{{ stat.name }}</p>
-              <h3 class="text-3xl font-bold text-gray-900">{{ stat.value }}</h3>
-            </div>
-          </div>
-        </div>
-      </div>
-  
-      <!-- Users List -->
-      <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden">
-        <!-- Header with Search and Add -->
-        <div class="p-6 border-b border-gray-100">
-          <div class="flex items-center justify-between">
-            <div class="relative flex-1 max-w-lg">
-              <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                v-model="filters.search"
-                type="search"
-                placeholder="Rechercher un utilisateur..."
-                class="w-full h-12 pl-12 pr-4 rounded-2xl border border-gray-200 focus:border-gray-300 focus:ring focus:ring-blue-50"
-              />
-            </div>
-            <button
-              @click="openUserModal()"
-              class="px-6 py-4 text-base font-semibold border border-gray-300 bg-sky-600 text-white hover:bg-sky-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-700 transition-all"
+  <div>
+    <PageHeader title="Utilisateurs" description="Gérez vos utilisateurs et leurs permissions" />
 
-            >
-              Ajouter un utilisateur
-            </button>
-          </div>
-        </div>
-  
-        <!-- Filters -->
-        <div class="p-4 bg-gray-50 border-b border-gray-100">
-          <div class="flex gap-4">
-            <USelect
-              v-model="filters.role"
-              :options="roleOptions"
-              placeholder="Tous les rôles"
-              class="w-48"
-            />
-            <USelect
-              v-model="filters.subscription_tier"
-              :options="subscriptionOptions"
-              placeholder="Tous les abonnements"
-              class="w-48"
-            />
-          </div>
-        </div>
-  
-        <!-- Table -->
-        <UTable
-          :rows="filteredUsers"
-          :columns="columns"
-          :loading="loading"
-          :empty-state="{ icon: 'i-lucide-users-x', label: 'Aucun utilisateur trouvé' }"
-          hover
-        >
-          <!-- User Column -->
-          <template #user-data="{ row }">
-            <div class="flex items-center space-x-3">
-              <UAvatar
-                :text="getUserInitials(row.full_name)"
-                :color="getUserColor(row.id)"
-                size="sm"
-              />
-              <div>
-                <div class="font-medium text-gray-900">{{ row.full_name }}</div>
-                <div class="text-sm text-gray-500">{{ row.email }}</div>
-              </div>
-            </div>
-          </template>
-  
-          <!-- Role Column -->
-          <template #role-data="{ row }">
-            <UBadge
-              :color="getRoleColor(row.role)"
-              variant="subtle"
-              size="sm"
-            >
-              {{ formatRole(row.role) }}
-            </UBadge>
-          </template>
-  
-          <!-- Subscription Column -->
-          <template #subscription_tier-data="{ row }">
-            <UBadge
-              :color="getSubscriptionColor(row.subscription_tier)"
-              variant="subtle"
-              size="sm"
-            >
-              {{ formatSubscriptionTier(row.subscription_tier) }}
-            </UBadge>
-          </template>
-  
-          <!-- Status Column -->
-          <template #is_active-data="{ row }">
-            <UBadge
-              :color="row.is_active ? 'green' : 'red'"
-              variant="subtle"
-              size="sm"
-            >
-              <div class="flex items-center">
-                <div class="w-1.5 h-1.5 rounded-full mr-1.5"
-                  :class="row.is_active ? 'bg-green-500' : 'bg-red-500'"
-                />
-                {{ row.is_active ? 'Actif' : 'Inactif' }}
-              </div>
-            </UBadge>
-          </template>
-  
-          <!-- Created At Column -->
-          <template #created_at-data="{ row }">
-            <div class="flex flex-col">
-              <span class="text-sm font-medium text-gray-900">
-                {{ formatDate(row.created_at, 'date') }}
-              </span>
-              <span class="text-xs text-gray-500">
-                {{ formatDate(row.created_at, 'time') }}
-              </span>
-            </div>
-          </template>
-  
-          <!-- Last Login Column -->
-          <template #last_login-data="{ row }">
-            <div class="flex flex-col">
-              <span class="text-sm font-medium text-gray-900">
-                {{ formatDate(row.last_login, 'relative') }}
-              </span>
-            </div>
-          </template>
-  
-          <!-- Actions Column -->
-          <template #actions-data="{ row }">
-            <UDropdown
-              :items="[
-                [
-                  {
-                    label: 'Modifier',
-                    icon: 'i-heroicons-pencil-square',
-                    click: () => editUser(row)
-                  },
-                  {
-                    label: 'Voir le profil',
-                    icon: 'i-heroicons-eye',
-                    click: () => viewUser(row)
-                  }
-                ],
-                [
-                  {
-                    label: row.is_active ? 'Désactiver' : 'Activer',
-                    icon: row.is_active ? 'i-heroicons-lock-closed' : 'i-heroicons-lock-open',
-                    click: () => toggleUserStatus(row)
-                  },
-                  {
-                    label: 'Supprimer',
-                    icon: 'i-heroicons-trash',
-                    click: () => deleteUser(row.id),
-                    color: 'red'
-                  }
-                ]
-              ]"
-            >
-              <UButton
-                color="gray"
-                variant="ghost"
-                icon="i-heroicons-ellipsis-horizontal"
-              />
-            </UDropdown>
-          </template>
-        </UTable>
-  
-        <!-- Pagination -->
-        <div class="p-4 border-t border-gray-100">
-          <div class="flex items-center justify-between">
-            <p class="text-sm text-gray-500">
-              Affichage de {{ paginationInfo.showing }} sur {{ paginationInfo.total }} utilisateurs
-            </p>
-            <UPagination
-              v-model="currentPage"
-              :total="filteredUsers.length"
-              :per-page="perPage"
-              size="sm"
-            />
-          </div>
-        </div>
-      </div>
-  
-      <!-- User Modal -->
-      <UserFormModal
-        v-if="showUserModal"
-        :open="showUserModal"
-        :user="selectedUser"
-        @close="closeUserModal"
-        @submit="handleUserSubmitted"
-      />
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-10">
+      <PageStatCard v-for="(stat, i) in statsDisplay" :key="stat.name" :tone="cycleTone(i)" :name="stat.name" :value="stat.value" :icon="stat.icon" />
     </div>
-  </template>
+
+      <!-- Users List with DataTable -->
+      <DataTable
+        :items="users"
+        :columns="tableColumns"
+        :loading="loading"
+        :current-page="currentPage"
+        :per-page="perPage"
+        :total-items="filteredUsers.length"
+        :show-pagination="true"
+        :show-add-button="true"
+        add-button-label="Ajouter"
+        :header-buttons="[
+          { label: 'Manager + Établissement', icon: 'fas fa-store', variant: 'success', action: 'add-manager-establishment' },
+          { label: 'Importer', icon: 'fas fa-upload', variant: 'secondary', action: 'import' },
+          { label: 'Rafraîchir', icon: 'fas fa-sync', variant: 'secondary', action: 'refresh' }
+        ]"
+        empty-title="Aucun utilisateur trouvé"
+        empty-description="Aucun utilisateur ne correspond à vos critères de recherche"
+        empty-icon="fas fa-users"
+        @page-change="currentPage = $event"
+        @update:per-page="perPage = $event"
+        @add="navigateTo('/admin/users/new')"
+        @button-click="handleButtonClick"
+      >
+        <!-- User Column with Avatar -->
+        <template #cell-full_name="{ item }">
+          <div class="flex items-center space-x-3 min-w-[200px]">
+            <div 
+              class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
+              :class="`bg-${getUserColor(item.id)}-500`"
+            >
+              {{ getUserInitials(item.full_name) }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-gray-900 truncate">{{ item.full_name }}</div>
+              <div class="text-xs text-gray-500 truncate">{{ item.email }}</div>
+            </div>
+          </div>
+        </template>
+
+        <!-- Role Column -->
+        <template #cell-role="{ item }">
+          <span
+            class="px-2 py-1 rounded-[21px] text-xs font-bold whitespace-nowrap"
+            :class="getRoleBadgeClass(item.role)"
+          >
+            {{ formatRole(item.role) }}
+          </span>
+        </template>
+
+        <!-- Subscription Column -->
+        <template #cell-subscription_tier="{ item }">
+          <span
+            class="px-2 py-1 rounded-[21px] text-xs font-bold whitespace-nowrap"
+            :class="getSubscriptionBadgeClass(item.subscription_tier)"
+          >
+            {{ formatSubscriptionTier(item.subscription_tier) }}
+          </span>
+        </template>
+
+        <!-- Status Column -->
+        <template #cell-is_active="{ item }">
+          <span
+            class="px-2 py-1 rounded-[21px] text-xs font-bold inline-flex items-center whitespace-nowrap"
+            :class="item.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+          >
+            <div 
+              class="w-1.5 h-1.5 rounded-full mr-1.5 flex-shrink-0"
+              :class="item.is_active ? 'bg-green-500' : 'bg-red-500'"
+            />
+            {{ item.is_active ? 'Actif' : 'Inactif' }}
+          </span>
+        </template>
+
+        <!-- Actions Column -->
+        <template #cell-actions="{ item }">
+          <ActionDropdown
+            :actions="getUserActions(item)"
+            @action="handleUserAction"
+            trigger-text="Actions"
+          />
+        </template>
+      </DataTable>
   
+      </div>
+</template>
+
 <script setup lang="ts">
+import { askConfirm } from '~/composables/useConfirm'
+import { cycleTone } from '~/utils/palette'
 import { ref, computed, reactive, onMounted } from 'vue'
 // import { Users, UserPlus, UserCheck, Shield, Search, Edit, Trash2, RefreshCw, X, CheckCircle, AlertTriangle, Info, Users, ChevronLeft, ChevronRight, Eye, EyeOff, User, Download, UserPlus, UserCheck, UserX, Shield, Mail, Ban, Loader2 } from 'lucide-vue-next'
 import { useCustomToast } from '~/composables/useToast'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 // import { UTable, UPagination } from '@/components/ui/table'
 import { 
-  Plus,  Edit, Trash2, RefreshCw, X, CheckCircle, AlertTriangle, 
+  Plus, Edit, Trash2, RefreshCw, X, CheckCircle, AlertTriangle, 
   Info, Users, ChevronLeft, ChevronRight, Eye, EyeOff, User, Download,
-  UserPlus, UserCheck, UserX, Shield, Mail, Ban, Loader2
+  UserPlus, UserCheck, UserX, Shield, Mail, Ban, Loader2, Search, 
+  CreditCard, UserCog, Store
 } from 'lucide-vue-next';
-import { Dialog, DialogPanel, DialogTitle, TransitionRoot, TransitionChild, Switch } from '@headlessui/vue'
-import UserFormModal from '~/components/admin/UserFormModal.vue'
+import ActionDropdown from '~/components/admin/ActionDropdown.vue'
 // import { UDropdown } from '@/components/ui/dropdown'
 
 const {showToast} = useCustomToast()
 const { client: supabase } = useSupabaseWrapper()
 const loading = ref(false)
-const showUserModal = ref(false)
-const selectedUser = ref(null)
 const currentPage = ref(1)
 const perPage = ref(10)
 
 // State
-const users = ref([])
+const users = ref<any[]>([])
 const stats = ref({
   total: 0,
   active: 0,
@@ -308,19 +185,67 @@ const columns = [
     label: 'Créé le',
     sortable: true,
     id: 'created-col',
-    formatter: (date) => new Date(date).toLocaleDateString('fr-FR')
+    type: 'date'
   },
   {
     key: 'last_login',
     label: 'Dernière connexion',
     sortable: true,
     id: 'last-login-col',
-    formatter: (date) => new Date(date).toLocaleDateString('fr-FR')
+    type: 'datetime'
   },
   {
     key: 'actions',
     label: 'Actions',
     sortable: false
+  }
+]
+
+// Table columns for DataTable component
+const tableColumns = [
+  {
+    key: 'full_name',
+    label: 'Utilisateur',
+    sortable: true,
+    width: '25%'
+  },
+  {
+    key: 'role',
+    label: 'Rôle',
+    sortable: true,
+    width: '12%'
+  },
+  {
+    key: 'subscription_tier',
+    label: 'Abonnement',
+    sortable: true,
+    width: '12%'
+  },
+  {
+    key: 'is_active',
+    label: 'Statut',
+    sortable: true,
+    width: '10%'
+  },
+  {
+    key: 'created_at',
+    label: 'Créé le',
+    sortable: true,
+    type: 'date' as const,
+    width: '12%'
+  },
+  {
+    key: 'last_login',
+    label: 'Dernière connexion',
+    sortable: true,
+    type: 'datetime' as const,
+    width: '17%'
+  },
+  {
+    key: 'actions',
+    label: 'Actions',
+    sortable: false,
+    width: '12%'
   }
 ]
 
@@ -358,26 +283,17 @@ const statsDisplay = computed(() => [
   { 
     name: 'Total utilisateurs', 
     value: stats.value.total.toString(),
-    icon: Users,
-    iconBg: 'bg-blue-50',
-    iconColor: 'text-blue-500',
-    borderColor: 'border-blue-500'
+    icon: Users
   },
   { 
     name: 'Utilisateurs actifs', 
     value: stats.value.active.toString(),
-    icon: UserCheck,
-    iconBg: 'bg-green-50',
-    iconColor: 'text-green-500',
-    borderColor: 'border-green-500'
+    icon: UserCheck
   },
   { 
     name: 'Administrateurs', 
     value: stats.value.admin.toString(),
-    icon: Shield,
-    iconBg: 'bg-purple-50',
-    iconColor: 'text-purple-500',
-    borderColor: 'border-purple-500'
+    icon: Shield
   }
 ])
 
@@ -406,22 +322,22 @@ const paginationInfo = computed(() => {
 })
 
 // Helper methods
-const getUserInitials = (name) => {
+const getUserInitials = (name: string) => {
   if (!name) return '?'
   return name.split(' ')
-    .map(word => word[0])
+    .map((word: string) => word[0])
     .join('')
     .toUpperCase()
     .substring(0, 2)
 }
 
-const getUserColor = (id) => {
-  const colors = ['blue', 'green', 'red', 'yellow', 'purple', 'pink', 'orange', 'cyan']
+const getUserColor = (id: string) => {
+  const colors = ['blue', 'green', 'red', 'yellow', 'purple', 'pink', 'orange', 'cyan', 'teal', 'indigo', 'lime', 'emerald', 'fuchsia', 'rose', 'amber', 'violet', 'sky','gray', 'slate', 'stone', 'neutral', 'zinc', 'burgundy', 'navy', 'olive', 'maroon', 'turquoise', 'magenta']
   const index = Math.abs(hashString(id.toString()) % colors.length)
   return colors[index]
 }
 
-const hashString = (str) => {
+const hashString = (str: string) => {
   let hash = 0
   for (let i = 0; i < str.length; i++) {
     hash = ((hash << 5) - hash) + str.charCodeAt(i)
@@ -430,16 +346,28 @@ const hashString = (str) => {
   return hash
 }
 
-const getRoleColor = (role) => {
+const getRoleColor = (role: string) => {
   switch (role) {
     case 'admin': return 'purple'
     case 'manager': return 'blue'
+    case 'staff': return 'green'
+    case 'owner': return 'orange'
     default: return 'gray'
   }
 }
 
-const getSubscriptionColor = (tier) => {
-  const colors = {
+const getRoleBadgeClass = (role: string) => {
+  switch (role) {
+    case 'admin': return 'bg-purple-100 text-purple-800'
+    case 'manager': return 'bg-blue-100 text-blue-800'
+    case 'staff': return 'bg-green-100 text-green-800'
+    case 'owner': return 'bg-orange-100 text-orange-800'
+    default: return 'bg-gray-100 text-gray-800'
+  }
+}
+
+const getSubscriptionColor = (tier: string) => {
+  const colors: Record<string, string> = {
     'free': 'gray',
     'premium': 'purple',
     'pro': 'blue'
@@ -447,8 +375,17 @@ const getSubscriptionColor = (tier) => {
   return colors[tier] || 'gray'
 }
 
-const formatSubscriptionTier = (tier) => {
-  const formats = {
+const getSubscriptionBadgeClass = (tier: string) => {
+  const classes: Record<string, string> = {
+    'free': 'bg-gray-100 text-gray-800',
+    'premium': 'bg-purple-100 text-purple-800',
+    'pro': 'bg-blue-100 text-blue-800'
+  }
+  return classes[tier] || 'bg-gray-100 text-gray-800'
+}
+
+const formatSubscriptionTier = (tier: string) => {
+  const formats: Record<string, string> = {
     'free': 'Gratuit',
     'premium': 'Premium',
     'pro': 'Pro'
@@ -457,48 +394,27 @@ const formatSubscriptionTier = (tier) => {
 }
 
 // Formatage des rôles
-const formatRole = (role) => {
-  const roles = {
+const formatRole = (role: string) => {
+  const roles: Record<string, string> = {
     'admin': 'Administrateur',
-    'manager': 'Gérant'
+    'manager': 'Gérant',
+    'staff': 'Staff',
+    'owner': 'Propriétaire'
   }
   return roles[role] || role
 }
 
-// Methods
-const openUserModal = (user = null) => {
-  selectedUser.value = user
-  showUserModal.value = true
-}
+// Navigation : chaque action a sa page
+const editUser = (user: any) => navigateTo(`/admin/users/${user.id}/edit`)
+const changeUserRole = (user: any) => navigateTo(`/admin/users/${user.id}/role`)
+const manageSubscription = (user: any) => navigateTo(`/admin/users/${user.id}/subscription`)
 
-const closeUserModal = () => {
-  showUserModal.value = false
-  selectedUser.value = null
-}
-
-const handleUserSubmitted = () => {
-  loadUsers()
-}
-
-const editUser = (user) => {
-  selectedUser.value = { ...user }
-  Object.assign(userForm, {
-    full_name: user.full_name,
-    email: user.email,
-    role: user.role,
-    is_active: user.is_active,
-    subscription_tier: user.subscription_tier,
-    subscription_ends_at: user.subscription_ends_at
-  })
-  showUserModal.value = true
-}
-
-const viewUser = (user) => {
+const viewUser = (user: any) => {
   // Rediriger vers la page de profil utilisateur
   navigateTo(`/admin/users/${user.id}`)
 }
 
-const toggleUserStatus = async (user) => {
+const toggleUserStatus = async (user: any) => {
   try {
     loading.value = true
     const { error } = await supabase
@@ -518,8 +434,8 @@ const toggleUserStatus = async (user) => {
   }
 }
 
-const deleteUser = async (id) => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) return
+const deleteUser = async (id: string) => {
+  if (!(await askConfirm('Supprimer cet utilisateur ?', 'Supprimer', 'Cette action est définitive.'))) return
 
   try {
     loading.value = true
@@ -541,12 +457,108 @@ const deleteUser = async (id) => {
   }
 }
 
+const handleButtonClick = (action: string) => {
+  console.log('Button clicked with action:', action)
+  
+  switch (action) {
+    case 'add-manager-establishment':
+      navigateTo('/admin/establishments/new')
+      break
+    case 'import':
+      showToast.info('Fonctionnalité d\'importation à venir')
+      break
+    case 'refresh':
+      loadUsers()
+      showToast.success('Liste rafraîchie')
+      break
+    default:
+      console.warn('Unknown action:', action)
+      showToast.error(`Action inconnue: ${action}`)
+  }
+}
+
+// Get user actions for dropdown
+const getUserActions = (user: any) => {
+  const actions = [
+    {
+      id: 'edit',
+      label: 'Modifier',
+      icon: Edit,
+      variant: 'primary' as const,
+      callback: () => editUser(user)
+    },
+    {
+      id: 'subscription',
+      label: 'Gérer Abonnement',
+      icon: CreditCard,
+      variant: 'primary' as const,
+      callback: () => manageSubscription(user)
+    },
+    ...(user.role === 'owner' || user.role === 'manager' ? [{
+      id: 'assign',
+      label: 'Assigner un établissement',
+      icon: Store,
+      variant: 'primary' as const,
+      callback: () => navigateTo(`/admin/users/${user.id}/assign`)
+    }] : []),
+    {
+      id: 'role',
+      label: 'Changer Rôle',
+      icon: UserCog,
+      variant: 'secondary' as const,
+      callback: () => changeUserRole(user)
+    },
+    {
+      id: 'view',
+      label: 'Voir Profil',
+      icon: Eye,
+      variant: 'secondary' as const,
+      callback: () => viewUser(user)
+    }
+  ]
+
+  // Add status-specific actions
+  if (user.is_active) {
+    actions.push({
+      id: 'suspend',
+      label: 'Suspendre',
+      icon: Ban,
+      variant: 'danger' as const,
+      callback: () => toggleUserStatus(user)
+    })
+  } else {
+    actions.push({
+      id: 'activate',
+      label: 'Activer',
+      icon: CheckCircle,
+      variant: 'primary' as const,
+      callback: () => toggleUserStatus(user)
+    })
+  }
+
+  // Add delete for non-admin users
+  if (user.role !== 'admin') {
+    actions.push({
+      id: 'delete',
+      label: 'Supprimer',
+      icon: Trash2,
+      variant: 'danger' as const,
+      callback: () => deleteUser(user.id)
+    })
+  }
+
+  return actions
+}
+
+// Handle action from dropdown
+const handleUserAction = (action: any) => {
+  // Actions are handled by their callbacks
+}
+
 // Load initial data
 onMounted(() => {
   loadUsers()
 })
 
-definePageMeta({
-  layout: 'admin'
-})
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 </script>

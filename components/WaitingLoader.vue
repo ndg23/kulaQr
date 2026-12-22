@@ -1,117 +1,302 @@
 <template>
-  <div v-if="isVisible" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-    <div class="bg-white p-6 rounded-2xl max-w-md w-full mx-4 shadow-xl animate-zoom-in">
-      <div class="flex flex-col items-center text-center">
-        
-        <!-- Spinner pour le chargement -->
-        <div v-if="status === 'loading'" class="mb-4">
-          <div class="w-16 h-16 border-4 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
-        </div>
-        
-        <!-- Animation d'attente -->
-        <div v-else-if="status === 'waiting'" class="mb-4">
-          <div class="w-16 h-16 relative flex items-center justify-center">
-            <div class="absolute inset-0 border-4 border-blue-200 rounded-full"></div>
-            <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+  <div v-if="isVisible" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
+    <div class="bg-white rounded-[34px] ring-1 ring-gray-200 max-w-sm w-full overflow-hidden animate-slideUp">
+
+      <!-- Header minimaliste -->
+      <div class="px-10 pt-10 pb-8">
+        <div class="flex items-center justify-center mb-8">
+          <div :class="[
+            'w-20 h-20 rounded-full flex items-center justify-center transition-all',
+            getStatusBg(status)
+          ]">
+            <component 
+              :is="getStatusIcon(status)" 
+              :class="[
+                'transition-all',
+                status === 'loading' ? 'w-8 h-8 animate-spin' : 'w-9 h-9',
+                getStatusColor(status)
+              ]" 
+            />
           </div>
         </div>
-        
-        <!-- Animation de succès -->
-        <div v-else-if="status === 'success'" class="mb-4">
-          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
-            <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-          </div>
-        </div>
-        
-        <!-- Animation de rejet/erreur -->
-        <div v-else-if="status === 'rejected'" class="mb-4">
-          <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
-            <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-          </div>
-        </div>
-        
-        <h3 class="text-lg font-semibold text-gray-900 mt-2">
-          {{ title }}
-        </h3>
-        
-        <p class="text-gray-600 mt-2">
-          {{ statusMessage || defaultMessage }}
+
+        <h2 class="text-3xl font-extrabold text-gray-900 text-center mb-3 tracking-tight">
+          {{ getStatusTitle(status) }}
+        </h2>
+        <p class="text-gray-500 text-center text-base leading-relaxed">
+          {{ message || defaultMessage }}
         </p>
+      </div>
+
+      <!-- Détails de commande -->
+      <div v-if="order && status !== 'loading'" class="px-10 pb-8">
+        <div class="bg-gray-50 rounded-[34px] p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">Commande</span>
+            <span class="font-bold text-gray-900">#{{ orderNumber }}</span>
+          </div>
+          <div v-if="tableNumber" class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">Emplacement N°</span>
+            <span class="font-bold text-gray-900">{{ tableNumber }}</span>
+          </div>
+          <!-- <div v-for="order   in source" class="flex items-center justify-between">
+            <span class="text-sm text-gray-500">Établissement</span>
+            <span class="font-bold text-gray-900">{{ establishmentName }}</span>
+          </div> -->
+          <div class="flex items-center justify-between pt-3 border-t border-gray-200">
+            <span class="text-sm text-gray-500">Total</span>
+            <span class="font-extrabold text-gray-900 text-lg">{{ formatPrice(order?.total_amount) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de progression (loading states) -->
+      <div v-if="['loading', 'pending', 'confirmed', 'processing'].includes(status)" class="px-10 pb-8">
+        <div class="flex items-center justify-center gap-2 mb-4">
+          <div :class="[
+            'w-1.5 h-1.5 rounded-full animate-pulse',
+            getStatusDotColor(status)
+          ]"></div>
+          <span class="text-xs text-gray-500 font-bold">{{ getProgressText(status) }}</span>
+        </div>
+        <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+          <div 
+            :class="[
+              'h-full rounded-full transition-all duration-1000 ease-out',
+              getStatusBarColor(status)
+            ]" 
+            :style="{ width: progressWidth }"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div v-if="status !== 'loading'" class="px-10 pb-10 flex gap-3">
+        <button
+          v-if="['pending'].includes(status) && cancelable"
+          @click="$emit('cancel')"
+          class="flex-1 h-12 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-900 rounded-full font-bold text-sm transition-all"
+        >
+          Annuler
+        </button>
+
+        <button
+          v-if="status === 'completed'"
+          @click="$emit('close')"
+          class="flex-1 h-12 bg-gray-900 hover:bg-gray-800 active:bg-gray-950 text-white rounded-full font-bold text-sm transition-all"
+        >
+          Fermer
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
+import { CheckCircle, Loader2, Clock, Coffee, Check } from 'lucide-vue-next'
 
 const props = defineProps({
-  isVisible: {
-    type: Boolean,
-    default: false
-  },
+  isVisible: Boolean,
   status: {
     type: String,
     default: 'loading',
-    validator: (value) => ['loading', 'waiting', 'success', 'rejected'].includes(value)
+    validator: (v) => ['loading', 'pending', 'confirmed', 'processing', 'completed'].includes(v)
   },
-  statusMessage: {
-    type: String,
-    default: ''
-  }
+  message: String,
+  cancelable: Boolean,
+  order: Object,
+  orderNumber: String,
+  tableNumber: [String, Number],
+  establishmentName: String
 })
 
-const title = computed(() => {
-  switch (props.status) {
-    case 'loading':
-      return 'Envoi de la commande...'
-    case 'waiting':
-      return 'En attente de confirmation'
-    case 'success':
-      return 'Commande confirmée !'
-    case 'rejected':
-      return 'Commande annulée'
-    default:
-      return 'Traitement en cours'
-  }
+defineEmits(['close', 'cancel'])
+
+const progressWidth = ref('20%')
+
+watch(() => props.status, (newStatus) => {
+  updateProgress(newStatus)
 })
+
+onMounted(() => {
+  updateProgress(props.status)
+})
+
+const updateProgress = (status) => {
+  const progressMap = {
+    'loading': '25%',
+    'pending': '40%',
+    'confirmed': '60%',
+    'processing': '80%',
+    'completed': '100%'
+  }
+  
+  setTimeout(() => {
+    progressWidth.value = progressMap[status] || '20%'
+  }, 100)
+}
+
+const formatPrice = (price) => {
+  if (!price || isNaN(price)) return '0 F CFA'
+  return new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'XOF',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(Number(price))
+}
+
+const getStatusIcon = (status) => {
+  switch (status) {
+    case 'loading': return Loader2
+    case 'pending': return Clock
+    case 'confirmed': return Check
+    case 'processing': return Coffee
+    case 'completed': return CheckCircle
+    default: return Loader2
+  }
+}
+
+const getStatusBg = (status) => {
+  switch (status) {
+    case 'loading': return 'bg-gray-100'
+    case 'pending': return 'bg-yellow-50'
+    case 'confirmed': return 'bg-blue-50'
+    case 'processing': return 'bg-orange-50'
+    case 'completed': return 'bg-green-50'
+    default: return 'bg-gray-100'
+  }
+}
+
+const getStatusColor = (status) => {
+  switch (status) {
+    case 'loading': return 'text-gray-700'
+    case 'pending': return 'text-yellow-600'
+    case 'confirmed': return 'text-blue-600'
+    case 'processing': return 'text-orange-600'
+    case 'completed': return 'text-green-600'
+    default: return 'text-gray-700'
+  }
+}
+
+const getStatusDotColor = (status) => {
+  switch (status) {
+    case 'loading': return 'bg-gray-500'
+    case 'pending': return 'bg-yellow-500'
+    case 'confirmed': return 'bg-blue-500'
+    case 'processing': return 'bg-orange-500'
+    case 'completed': return 'bg-green-500'
+    default: return 'bg-gray-500'
+  }
+}
+
+const getStatusBarColor = (status) => {
+  switch (status) {
+    case 'loading': return 'bg-gray-500'
+    case 'pending': return 'bg-yellow-500'
+    case 'confirmed': return 'bg-blue-500'
+    case 'processing': return 'bg-orange-500'
+    case 'completed': return 'bg-green-500'
+    default: return 'bg-gray-500'
+  }
+}
+
+const getStatusTitle = (status) => {
+  switch (status) {
+    case 'loading': return 'Envoi en cours...'
+    case 'pending': return 'En attente...'
+    case 'confirmed': return 'Confirmée'
+    case 'processing': return 'En préparation...'
+    case 'completed': return 'Terminée'
+    default: return 'Commande'
+  }
+}
+
+const getProgressText = (status) => {
+  switch (status) {
+    case 'loading': return 'Transmission de la commande'
+    case 'pending': return 'Attente de confirmation'
+    case 'confirmed': return 'Commande confirmée'
+    case 'processing': return 'Préparation en cours'
+    case 'completed': return 'Commande prête'
+    default: return 'En cours'
+  }
+}
 
 const defaultMessage = computed(() => {
   switch (props.status) {
-    case 'loading':
-      return 'Nous envoyons votre commande au restaurant...'
-    case 'waiting':
-      return 'Le restaurant est en train de traiter votre commande.'
-    case 'success':
-      return 'Votre commande a été acceptée !'
-    case 'rejected':
-      return 'Votre commande a été refusée par le restaurant.'
-    default:
-      return 'Veuillez patienter...'
+    case 'loading': return 'Transmission de votre commande au restaurant'
+    case 'pending': return 'Votre commande est en attente de confirmation'
+    case 'confirmed': return 'Le restaurant a confirmé votre commande'
+    case 'processing': return 'Votre commande est en cours de préparation'
+    case 'completed': return 'Votre commande est prête à être servie'
+    default: return 'Veuillez patienter'
   }
 })
 </script>
 
 <style scoped>
-@keyframes zoom-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+/* Animations */
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
-.animate-zoom-in {
-  animation: zoom-in 0.2s ease-out;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.8); }
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
 .animate-pulse {
-  animation: pulse 1.5s infinite;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
-</style> 
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Transitions */
+button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* Backdrop */
+.bg-black\/30 {
+  background-color: rgba(0, 0, 0, 0.3);
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal animation */
+.animate-slideUp {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Focus states */
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1);
+}
+</style>

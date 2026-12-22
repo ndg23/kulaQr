@@ -1,13 +1,9 @@
 <template>
-  <div class="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      <div class="p-6 border-b border-gray-100">
-        <h1 class="text-xl font-semibold text-gray-900">Profil utilisateur</h1>
-        <p class="mt-1 text-sm text-gray-500">
-          Gérez vos informations personnelles et vos préférences
-        </p>
-      </div>
+  <div>
+    <PageHeader title="Paramètres" description="Établissement et profil" />
+    <ManagerSettingsTabs />
 
+    <div class="bg-white rounded-[2rem] border border-gray-200 overflow-hidden">
       <form @submit.prevent="handleSubmit" class="p-6 space-y-6">
         <!-- Avatar -->
         <div class="flex items-center space-x-6">
@@ -24,7 +20,7 @@
             <button
               type="button"
               @click="triggerFileInput"
-              class="absolute bottom-0 right-0 bg-blue-500 text-white p-1.5 rounded-full shadow-sm hover:bg-blue-600 transition-colors"
+              class="absolute bottom-0 right-0 bg-gray-900 text-white p-2 rounded-full hover:bg-gray-800 transition-colors"
             >
               <Camera class="h-4 w-4" />
             </button>
@@ -37,7 +33,7 @@
             />
           </div>
           <div>
-            <h3 class="text-lg font-medium text-gray-900">
+            <h3 class="text-lg font-bold text-gray-900">
               {{ user?.user_metadata?.full_name || user?.email }}
             </h3>
             <p class="text-sm text-gray-500">{{ user?.email }}</p>
@@ -46,15 +42,17 @@
 
         <!-- Personal Information -->
         <div class="space-y-4">
-          <h3 class="text-lg font-medium text-gray-900">Informations personnelles</h3>
+          <h3 class="text-lg font-bold text-gray-900">Informations personnelles</h3>
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-fullName"
             v-model="form.fullName"
             label="Nom complet"
             :error="errors.fullName"
           />
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-email"
             v-model="form.email"
             type="email"
             label="Email"
@@ -62,7 +60,8 @@
             :error="errors.email"
           />
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-phone"
             v-model="form.phone"
             type="tel"
             label="Téléphone"
@@ -72,16 +71,18 @@
 
         <!-- Security -->
         <div class="space-y-4">
-          <h3 class="text-lg font-medium text-gray-900">Sécurité</h3>
+          <h3 class="text-lg font-bold text-gray-900">Sécurité</h3>
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-currentPassword"
             v-model="form.currentPassword"
             type="password"
             label="Mot de passe actuel"
             :error="errors.currentPassword"
           />
           
-          <FormInput
+          <FloatLabelInput
+            id="profile-newPassword"
             v-model="form.newPassword"
             type="password"
             label="Nouveau mot de passe"
@@ -93,14 +94,14 @@
         <div class="flex justify-end space-x-3 pt-6">
           <button
             type="button"
-            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+            class="h-12 px-6 bg-gray-100 rounded-full font-bold text-gray-900 hover:bg-gray-200 transition-colors"
             @click="resetForm"
           >
             Annuler
           </button>
           <button
             type="submit"
-            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
+            class="h-12 px-6 bg-kula-500 text-black rounded-full font-bold hover:brightness-95 transition-colors disabled:opacity-50"
             :disabled="loading"
           >
             <span v-if="loading" class="flex items-center">
@@ -120,7 +121,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { UserCircle, Camera, Loader2 } from 'lucide-vue-next'
-import FormInput from '~/components/ui/FormInput.vue'
+import FloatLabelInput from '~/components/FloatLabelInput.vue'
 import { useCustomToast } from '~/composables/useToast'
 
 const { showToast } = useCustomToast()
@@ -330,12 +331,3 @@ definePageMeta({
   layout: 'manager'
 })
 </script>
-
-<style scoped>
-.bg-facebook {
-  background-color: #1877F2;
-}
-.bg-facebook-dark {
-  background-color: #166FE5;
-}
-</style>

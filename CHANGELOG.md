@@ -19,6 +19,88 @@
 
 ## Versions
 
+### [Non publié]
+
+#### 🎨 Commandes simplifiées
+- Commandes rangées par étape (Nouvelles, À préparer, En préparation), la plus ancienne d'abord, avec le temps d'attente
+- Un seul bouton principal par commande, et « Annuler » pendant 8 secondes après une erreur
+- Nouvelle commande avec photos et ticket, pour le caissier, le serveur et le gérant
+- Personnel : la nouvelle commande s'ouvre dans un volet, sans quitter la liste
+- Connexion du personnel avec grand clavier de code ; l'identifiant est retenu sur l'appareil
+- Même écran pour le gérant et le personnel
+
+#### 🎨 Produits en grille
+- Grille de produits avec recherche, catégorie et filtre Disponibles / Épuisés, la même pour le gérant et l'admin
+
+#### 🐛 Navigation
+- Des pages restaient vides jusqu'au rechargement (transition de page `out-in` sans animation, retirée)
+
+#### 🎨 Fenêtres et champs
+- Une seule fenêtre (elle monte du bas), y compris pour les confirmations, à la place des boîtes du navigateur
+- Un seul style de champ, en pilule avec libellé flottant ; accent orange Kula
+
+#### 🎨 Connexion et inscription
+- Même modèle pour toutes les pages : grande accroche, champs et boutons en pilule
+- « Mot de passe oublié » fonctionne : demande du lien et choix du nouveau mot de passe
+
+#### ✨ QR des tables
+- Le QR est créé avec la table et suit son numéro ; il ne manque plus jamais
+
+#### 🎨 Admin
+- Le menu d'un établissement affiche ses vrais produits et catégories, modifiables (au lieu de données d'exemple)
+- Fiche établissement et commandes simplifiées ; anciennes pages en double supprimées
+
+#### 🎨 Espace gérant sans doublons
+- Tableau : chiffres du jour comparés à hier, commandes à traiter, puis dernières commandes (chaque commande n'apparaît qu'une fois)
+- Une seule carte de commande pour le tableau, l'écran Commandes et le personnel ; page de détail dans l'espace gérant
+- Personnel, catégories, tables, activité et support QR : une seule liste par écran, même en-tête partout
+- Paramètres : onglets Établissement / Mon profil
+
+#### 🐛 Corrections de l'espace gérant
+- « Panier moyen » affiche la moyenne du jour (au lieu de 0)
+- Le numéro d'une commande ne change plus quand une nouvelle arrive
+- La première commande de la journée déclenche aussi l'alerte
+- Annuler une demande de support QR fonctionne
+- Le personnel peut faire avancer une commande confirmée depuis son détail
+
+#### ✨ Tableau de bord
+- Entrée « Tableau » dans le menu gérant : accueil conservé, avec la liste détaillée des dernières commandes
+- Commandes en temps réel (broadcast) pour le gérant, le personnel et le client
+
+#### 🔒 Sécurité
+- Les commandes ne sont plus lisibles ni annulables par tous avec la clé publique (exécuter `bdd/migration_securite_commandes.sql`)
+- Des articles ne peuvent être ajoutés qu'à une commande en attente de moins de 10 minutes
+
+#### 🎨 Page Partage
+- Une seule carte : QR du menu, Partager, Copier, Image
+
+#### 🐛 Corrections
+- Le lien partagé ouvre le bon menu (au lieu de « Établissement introuvable »)
+- Le menu ouvert sans numéro de table se consulte sans alerte « QR code invalide »
+
+#### 🎨 Style plat et gras
+- Toutes les pages : sans ombres ni dégradés, boutons et champs en pilule, cartes très arrondies, textes plus gras
+
+#### 🎨 Écrans simplifiés
+- Personnel : un seul écran « Commandes » selon le rôle, avec un seul bouton d'action par commande
+- Photos des produits dans le menu du gérant et les commandes du personnel
+- Menu : liste des produits avec interrupteur Disponible / Épuisé, sans cartes de statistiques
+- QR & tables : un seul écran, avec « Imprimer tous les QR »
+- Nouveau compte actif dès l'inscription, essai de 7 jours (exécuter `bdd/migration_essai_immediat.sql`)
+
+#### ✨ Nouvelles fonctionnalités
+- Rôle **Caissier** pour le personnel, avec accès aux commandes (exécuter `bdd/migration_cashier.sql`)
+- `bdd/seed_exploitation.mjs` : carte, tables, personnel et commandes d'exemple pour un établissement
+
+#### 🎨 Design/UI/UX
+- Espace gérant ramené à 4 entrées : Commandes, Menu, QR & tables, Plus (barre en bas sur mobile)
+- Onglets Produits / Catégories dans le menu
+- Inscription sur un seul écran ; l'adresse se renseigne dans les paramètres
+- Écran serveur : vue « À traiter » par défaut
+
+#### 🐛 Corrections
+- Le téléphone saisi à l'inscription est enregistré sur le profil
+
 ### [0.6.1] - 15 Mai 2025 🍽️
 
 #### ✨ Nouvelles fonctionnalités
@@ -270,7 +352,7 @@
 
 #### ✨ Nouvelles fonctionnalités
 - **Page d'accueil**
-  - Design inspiré d'Apple
+  - Design inspiré 
   - Animations fluides
   - Mise en page responsive
   - Sections Features et Stats
@@ -328,11 +410,19 @@
 
 ### ✨ Fonctionnalités à venir
 - **Refonte de la section témoignages**
-  - Design inspiré d'Apple
+  - Design inspiré 
   - Images plus grandes et impactantes des restaurants
   - Nouveau layout en colonnes complètes
   - Animations et transitions améliorées
   - Meilleure mise en valeur des retours clients
+
+- **Refonte de l'interface QR Code** 🎨
+  - Design minimaliste inspiré 
+  - Interface simplifiée et plus intuitive
+  - Statistiques de scan en temps réel
+  - Options de partage optimisées pour les réseaux sociaux
+  - Visualisation claire et immédiate du QR code
+  - Expérience utilisateur plus fluide et épurée
 
 ### 🎨 Améliorations prévues
 - **Design et expérience utilisateur**

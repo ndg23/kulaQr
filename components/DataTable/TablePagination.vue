@@ -3,11 +3,11 @@
     <!-- Info pagination -->
     <div class="text-sm text-gray-700">
       Affichage de
-      <span class="font-medium">{{ startIndex }}</span>
+      <span class="font-bold">{{ startIndex }}</span>
       à
-      <span class="font-medium">{{ endIndex }}</span>
+      <span class="font-bold">{{ endIndex }}</span>
       sur
-      <span class="font-medium">{{ total }}</span>
+      <span class="font-bold">{{ total }}</span>
       résultats
     </div>
 

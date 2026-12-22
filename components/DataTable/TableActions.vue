@@ -3,10 +3,10 @@
     <div class="bg-white/80 p-2 flex items-center gap-2">
       <!-- Export CSV -->
       <UButton
-        class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-green-700 border border-green-200/50 hover:border-green-300/50"
+        class="flex items-center gap-2 px-4 py-2 rounded-[21px] text-sm font-bold text-green-700 border border-green-200/50 hover:border-green-300/50"
         @click="exportData('csv')"
       >
-        <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
+        <div class="w-8 h-8 rounded-[21px] bg-green-100 flex items-center justify-center">
           <UIcon name="i-heroicons-document-arrow-down" class="w-4 h-4" />
         </div>
         <span>CSV</span>
@@ -14,10 +14,10 @@
 
       <!-- Export Excel -->
       <UButton
-        class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-blue-700 border border-blue-200/50 hover:border-blue-300/50"
+        class="flex items-center gap-2 px-4 py-2 rounded-[21px] text-sm font-bold text-blue-700 border border-blue-200/50 hover:border-blue-300/50"
         @click="exportData('excel')"
       >
-        <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+        <div class="w-8 h-8 rounded-[21px] bg-blue-100 flex items-center justify-center">
           <UIcon name="i-heroicons-table-cells" class="w-4 h-4" />
         </div>
         <span>Excel</span>
@@ -25,10 +25,10 @@
 
       <!-- Export JSON -->
       <UButton
-        class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-purple-700 border border-purple-200/50 hover:border-purple-300/50"
+        class="flex items-center gap-2 px-4 py-2 rounded-[21px] text-sm font-bold text-purple-700 border border-purple-200/50 hover:border-purple-300/50"
         @click="exportData('json')"
       >
-        <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center">
+        <div class="w-8 h-8 rounded-[21px] bg-purple-100 flex items-center justify-center">
           <UIcon name="i-heroicons-code-bracket" class="w-4 h-4" />
         </div>
         <span>JSON</span>
@@ -38,10 +38,10 @@
 
       <!-- Print -->
       <UButton
-        class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-orange-700 border border-orange-200/50 hover:border-orange-300/50"
+        class="flex items-center gap-2 px-4 py-2 rounded-[21px] text-sm font-bold text-orange-700 border border-orange-200/50 hover:border-orange-300/50"
         @click="printData"
       >
-        <div class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">
+        <div class="w-8 h-8 rounded-[21px] bg-orange-100 flex items-center justify-center">
           <UIcon name="i-heroicons-printer" class="w-4 h-4" />
         </div>
         <span>Imprimer</span>

@@ -45,7 +45,7 @@
         </div>
         
         <div class="flex items-center">
-          <span class="font-medium text-gray-800">{{ formatPrice(totalPrice) }}</span>
+          <span class="font-bold text-gray-800">{{ formatPrice(totalPrice) }}</span>
         </div>
       </div>
 
@@ -92,13 +92,13 @@
             <!-- Bouton supprimer -->
             <button 
               @click="$emit('remove-item', item.id)"
-              class="absolute top-3 right-0 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
+              class="absolute top-3 right-0 w-10 h-10  border border-gray-300 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
             >
-              <Trash2 class="w-4 h-4" />
+              <X class="w-8 h-8" />
             </button>
 
             <div class="flex flex-col pr-8">
-              <span class="font-medium">{{ item.name }}</span>
+              <span class="font-bold">{{ item.name }}</span>
               <span class="text-sm text-gray-500">{{ formatPrice(item.price) }}</span>
               <div v-if="item.note" class="text-sm text-gray-500 mt-1">
                 Note: {{ item.note }}
@@ -107,14 +107,16 @@
                 <div class="flex items-center space-x-2">
                   <button 
                     @click="$emit('remove', item.id)" 
-                    class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center"
+                    class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
                   >
                     <Minus class="w-5 h-5" />
                   </button>
-                  <span class="mx-3 font-medium w-5 text-center">{{ item.quantity }}</span>
+                  <span class="mx-3 font-bold w-5 text-center">{{ item.quantity }}</span>
                   <button
                     @click="$emit('increment', item.id)"
-                    class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center"
+                    v-if="item.quantity<5"
+                    class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+                    :disabled="item.quantity>=5"
                   >
                     <Plus class="w-5 h-5" />
                   </button>
@@ -135,27 +137,28 @@
       <div v-if="isExpanded" class="px-4 py-4 bg-white border-t border-gray-100 mt-auto space-y-3">
         <div class="flex justify-between py-2">
           <span class="text-gray-600">Sous-total</span>
-          <span class="font-medium">{{ formatPrice(totalPrice) }}</span>
+          <span class="font-bold">{{ formatPrice(totalPrice) }}</span>
         </div>
         
         <button
           @click="handleOrder"
-          class="w-full py-3 bg-black hover:bg-gray-800 text-white font-medium rounded-xl transition-all transform active:scale-95 flex items-center justify-center"
+          class="w-full py-3 bg-red-500 rounded-full hover:bg-red-800 text-white font-bold rounded-full transition-all transform active:scale-95 flex items-center justify-center"
           :disabled="cart.length === 0"
           :class="{ 'opacity-50 cursor-not-allowed': cart.length === 0 }"
         >
-          <span class="relative">
+          <span class="relative text-white text-lg font-bold  ">
             Commander maintenant
           </span>
-          <ArrowRight class="ml-2 w-5 h-5" />
+          <ArrowRight class="ml-2 w-5 h-5 " />
         </button>
 
         <button 
           @click="$emit('toggle')"
-          class="w-full py-3 border border-gray-200 text-gray-600 font-medium rounded-xl hover:bg-gray-50 transition-colors"
+          class="w-full py-3 border border-gray-200 text-gray-600 font-bold rounded-full hover:bg-gray-50 transition-colors"
         >
-          Fermer
-        </button>
+<span class="text-red-500">          Fermer
+</span>
+      </button>
       </div>
     </div>
   </div>
@@ -170,7 +173,7 @@ import {
   Minus, 
   SquarePen,
   ArrowRight,
-  Trash2 
+  Trash2 ,X
 } from 'lucide-vue-next'
 import type { CartItem } from '~/types'
 

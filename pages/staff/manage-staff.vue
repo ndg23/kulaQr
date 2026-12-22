@@ -15,7 +15,7 @@
           </div>
           <button 
             @click="openAddStaffModal"
-            class="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full font-medium hover:bg-gray-900"
+            class="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-full font-bold hover:bg-gray-900"
           >
             <Plus class="w-4 h-4" />
             <span>Ajouter</span>
@@ -54,7 +54,7 @@
               <User2 class="w-6 h-6 text-gray-400" />
             </div>
             <div>
-              <div class="font-medium">{{ staff.name }}</div>
+              <div class="font-bold">{{ staff.name }}</div>
               <div class="text-sm text-gray-500 mt-0.5">PIN: {{ staff.pin }}</div>
             </div>
           </div>
@@ -72,7 +72,7 @@
               class="p-2 rounded-full"
               :class="staff.is_active ? 'text-green-600 hover:bg-green-50' : 'text-gray-400 hover:bg-gray-50'"
             >
-              <Toggle class="w-5 h-5" />
+              <ToggleLeft class="w-5 h-5" />
             </button>
             <button 
               @click="deleteStaff(staff.id)"
@@ -120,11 +120,12 @@
 </template>
 
 <script setup>
+import { askConfirm } from '~/composables/useConfirm'
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { 
   ArrowLeft, Plus, Users, User2,
-  RefreshCw, Toggle, Trash2
+  RefreshCw, ToggleLeft, Trash2
 } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
@@ -226,7 +227,7 @@ const toggleStaffStatus = async (staffId, newStatus) => {
 
 // Supprimer un serveur
 const deleteStaff = async (staffId) => {
-  if (!confirm('Êtes-vous sûr de vouloir supprimer ce serveur ?')) return
+  if (!(await askConfirm('Supprimer ce serveur ?', 'Supprimer'))) return
 
   try {
     const { error } = await supabase

@@ -1,5 +1,5 @@
 <template>
-    <div class="fixed inset-0 top-0 z-[9999] pointer-events-none flex flex-col items-center">
+    <div ref="layer" popover="manual" class="toast-layer pointer-events-none">
       <TransitionGroup 
         name="toast"
         tag="div"
@@ -8,7 +8,7 @@
         <div
           v-for="toast in toasts"
           :key="toast.id"
-          class="pointer-events-auto max-w-md rounded-full shadow-xl overflow-hidden transform transition-all duration-300 flex items-center px-6 py-3"
+          class="pointer-events-auto max-w-md rounded-full ring-1 ring-gray-200 overflow-hidden transform transition-all duration-300 flex items-center px-6 py-3"
           :class="[
             toast.variant === 'dark' ? 'bg-black dark:bg-gray-800 text-white' : 'bg-white dark:bg-gray-900 text-gray-900 dark:text-white',
             getBorderClass(toast.type)
@@ -27,7 +27,7 @@
           
           <!-- Content -->
           <div class="flex-1 min-w-0">
-            <p class="font-semibold">
+            <p class="font-extrabold">
               {{ toast.title }}
             </p>
             <p 
@@ -60,7 +60,18 @@
   <script setup lang="ts">
   // import { useCustomToast } from '~/composables/useCustomToast'
   
+  import { ref, watch, nextTick } from 'vue'
+
   const { toasts, removeToast } = useCustomToast()
+
+  // « popover » : sinon un message d'erreur passe derrière une fenêtre ouverte
+  const layer = ref<HTMLElement | null>(null)
+  watch(() => toasts.value.length, async (count, before = 0) => {
+    if (count <= before) return
+    await nextTick()
+    if (layer.value?.matches(':popover-open')) layer.value.hidePopover()
+    layer.value?.showPopover()
+  })
   
   const getIconClass = (type: string) => ({
     'bg-green-500': type === 'success',
@@ -80,6 +91,9 @@
   </script>
   
   <style scoped>
+  .toast-layer { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+  .toast-layer:popover-open { display: flex; flex-direction: column; align-items: center; }
+
   .toast-enter-active,
   .toast-leave-active {
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);

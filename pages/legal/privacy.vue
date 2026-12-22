@@ -4,8 +4,8 @@
     <section class="w-full pt-32 pb-24 md:pt-40 md:pb-32 bg-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="max-w-3xl mx-auto text-center">
-          <span class="text-sm font-semibold tracking-widest text-gray-500 uppercase mb-8 block">Confidentialité</span>
-          <h1 class="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-gray-900 mb-8">
+          <span class="text-sm font-extrabold tracking-widest text-gray-500 uppercase mb-8 block">Confidentialité</span>
+          <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-gray-900 mb-8">
             Politique de Confidentialité
           </h1>
           <p class="text-xl text-gray-500 leading-relaxed">
@@ -21,7 +21,7 @@
         <div class="prose prose-lg">
           <!-- Introduction -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Introduction</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Introduction</h2>
             <p class="text-gray-600">
               KulaQr, basée à Dakar, Sénégal, s'engage à protéger la vie privée des utilisateurs de notre plateforme. Cette politique de confidentialité explique comment nous collectons, utilisons et protégeons vos informations personnelles.
             </p>
@@ -29,7 +29,7 @@
 
           <!-- Collecte des données -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Collecte des données</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Collecte des données</h2>
             <p class="text-gray-600 mb-4">
               Nous collectons les informations suivantes :
             </p>
@@ -44,7 +44,7 @@
 
           <!-- Utilisation des données -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Utilisation des données</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Utilisation des données</h2>
             <p class="text-gray-600 mb-4">
               Vos données sont utilisées pour :
             </p>
@@ -59,7 +59,7 @@
 
           <!-- Protection des données -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Protection des données</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Protection des données</h2>
             <p class="text-gray-600 mb-4">
               Nous mettons en œuvre des mesures de sécurité conformes aux standards internationaux :
             </p>
@@ -73,7 +73,7 @@
 
           <!-- Conformité légale -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Conformité légale</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Conformité légale</h2>
             <p class="text-gray-600 mb-4">
               Notre politique de confidentialité est conforme aux réglementations suivantes :
             </p>
@@ -87,7 +87,7 @@
 
           <!-- Droits des utilisateurs -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Vos droits</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Vos droits</h2>
             <p class="text-gray-600 mb-4">
               En tant qu'utilisateur basé en Afrique de l'Ouest, vous disposez des droits suivants :
             </p>
@@ -102,7 +102,7 @@
 
           <!-- Conservation des données -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Conservation des données</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Conservation des données</h2>
             <p class="text-gray-600 mb-4">
               Nous conservons vos données pendant la durée nécessaire à la fourniture de nos services et conformément aux obligations légales en vigueur au Sénégal. Les données sont supprimées ou anonymisées lorsqu'elles ne sont plus nécessaires.
             </p>
@@ -110,26 +110,26 @@
 
           <!-- Transfert des données -->
           <div class="mb-16">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Transfert des données</h2>
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Transfert des données</h2>
             <p class="text-gray-600 mb-4">
               Vos données sont principalement traitées au Sénégal. Certaines données peuvent être transférées vers des pays offrant un niveau de protection adéquat, notamment pour des besoins d'hébergement et de sauvegarde.
             </p>
           </div>
 
           <!-- Contact Section -->
-          <div class="bg-gray-100 p-8 rounded-2xl">
-            <h2 class="text-2xl font-semibold text-gray-900 mb-4">Nous contacter</h2>
+          <div class="bg-gray-100 p-8 rounded-[34px]">
+            <h2 class="text-2xl font-extrabold text-gray-900 mb-4">Nous contacter</h2>
             <p class="text-gray-600 mb-6">
               Pour toute question concernant vos données personnelles, contactez notre délégué à la protection des données :
             </p>
             <ul class="text-gray-600 mb-8 space-y-2">
               <li>Email : privacy@kulaqr.com</li>
-              <li>Téléphone : +221 XX XXX XX XX</li>
+              <li>Téléphone : +221 78 383 55 97 | +221 78 373 90 55</li>
               <li>Adresse : Point E, Rue de Saint-Louis, Dakar, Sénégal</li>
             </ul>
             <NuxtLink 
               to="/contact"
-              class="inline-flex items-center px-6 py-3 bg-black text-white rounded-full text-base font-medium hover:opacity-90 transition-all"
+              class="inline-flex items-center px-6 py-3 bg-black text-white rounded-full text-base font-bold hover:opacity-90 transition-all"
             >
               Nous contacter
               <ArrowRight class="w-4 h-4 ml-2" />

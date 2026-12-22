@@ -5,10 +5,10 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex items-center justify-between h-16 sm:h-20">
           <NuxtLink to="/" class="flex items-center">
-            <div class="w-8 sm:w-10 h-8 sm:h-10 bg-black rounded-lg flex items-center justify-center mr-3">
-              <span class="text-white text-lg sm:text-xl font-bold">KQ</span>
+            <div class="w-8 sm:w-10 h-8 sm:h-10 bg-black rounded-[21px] flex items-center justify-center mr-3">
+              <img src="~/assets/icon/logo.png" alt="Logo" class="w-full h-full object-contain" />
             </div>
-            <span class="text-black text-lg sm:text-xl font-medium">KulaQr</span>
+            <span class="text-black text-lg sm:text-xl font-bold">Kula <span class="text-kula-500 font-bold font-black">QR</span></span>
           </NuxtLink>
           <div class="flex items-center space-x-6">
             <NuxtLink to="/legal/cgu" class="text-sm text-gray-500 hover:text-black transition-colors">
@@ -30,24 +30,22 @@
       <div class="space-y-8">
         <!-- Legal Notice Section -->
         <section class="space-y-6">
-          <h1 class="text-3xl sm:text-4xl font-semibold text-black">Mentions Légales</h1>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-black">Mentions Légales</h1>
           
           <div class="prose prose-lg max-w-none text-gray-600">
-            <p class="text-lg font-medium text-gray-800">
+            <p class="text-lg font-bold text-gray-800">
               Dernière mise à jour : 1er juin 2023
             </p>
 
-            <h2 class="text-xl sm:text-2xl font-medium text-black mt-8 mb-4">Éditeur du site</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-black mt-8 mb-4">Éditeur du site</h2>
             <p>
-              <strong>KulaQr SAS</strong><br>
-              Société par actions simplifiée au capital de 10 000 €<br>
-              Siège social : 14 Rue de la Paix, 75002 Paris, France<br>
-              RCS Paris B 123 456 789<br>
-              N° TVA : FR 12 345 678 901<br>
-              Directeur de la publication : Jean Dupont
+              <strong>Kula QR SARL</strong><br>
+              Société par actions simplifiée au capital de 100 000 FCFA<br>
+              Siège social : Point E, Rue de Saint-Louis, Dakar, Sénégal<br>
+              Directeur de la publication : Nd Gallogho NDIAYE
             </p>
 
-            <h2 class="text-xl sm:text-2xl font-medium text-black mt-8 mb-4">Hébergement</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-black mt-8 mb-4">Hébergement</h2>
             <p>
               <strong>Vercel Inc.</strong><br>
               340 S Lemon Ave #4133<br>
@@ -55,12 +53,12 @@
               États-Unis
             </p>
 
-            <h2 class="text-xl sm:text-2xl font-medium text-black mt-8 mb-4">Propriété intellectuelle</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-black mt-8 mb-4">Propriété intellectuelle</h2>
             <p>
               L'ensemble du contenu du site KulaQr (textes, graphismes, logos, images, vidéos, etc.) est protégé par le droit d'auteur. Toute reproduction ou représentation, totale ou partielle, du site ou de l'un de ses éléments, sans autorisation expresse de KulaQr, est interdite et constituerait une contrefaçon sanctionnée par les articles L.335-2 et suivants du Code de la propriété intellectuelle.
             </p>
 
-            <h2 class="text-xl sm:text-2xl font-medium text-black mt-8 mb-4">Données personnelles</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-black mt-8 mb-4">Données personnelles</h2>
             <p>
               Conformément à la loi n° 78-17 du 6 janvier 1978 relative à l'informatique, aux fichiers et aux libertés, modifiée par le Règlement européen n°2016/679 du 27 avril 2016 relatif à la protection des données personnelles (RGPD), vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition aux données vous concernant.
             </p>
@@ -68,9 +66,9 @@
               Pour exercer ces droits, vous pouvez nous contacter à l'adresse suivante : privacy@kulaqr.com ou par courrier à l'adresse du siège social.
             </p>
 
-            <h2 class="text-xl sm:text-2xl font-medium text-black mt-8 mb-4">Crédits</h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-black mt-8 mb-4">Crédits</h2>
             <p>
-              Conception et développement : KulaQr SAS<br>
+              Conception et développement : Kula Qr SARL<br>
               Photographies : Unsplash, Pexels<br>
               Icônes : Lucide Icons
             </p>
@@ -84,7 +82,7 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex flex-col sm:flex-row justify-between items-center">
           <div class="text-gray-500 text-xs sm:text-sm mb-4 sm:mb-0">
-            © 2025 KulaQr. Tous droits réservés.
+            © 2025 Kula QR. Tous droits réservés.
           </div>
           <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
             <NuxtLink to="/" class="text-gray-500 text-xs sm:text-sm hover:text-black transition-colors">
