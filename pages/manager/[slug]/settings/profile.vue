@@ -1,13 +1,9 @@
 <template>
   <div>
-    <div class="bg-white rounded-[2rem] border border-gray-200 overflow-hidden">
-      <div class="px-6 py-5 border-b border-gray-100">
-        <h1 class="text-xl font-extrabold text-gray-900">Profil utilisateur</h1>
-        <p class="mt-1 text-sm text-gray-500">
-          Gérez vos informations personnelles et vos préférences
-        </p>
-      </div>
+    <PageHeader title="Paramètres" description="Établissement et profil" />
+    <ManagerSettingsTabs />
 
+    <div class="bg-white rounded-[2rem] border border-gray-200 overflow-hidden">
       <form @submit.prevent="handleSubmit" class="p-6 space-y-6">
         <!-- Avatar -->
         <div class="flex items-center space-x-6">
@@ -330,12 +326,3 @@ definePageMeta({
   layout: 'manager'
 })
 </script>
-
-<style scoped>
-.bg-facebook {
-  background-color: #1877F2;
-}
-.bg-facebook-dark {
-  background-color: #166FE5;
-}
-</style>

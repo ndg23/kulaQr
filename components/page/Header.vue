@@ -7,17 +7,26 @@
         <p v-if="description" class="text-sm text-gray-500 break-words">{{ description }}</p>
       </div>
     </div>
-    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2 lg:justify-end">
+    <div v-if="$slots.actions || action" class="flex flex-wrap items-center gap-2 lg:justify-end">
       <slot name="actions" />
+      <NuxtLink
+        v-if="action"
+        :to="action.to"
+        class="h-11 px-5 bg-gray-900 text-white rounded-full text-sm font-bold inline-flex items-center gap-2 hover:bg-gray-800 active:scale-[0.97] transition-all"
+      >
+        <Plus class="w-4 h-4" :stroke-width="2.5" />
+        {{ action.label }}
+      </NuxtLink>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Plus } from 'lucide-vue-next'
 import IconBadge from '~/components/ui/IconBadge.vue'
 import { adminNavForPath } from '~/utils/adminNav'
-import { managerNavForPath } from '~/utils/managerNav'
+import { managerPageForPath } from '~/utils/managerNav'
 import type { Tone } from '~/utils/palette'
 
 // Icône et couleur viennent de la page courante (même table que le menu du back-office ou de l'espace manager)
@@ -27,12 +36,14 @@ const props = defineProps<{
   description?: string
   icon?: any
   tone?: Tone
+  /** Bouton principal « + » menant à la page de création */
+  action?: { label: string, to: string }
 }>()
 
 const route = useRoute()
 const nav = computed(() =>
   route.path.startsWith('/manager/')
-    ? managerNavForPath(`/manager/${route.params.slug}`, route.path)
+    ? managerPageForPath(`/manager/${route.params.slug}`, route.path)
     : adminNavForPath(route.path)
 )
 const resolvedIcon = computed(() => props.icon || nav.value.icon)

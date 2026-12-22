@@ -23,87 +23,48 @@
       </button>
     </div>
 
-    <div v-if="isLoading && !orders.length" class="flex justify-center py-[89px]">
-      <Loader2 class="w-8 h-8 animate-spin text-gray-400" />
-    </div>
-
-    <div v-else-if="loadError" class="text-center py-[89px]">
-      <p class="font-bold text-gray-900 mb-[13px]">Impossible de charger les commandes</p>
+    <PageState v-if="isLoading && !orders.length" loading />
+    <PageState v-else-if="loadError" title="Impossible de charger les commandes">
       <button type="button" class="h-[55px] px-[34px] rounded-full bg-gray-900 text-white font-bold" @click="loadOrders">Réessayer</button>
+    </PageState>
+    <PageState v-else-if="!filteredOrders.length" title="Aucune commande" />
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-[13px]">
+      <OrderCard
+        v-for="order in filteredOrders"
+        :key="order.id"
+        :order="order"
+        :to="`/staff/order-detail/${order.id}`"
+        :busy="updatingId === order.id"
+        @status="updateOrderStatus(order.id, $event)"
+      />
     </div>
-
-    <p v-else-if="!filteredOrders.length" class="text-center py-[89px] text-gray-500 font-extrabold">Aucune commande</p>
-
-    <ul v-else class="grid grid-cols-1 md:grid-cols-2 gap-[13px]">
-      <li v-for="order in filteredOrders" :key="order.id" class="flex flex-col rounded-[34px] border border-gray-200 p-[21px]">
-        <button type="button" class="flex items-start justify-between gap-[13px] text-left" @click="viewOrderDetails(order)">
-          <span class="text-[34px] leading-none font-black text-gray-900">Table {{ order.tables?.table_number || order.table_number }}</span>
-          <span class="h-8 px-[13px] inline-flex items-center rounded-full text-xs font-bold whitespace-nowrap" :class="statusStyle(order.status)">
-            {{ translateStatus(order.status) }}
-          </span>
-        </button>
-        <p class="text-sm text-gray-500 mt-1">{{ formatRelativeTime(order.created_at) }}</p>
-
-        <ul class="my-[21px] space-y-2 flex-1">
-          <li v-for="item in order.items" :key="item.id" class="flex items-center gap-[13px] text-[17px] text-gray-900">
-            <img
-              :src="item.products?.image_url || '/images/product-empty.png'"
-              alt=""
-              loading="lazy"
-              class="w-[55px] h-[55px] flex-shrink-0 rounded-[21px] object-cover bg-gray-100"
-            />
-            <span class="min-w-0">
-              <span class="font-black">{{ item.quantity }}×</span> {{ item.name }}
-              <span v-if="item.notes" class="block text-sm text-gray-500">{{ item.notes }}</span>
-            </span>
-          </li>
-        </ul>
-        <p v-if="order.notes" class="rounded-[21px] bg-yellow-100 px-[13px] py-2 mb-[13px] text-sm text-yellow-900">{{ order.notes }}</p>
-        <p class="text-right text-[21px] font-black text-gray-900 mb-[13px]">{{ formatPrice(order.total_amount) }}</p>
-
-        <button
-          v-if="nextStep(order.status)"
-          type="button"
-          class="w-full h-[55px] rounded-full bg-gray-900 text-white text-[17px] font-bold active:scale-[0.97] transition-transform"
-          @click="updateOrderStatus(order.id, nextStep(order.status)!.status)"
-        >
-          {{ nextStep(order.status)!.label }}
-        </button>
-        <button
-          v-if="canCancelOrder(order.status)"
-          type="button"
-          class="mt-2 h-11 rounded-full text-sm font-bold text-red-600"
-          @click="cancelOrder(order.id)"
-        >
-          Annuler
-        </button>
-      </li>
-    </ul>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { RefreshCw, Loader2 } from 'lucide-vue-next'
+import { ref, computed, onMounted } from 'vue'
+import { RefreshCw } from 'lucide-vue-next'
 import { useSupabaseWrapper } from '~/composables/useSupabase'
 import { useCustomToast } from '~/composables/useToast'
 import { useEstablishment } from '~/composables/useEstablishment'
+import { ACTIVE_ORDER_STATUSES, orderStatus } from '~/utils/orders'
 
 const { client: supabase } = useSupabaseWrapper()
 const { showToast } = useCustomToast()
-const { establishment, fetchEstablishmentByUserId } = useEstablishment()
+const { establishment } = useEstablishment()
 
 // State
 const orders = ref<any[]>([])
 const isLoading = ref(true)
 const loadError = ref(false)
 const isRefreshing = ref(false)
-const searchQuery = ref('')
+const updatingId = ref<string | null>(null)
 const filterStatus = ref('active')
 
 const role = ref('')
 const activeStatuses = computed(() =>
-  role.value === 'kitchen' ? ['confirmed', 'processing'] : ['pending', 'confirmed', 'processing']
+  role.value === 'kitchen' ? ['confirmed', 'processing'] : ACTIVE_ORDER_STATUSES
 )
 const matchesFilter = (status: string, filter: string) =>
   filter === 'active' ? activeStatuses.value.includes(status) : status === filter
@@ -113,38 +74,7 @@ const statusFilters = [
   { value: 'completed', label: 'Terminées' }
 ]
 
-const NEXT_STEPS: Record<string, { status: string, label: string }> = {
-  pending: { status: 'confirmed', label: 'Accepter' },
-  confirmed: { status: 'processing', label: 'Préparer' },
-  processing: { status: 'completed', label: 'Terminer' }
-}
-const nextStep = (status: string) => NEXT_STEPS[status]
-
-const statusStyle = (status: string) => ({
-  pending: 'bg-yellow-100 text-yellow-900',
-  confirmed: 'bg-blue-100 text-blue-900',
-  processing: 'bg-orange-100 text-orange-900',
-  completed: 'bg-green-100 text-green-900'
-}[status] || 'bg-gray-100 text-gray-700')
-
-const filteredOrders = computed(() => {
-  let filtered = orders.value
-
-  // Filter by status
-  filtered = filtered.filter(order => matchesFilter(order.status, filterStatus.value))
-  
-  // Filter by search query
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    filtered = filtered.filter(order => 
-      order.orderNumber?.toLowerCase().includes(query) ||
-      order.table_number?.toString().includes(query) ||
-      order.items.some((item: any) => item.name.toLowerCase().includes(query))
-    )
-  }
-
-  return filtered
-})
+const filteredOrders = computed(() => orders.value.filter(order => matchesFilter(order.status, filterStatus.value)))
 
 // Methods
 const staffToken = () => JSON.parse(localStorage.getItem('staff_session') || '{}').token
@@ -176,17 +106,7 @@ const loadOrders = async () => {
 
     if (error) throw error
 
-    orders.value = data.map((order: any, index: number) => ({
-      ...order,
-      orderNumber: String(index + 1).padStart(3, '0'),
-      items: order.items.map((item: any) => ({
-        ...item,
-        name: item.products?.name || 'Produit inconnu',
-        productId: item.products?.id
-      }))
-    }))
-    
-    console.log('✅ Commandes chargées depuis l\'API:', orders.value.length)
+    orders.value = data
   } catch (error) {
     console.error('Error loading orders:', error)
     showToast.error('Erreur', 'Impossible de charger les commandes')
@@ -261,6 +181,7 @@ const getCurrentStaff = async () => {
 }
 
 const updateOrderStatus = async (orderId: string, newStatus: string) => {
+  updatingId.value = orderId
   try {
     // Récupérer l'ID du staff actuel (gère les deux types d'authentification)
     const currentStaff = await getCurrentStaff()
@@ -299,74 +220,13 @@ const updateOrderStatus = async (orderId: string, newStatus: string) => {
       }
     }
     
-    showToast.success('Succès', `Commande mise à jour: ${translateStatus(newStatus)}`)
-    
-    console.log(`✅ Statut mis à jour: Commande ${orderId} → ${newStatus}`)
+    showToast.success('Succès', `Commande mise à jour: ${orderStatus(newStatus).label}`)
   } catch (err) {
     console.error('Error updating order status:', err)
     showToast.error('Erreur', 'Impossible de mettre à jour le statut')
+  } finally {
+    updatingId.value = null
   }
-}
-
-const cancelOrder = async (orderId: string) => {
-  if (!confirm('Êtes-vous sûr de vouloir annuler cette commande ?')) {
-    return
-  }
-  
-  try {
-    await updateOrderStatus(orderId, 'cancelled')
-    showToast.success('Commande annulée', 'La commande a été annulée avec succès')
-  } catch (err) {
-    console.error('Error cancelling order:', err)
-    showToast.error('Erreur', 'Impossible d\'annuler la commande')
-  }
-}
-
-// Une commande ne peut être annulée que si elle est en attente (pas encore acceptée)
-const canCancelOrder = (status: string) => {
-  return status === 'pending'
-}
-
-const viewOrderDetails = (order: any) => {
-  navigateTo(`/staff/order-detail/${order.id}`)
-}
-
-// Utility functions
-const formatPrice = (price: number) => {
-  return new Intl.NumberFormat('fr-FR', {
-    style: 'currency',
-    currency: 'XOF'
-  }).format(price)
-}
-
-const translateStatus = (status: string) => {
-  const translations: any = {
-    'pending': 'En attente',
-    'confirmed': 'Confirmée',
-    'processing': 'En traitement',
-    'completed': 'Terminée',
-    'cancelled': 'Annulée'
-  }
-  
-  return translations[status] || 'Inconnu'
-}
-
-const formatRelativeTime = (dateString: string) => {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
-  const diffInMinutes = Math.floor(diffInSeconds / 60)
-  const diffInHours = Math.floor(diffInMinutes / 60)
-  const diffInDays = Math.floor(diffInHours / 24)
-  
-  if (diffInSeconds < 30) return 'À l\'instant'
-  if (diffInSeconds < 60) return 'il y a 1 min'
-  if (diffInMinutes < 60) return `il y a ${diffInMinutes} min`
-  if (diffInHours < 24) return `il y a ${diffInHours}h`
-  if (diffInDays < 7) return `il y a ${diffInDays}j`
-  if (diffInDays < 30) return `il y a ${Math.floor(diffInDays / 7)} sem`
-  if (diffInDays < 365) return `il y a ${Math.floor(diffInDays / 30)} mois`
-  return `il y a ${Math.floor(diffInDays / 365)} an`
 }
 
 const live = useLiveOrders()

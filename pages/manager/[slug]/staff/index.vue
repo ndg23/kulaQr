@@ -1,388 +1,129 @@
 <template>
   <div>
-    <!-- Modern Header -->
-    <ManagerModernHeader
-      title="Gestion du personnel"
-      subtitle="Gérez les membres de votre équipe et leurs accès"
-      :icon="Users"
-      :primary-action="{
-        label: 'Ajouter un membre',
-        icon: Plus,
-        action: openStaffModal
-      }"
+    <PageHeader
+      title="Personnel"
+      description="Votre équipe, ses accès et ses codes PIN"
+      :action="{ label: 'Ajouter un membre', to: `${base}/new` }"
     />
 
-    <main>
-      <!-- Loading State -->
-      <div v-if="loading" class="flex flex-col items-center justify-center py-16">
-        <Loader2 class="w-10 h-10 text-kula-500 animate-spin mb-4" />
-        <p class="text-sm text-gray-500">Chargement du personnel...</p>
-      </div>
+    <PageState v-if="loading" loading />
+    <PageState v-else-if="!members.length" title="Aucun membre" text="Ajoutez votre premier serveur, caissier ou cuisinier" />
 
-      <!-- Empty State -->
-      <ManagerModernCard v-else-if="staffMembers.length === 0" class="p-8 sm:p-12 text-center">
-        <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-          <Users class="w-7 h-7 sm:w-8 sm:h-8 text-gray-400" />
-        </div>
-        <h3 class="text-lg font-extrabold text-gray-900 mb-2">Aucun membre du personnel</h3>
-        <p class="text-sm sm:text-base text-gray-500 mb-6 max-w-md mx-auto">
-          Vous n'avez pas encore ajouté de membres à votre équipe. Commencez par ajouter votre premier membre.
-        </p>
-        <ManagerModernButton
-          variant="primary"
-          @click="openStaffModal"
-          :icon="Plus"
+    <ul v-else class="divide-y divide-gray-100 rounded-[34px] border border-gray-200">
+      <li v-for="member in members" :key="member.id" class="flex flex-wrap items-center gap-[13px] p-[13px]">
+        <NuxtLink :to="`${base}/${member.id}/edit`" class="basis-full sm:basis-0 flex-1 min-w-0 flex items-center gap-[13px]">
+          <span
+            class="w-[55px] h-[55px] flex-shrink-0 rounded-full flex items-center justify-center text-[21px] font-black uppercase"
+            :class="member.is_active ? 'bg-[#00E676] text-black' : 'bg-gray-200 text-gray-500'"
+          >{{ member.username?.[0] }}</span>
+          <span class="min-w-0">
+            <span class="block font-extrabold truncate" :class="member.is_active ? 'text-gray-900' : 'text-gray-400'">{{ member.username }}</span>
+            <span class="block text-sm text-gray-500">{{ staffRoleName(member.role) }}{{ member.is_active ? '' : ' · Inactif' }}</span>
+          </span>
+        </NuxtLink>
+
+        <span class="flex items-center gap-1 rounded-full bg-gray-100 pl-[13px]">
+          <span class="text-xs font-bold text-gray-500">PIN</span>
+          <span class="font-mono font-bold text-gray-900">{{ member.pin || '––––' }}</span>
+          <button
+            type="button"
+            :aria-label="`${member.pin ? 'Changer' : 'Créer'} le PIN de ${member.username}`"
+            :title="member.pin ? 'Changer le PIN' : 'Créer un PIN'"
+            class="w-11 h-11 rounded-full flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-200"
+            @click="renewPin(member)"
+          >
+            <component :is="member.pin ? RefreshCw : Key" class="w-4 h-4" />
+          </button>
+        </span>
+
+        <AppleSwitch
+          class="flex-shrink-0"
+          :model-value="!!member.is_active"
+          :aria-label="`Accès de ${member.username}`"
+          @update:model-value="setActive(member, $event)"
+        />
+        <button
+          type="button"
+          :aria-label="`Supprimer ${member.username}`"
+          class="w-11 h-11 flex-shrink-0 rounded-full flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-gray-100"
+          @click="deleteMember(member)"
         >
-          Ajouter un membre
-        </ManagerModernButton>
-      </ManagerModernCard>
-
-      <!-- Staff List - Desktop Table -->
-      <ManagerModernCard v-else class="hidden lg:block overflow-hidden">
-        <template #header>
-          <h2 class="text-lg font-extrabold text-gray-900">Membres de l'équipe</h2>
-        </template>
-      
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-              <tr>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
-                  Membre
-                </th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
-                  PIN
-                </th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-extrabold text-gray-600 uppercase tracking-wider">
-                  Statut
-                </th>
-                <th scope="col" class="relative px-6 py-3.5">
-                  <span class="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-100">
-              <tr v-for="member in staffMembers" :key="member.id" class="hover:bg-gray-50 transition-colors">
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="flex items-center">
-                    <div class="h-10 w-10 flex-shrink-0 rounded-full bg-kula-400 flex items-center justify-center">
-                      <User class="h-5 w-5 text-white" />
-                    </div>
-                    <div class="ml-4">
-                      <div class="text-sm font-bold text-gray-900">
-                        {{ member.username }}
-                      </div>
-                      <div class="text-xs text-gray-500">
-                        {{ getRoleName(member.role) }}
-                      </div>
-                    </div>
-                  </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm text-gray-900 font-mono bg-gray-100 px-2.5 py-1 rounded-[21px]">
-                      {{ member.pin || '-' }}
-                    </span>
-                    <button 
-                      v-if="member.pin"
-                      @click="regeneratePin(member)"
-                      class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
-                      title="Régénérer le PIN"
-                    >
-                      <RefreshCw class="w-4 h-4" />
-                    </button>
-                    <button 
-                      v-else
-                      @click="generatePin(member)"
-                      class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
-                      title="Générer un PIN"
-                    >
-                      <Key class="w-4 h-4" />
-                    </button>
-                  </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <AppleSwitch 
-                    :model-value="member.is_active"
-                    @update:model-value="toggleStaffStatus(member, $event)"
-                  />
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right">
-                  <div class="flex justify-end gap-1">
-                    <button 
-                      @click="openStaffModal(member)" 
-          class="w-10 h-10 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center border border-gray-200  transition-all duration-200 hover:scale-10 z-10"
-                      title="Modifier"
-                    >
-                      <Edit class="w-5 h-5 text-gray-400" />
-                    </button>
-                    <button 
-                      @click="confirmDeleteStaff(member)" 
-          class="w-10 h-10 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center border border-gray-200  transition-all duration-200 hover:scale-10 z-10"
-                      title="Supprimer"
-                    >
-                      <Trash2 class="w-5 h-5 text-gray-400" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ManagerModernCard>
-
-      <!-- Staff List - Mobile Cards -->
-      <div v-if="!loading && staffMembers.length > 0" class="lg:hidden space-y-3">
-        <div 
-          v-for="member in staffMembers" 
-          :key="member.id"
-          class="bg-white rounded-[34px] p-4  border border-gray-100"
-        >
-          <!-- Header -->
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-              <div class="h-12 w-12 rounded-full bg-kula-400 flex items-center justify-center">
-                <User class="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h3 class="text-base font-extrabold text-gray-900">{{ member.username }}</h3>
-                <p class="text-xs text-gray-500">{{ getRoleName(member.role) }}</p>
-              </div>
-            </div>
-            <AppleSwitch 
-              :model-value="member.is_active"
-              @update:model-value="toggleStaffStatus(member, $event)"
-              class="scale-90"
-            />
-          </div>
-
-          <!-- PIN Section -->
-          <div class="flex items-center justify-between py-3 px-3 bg-gray-50 rounded-[21px] mb-3">
-            <div class="flex items-center gap-2">
-              <Key class="w-4 h-4 text-gray-400" />
-              <span class="text-sm text-gray-600">PIN</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-mono font-bold text-gray-900">
-                {{ member.pin || '----' }}
-              </span>
-              <button 
-                v-if="member.pin"
-                @click="regeneratePin(member)"
-                class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-full transition-colors"
-              >
-                <RefreshCw class="w-3.5 h-3.5" />
-              </button>
-              <button 
-                v-else
-                @click="generatePin(member)"
-                class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-full transition-colors"
-              >
-                <Plus class="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div class="flex gap-2">
-            <button 
-              @click="openStaffModal(member)"
-              class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
-            >
-              <Edit class="w-4 h-4" />
-              Modifier
-            </button>
-            <button 
-              @click="confirmDeleteStaff(member)"
-              class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-full transition-colors"
-            >
-              <Trash2 class="w-4 h-4" />
-              Supprimer
-            </button>
-          </div>
-        </div>
-      </div>
-    </main>
-
+          <Trash2 class="w-5 h-5" />
+        </button>
+      </li>
+    </ul>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { 
-  User, 
-  Users, 
-  Edit, 
-  Trash2, 
-  Plus, 
-  Loader2,
-  RefreshCw,
-  Key
-} from 'lucide-vue-next'
+import { ref, onMounted } from 'vue'
+import { Trash2, RefreshCw, Key } from 'lucide-vue-next'
 import { useCustomToast } from '~/composables/useToast'
-import { useSupabaseWrapper } from '~/composables/useSupabase'
-import AppleSwitch from '~/components/AppleSwitch.vue'
+import { staffRoleName } from '~/utils/staffRoles'
+
+definePageMeta({ layout: 'manager', middleware: 'auth' })
 
 const route = useRoute()
-const { client: supabase } = useSupabaseWrapper()
+const slug = String(route.params.slug)
+const base = `/manager/${slug}/staff`
+const supabase = useSupabaseClient() as any
 const { showToast } = useCustomToast()
-const { slug } = route.params
 
-// State
-const staffMembers = ref([] as any[])
+const members = ref<any[]>([])
 const loading = ref(true)
 
-definePageMeta({
-  layout: 'manager'
-})
-
-// Get role name
-const getRoleName = (role: string) => {
-  const roles = {
-    manager: 'Manager',
-    staff: 'Personnel',
-    waiter: 'Serveur',
-    cashier: 'Caissier',
-    kitchen: 'Cuisine'
-  }
-  return roles[role] || role
+const fail = (error: unknown, message: string) => {
+  console.error(message, error)
+  showToast.error('Erreur', message)
 }
 
-// Load staff members
-const loadStaffMembers = async () => {
-  loading.value = true
-  try {
-    const { data, error } = await supabase
-      .from('staff')
-      .select('*')
-      .eq('establishment_id', slug)
-      .order('created_at', { ascending: false })
-      .limit(100)
-    
-    if (error) throw error
-    
-    staffMembers.value = data || [] as any[]
-  } catch (error) {
-    console.error('Error loading staff members:', error)
-    showToast.error('Erreur', 'Impossible de charger les membres du personnel')
-  } finally {
-    loading.value = false
-  }
+const loadMembers = async () => {
+  const { data, error } = await supabase
+    .from('staff')
+    .select('*')
+    .eq('establishment_id', slug)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) fail(error, 'Impossible de charger le personnel')
+  else members.value = data || []
+  loading.value = false
 }
 
-// Toggle staff status
-const toggleStaffStatus = async (member, newStatus) => {
-  try {
-    const { error } = await supabase
-      .from('staff')
-      .update({ 
-        is_active: newStatus,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', member.id)
-    
-    if (error) throw error
-    
-    // Update local state
-    const index = staffMembers.value.findIndex(s => s.id === member.id)
-    if (index !== -1) {
-      staffMembers.value[index].is_active = newStatus
-    }
-    
-    showToast.success('Succès', `${member.username} est maintenant ${newStatus ? 'actif' : 'inactif'}`)
-  } catch (error) {
-    console.error('Error toggling staff status:', error)
-    showToast.error('Erreur', 'Impossible de modifier le statut')
-  }
+const setActive = async (member: any, active: boolean) => {
+  const { error } = await supabase
+    .from('staff')
+    .update({ is_active: active, updated_at: new Date().toISOString() })
+    .eq('id', member.id)
+  if (error) return fail(error, "Impossible de modifier l'accès")
+  member.is_active = active
+  showToast.success(member.username, active ? 'Accès activé' : 'Accès désactivé')
 }
 
-// Chaque action a sa page
-const openStaffModal = (staff: any = null) =>
-  navigateTo(staff?.id ? `/manager/${slug}/staff/${staff.id}/edit` : `/manager/${slug}/staff/new`)
-
-// Generate PIN
-const generatePin = async (staff) => {
-  try {
-    const { data, error } = await supabase.rpc('create_staff_pin', {
-      p_username: staff.username,
-      p_establishment_id: slug,
-      p_role: staff.role
-    })
-    
-    if (error) throw error
-    
-    await loadStaffMembers()
-    showToast.success('PIN généré', `PIN: ${data.pin}`)
-  } catch (error) {
-    console.error('Error generating PIN:', error)
-    showToast.error('Erreur', 'Impossible de générer un PIN')
+const renewPin = async (member: any) => {
+  if (member.pin) {
+    if (!confirm(`Changer le PIN de ${member.username} ? L'ancien code ne fonctionnera plus.`)) return
+    const { data, error } = await supabase.rpc('regenerate_staff_pin', { p_staff_id: member.id })
+    if (error) return fail(error, 'Impossible de changer le PIN')
+    member.pin = data
+    return showToast.success('PIN changé', `Nouveau PIN : ${data}`)
   }
+  const { data, error } = await supabase.rpc('create_staff_pin', {
+    p_username: member.username,
+    p_establishment_id: slug,
+    p_role: member.role
+  })
+  if (error) return fail(error, 'Impossible de créer un PIN')
+  await loadMembers()
+  showToast.success('PIN créé', `PIN : ${data.pin}`)
 }
 
-// Regenerate PIN
-const regeneratePin = async (staff) => {
-  try {
-    const { data, error } = await supabase.rpc('regenerate_staff_pin', {
-      p_staff_id: staff.id
-    })
-    
-    if (error) throw error
-    
-    const index = staffMembers.value.findIndex(s => s.id === staff.id)
-    if (index !== -1) {
-      staffMembers.value[index].pin = data
-    }
-    
-    showToast.success('PIN régénéré', `Nouveau PIN: ${data}`)
-  } catch (error) {
-    console.error('Error regenerating PIN:', error)
-    showToast.error('Erreur', 'Impossible de régénérer le PIN')
-  }
+const deleteMember = async (member: any) => {
+  if (!confirm(`Supprimer ${member.username} ?`)) return
+  const { error } = await supabase.from('staff').delete().eq('id', member.id)
+  if (error) return fail(error, 'Impossible de supprimer ce membre')
+  members.value = members.value.filter(m => m.id !== member.id)
+  showToast.success('Membre supprimé')
 }
 
-// Confirm delete
-const confirmDeleteStaff = (staff) => {
-  if (confirm(`Êtes-vous sûr de vouloir supprimer ${staff.username} ?`)) {
-    deleteStaff(staff.id)
-  }
-}
-
-// Delete staff
-const deleteStaff = async (id) => {
-  try {
-    const { error } = await supabase
-      .from('staff')
-      .delete()
-      .eq('id', id)
-    
-    if (error) throw error
-    
-    staffMembers.value = staffMembers.value.filter((s: any) => s.id !== id)
-    showToast.success('Succès', 'Membre supprimé avec succès')
-  } catch (error) {
-    console.error('Error deleting staff:', error)
-    showToast.error('Erreur', 'Impossible de supprimer ce membre')
-  }
-}
-
-onMounted(() => {
-  loadStaffMembers()
-})
-
-watch(() => route.path, async (newPath, oldPath) => {
-  if (newPath !== oldPath) {
-    await loadStaffMembers()
-  }
-})
+onMounted(loadMembers)
 </script>
-
-<style scoped>
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-</style>

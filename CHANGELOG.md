@@ -21,6 +21,19 @@
 
 ### [Non publié]
 
+#### 🎨 Espace gérant sans doublons
+- Tableau : chiffres du jour comparés à hier, commandes à traiter, puis dernières commandes (chaque commande n'apparaît qu'une fois)
+- Une seule carte de commande pour le tableau, l'écran Commandes et le personnel ; page de détail dans l'espace gérant
+- Personnel, catégories, tables, activité et support QR : une seule liste par écran, même en-tête partout
+- Paramètres : onglets Établissement / Mon profil
+
+#### 🐛 Corrections de l'espace gérant
+- « Panier moyen » affiche la moyenne du jour (au lieu de 0)
+- Le numéro d'une commande ne change plus quand une nouvelle arrive
+- La première commande de la journée déclenche aussi l'alerte
+- Annuler une demande de support QR fonctionne
+- Le personnel peut faire avancer une commande confirmée depuis son détail
+
 #### ✨ Tableau de bord
 - Entrée « Tableau » dans le menu gérant : accueil conservé, avec la liste détaillée des dernières commandes
 - Commandes en temps réel (broadcast) pour le gérant, le personnel et le client
