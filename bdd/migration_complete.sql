@@ -3236,15 +3236,15 @@ CREATE POLICY "Admins manage type categories" ON establishment_type_categories
 INSERT INTO establishment_type_categories (type_id, name, order_number)
 SELECT t.id, c.name, c.ord
 FROM (VALUES
-    ('restaurant',  'Entrées',      0), ('restaurant',  'Plats',        1), ('restaurant',  'Desserts',     2), ('restaurant',  'Boissons',     3),
-    ('cafe',        'Cafés',        0), ('cafe',        'Thés',         1), ('cafe',        'Pâtisseries',  2), ('cafe',        'Boissons fraîches', 3),
-    ('bar',         'Cocktails',    0), ('bar',         'Bières',       1), ('bar',         'Vins',         2), ('bar',         'Softs',        3), ('bar', 'À grignoter', 4),
-    ('fast-food',   'Burgers',      0), ('fast-food',   'Sandwichs',    1), ('fast-food',   'Accompagnements', 2), ('fast-food', 'Boissons',  3),
-    ('boulangerie', 'Pains',        0), ('boulangerie', 'Viennoiseries',1), ('boulangerie', 'Pâtisseries',  2), ('boulangerie', 'Boissons',     3),
-    ('hotel',       'Petit-déjeuner', 0), ('hotel',     'Room service', 1), ('hotel',       'Restaurant',   2), ('hotel',       'Bar',          3)
+    ('restaurant', 'Entrées', 0), ('restaurant', 'Grillades', 1), ('restaurant', 'Plats', 2), ('restaurant', 'Plats du jour', 3), ('restaurant', 'Accompagnements', 4), ('restaurant', 'Desserts', 5), ('restaurant', 'Boissons', 6),
+    ('cafe', 'Cafés', 0), ('cafe', 'Thés', 1), ('cafe', 'Petit-déjeuner', 2), ('cafe', 'Pâtisseries', 3), ('cafe', 'Snacks', 4), ('cafe', 'Jus frais', 5), ('cafe', 'Boissons fraîches', 6),
+    ('bar', 'Cocktails', 0), ('bar', 'Sans alcool', 1), ('bar', 'Bières', 2), ('bar', 'Vins', 3), ('bar', 'Spiritueux', 4), ('bar', 'Softs', 5), ('bar', 'À grignoter', 6),
+    ('fast-food', 'Menus', 0), ('fast-food', 'Burgers', 1), ('fast-food', 'Sandwichs', 2), ('fast-food', 'Tacos', 3), ('fast-food', 'Pizzas', 4), ('fast-food', 'Accompagnements', 5), ('fast-food', 'Desserts', 6), ('fast-food', 'Boissons', 7),
+    ('boulangerie', 'Pains', 0), ('boulangerie', 'Viennoiseries', 1), ('boulangerie', 'Pâtisseries', 2), ('boulangerie', 'Gâteaux', 3), ('boulangerie', 'Sandwichs', 4), ('boulangerie', 'Boissons', 5),
+    ('hotel', 'Petit-déjeuner', 0), ('hotel', 'Room service', 1), ('hotel', 'Restaurant', 2), ('hotel', 'Snacks', 3), ('hotel', 'Desserts', 4), ('hotel', 'Boissons', 5), ('hotel', 'Bar', 6)
 ) AS c(slug, name, ord)
 JOIN establishment_types t ON t.slug = c.slug
-ON CONFLICT (type_id, name) DO NOTHING;
+ON CONFLICT (type_id, name) DO UPDATE SET order_number = EXCLUDED.order_number;
 
 -- À la création d'un établissement, on lui copie les catégories de son type.
 -- SECURITY DEFINER : l'inscription se fait avant que le profil soit activé (pas de droits d'écriture sur categories).

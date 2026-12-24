@@ -21,6 +21,9 @@
 
 ### [Non publié]
 
+#### 🍽️ Catégories par défaut
+- Plus de catégories à la création d’un établissement (grillades, plats du jour, tacos, pizzas, sans alcool…)
+
 #### 🐛 Rôles
 - La fiche utilisateur de l'admin propose « Gérant (propriétaire) » au lieu de « Manager », un rôle qui retirait tout accès
 
